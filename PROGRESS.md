@@ -5,9 +5,13 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 - Frontend (Next 16, Tailwind 4, motion): BFF proxy w/ httpOnly cookie, home, listing+filters, car detail (finance calc, test drive, inquiry), auth, checkout, order page + pay panel.
 ## Also done Day 1
 - All pages built (orders, favorites, test drives, contact, admin dashboard/inventory/orders/inquiries). Browser E2E (scripts_e2e.sh + /tmp/e2e/run.js puppeteer, screenshots in docs/screens) passes full flow: browse, login, reserve, declined card, paid, admin guard, mobile. 27 backend tests green. Bugs found+fixed by E2E: facets cache objects, tailwind config.
-## TODO next
-- copy e2e script into repo (e2e/), extend: admin create car, test drive booking, filters, mobile checks, a11y; fix any bugs
-- improve car illustrations (SUV silhouette), card number auto-format
-- Docker/compose + MySQL config + .env.example, GitHub Actions CI
-- DOCS (final): README, ARCHITECTURE, API reference, SECURITY (mistakes avoided), DB schema, testing, deployment, user guide
-- Daily 18:00 Cairo report to parent via agent_message (wake cron set)
+## Also done (17:20)
+- Docker, CI, docs (README, docs/*.md written), e2e suites run.js + run2.js (all PASS), admin edit price/remove, card input formatting. 29 backend tests.
+## TODO next (polish, then final delivery)
+- Car illustrations: SUV/sedan/wagon silhouettes look alike and stretched; redraw proportions (taller SUV, shorter hatch, pickup bed) in CarArt.tsx
+- Mobile listing: collapse filters behind a "Filters" button (currently pushes cars far down)
+- Add docs/USER_GUIDE.md (customer + admin walkthrough with screenshots), refresh screenshots after polish
+- Accessibility pass (focus rings, aria labels), keyboard check in e2e
+- Try to verify on real MySQL if any way to get mysqld (none found yet; docs state SQLite-tested caveat)
+- Final: ./scripts_e2e.sh all green, php artisan test green, then reseed (php artisan migrate:fresh --seed) so DB has no E2E data, zip project excluding node_modules/vendor/.next, deliver via parent with documentation
+- Daily 18:00 Cairo report cron is set; delete it when done (Dec 8-12 target)

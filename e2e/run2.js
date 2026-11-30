@@ -11,7 +11,7 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   const problems = [];
   page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/status of (4\d\d)/.test(m.text())) problems.push('console.error: ' + m.text()); });
-  page.on('dialog', (d) => d.accept());
+  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('50000') : d.accept()));
   const go = (u) => page.goto(BASE + u, { waitUntil: 'networkidle0' });
   const text = () => page.$eval('body', (b) => b.innerText);
   const login = async (email, pw, next = '/') => {
@@ -84,6 +84,8 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Save car/.test(b.textContent))?.click());
   await sleep(1800); await go('/admin/cars?q=E2E');
   check('admin-created car appears', /E2E Roadster/.test(await text()));
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Edit price/.test(b.textContent))?.click());
+  await sleep(1500); await go('/admin/cars?q=E2E'); check('admin edit price works', /\$50,000/.test(await text()));
   await go('/cars?q=E2E'); check('admin-created car visible to public', /E2E Roadster/.test(await text()));
   await go('/admin/orders');
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Deliver/.test(b.textContent))?.click());
