@@ -14,3 +14,7 @@ Resets and seeds the DB, starts API and production build of the web app, drives 
 
 ## Known test gap
 Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. The test suite runs on SQLite, which serialises writes, so it checks the sequential outcome (second buyer rejected) but cannot reproduce a true parallel race. Run a load test against MySQL before launch.
+
+## MySQL-compatible verification
+`scripts_mysql_check.sh` runs the PHPUnit suite on MariaDB 11.4 (MySQL-compatible) and fires 12 parallel
+`POST /orders` requests for the same car. Result: 29 tests pass; 1 request gets 201, 11 get 409, and exactly one order exists.
