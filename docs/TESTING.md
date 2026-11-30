@@ -18,3 +18,19 @@ Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. Th
 ## MySQL-compatible verification
 `scripts_mysql_check.sh` runs the PHPUnit suite on MariaDB 11.4 (MySQL-compatible) and fires 12 parallel
 `POST /orders` requests for the same car. Result: 29 tests pass; 1 request gets 201, 11 get 409, and exactly one order exists.
+
+## Oracle MySQL 8.4.6 verification (distribution target)
+`scripts_mysql8_check.sh [tests|race|e2e]` against MySQL 8.4.6 (official generic Linux tarball): migrations and seed OK,
+29 PHPUnit tests pass (97 assertions), 12 parallel reservations of one car gave 1x 201 and 11x 409 with exactly 1 order,
+and the browser E2E (checkout, declined card, payment, favorites, admin, test drive, inquiry) passed. The only console error
+is the intentional 402 from the declined-card step.
+
+## Clean-install check
+The archive (`git archive`) was unpacked in an empty folder and installed using only README Option B: composer install,
+migrate and seed, 29 tests pass, npm install, lint, tsc and production build clean, both servers answer 200.
+This found and fixed two gaps (missing `frontend/.env.example`, missing `tests/Unit`).
+
+## Honest coverage statement
+Coverage is by scenario, not a measured percentage (no line-coverage tool was run). 29 backend tests plus about 30 browser checks
+cover the main flows. Not covered: real payment provider, email, load testing, cross-browser (Chrome only), automated accessibility audit.
+No bug is known, but absence of bugs cannot be proven. Bugs found and fixed during testing are listed in PROGRESS.md.
