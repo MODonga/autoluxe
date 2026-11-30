@@ -16,5 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Expected domain failures are not errors: keep them out of the error log.
+        $exceptions->dontReport(\App\Exceptions\BusinessRuleException::class);
+        $exceptions->dontReport(\App\Services\PaymentDeclined::class);
         $exceptions->shouldRenderJsonWhen(fn (Request $request) => true);
     })->create();

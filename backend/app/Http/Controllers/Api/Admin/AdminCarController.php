@@ -22,6 +22,7 @@ class AdminCarController extends Controller
     public function store(CarRequest $request, AuditLogger $audit): CarResource
     {
         $car = Car::create($this->payload($request) + ['slug' => $this->slug($request)]);
+        $car->refresh(); // load DB defaults (status etc.) that were not in the insert
         Cache::forget('facets.v2');
         $audit->log('car.created', $car);
 

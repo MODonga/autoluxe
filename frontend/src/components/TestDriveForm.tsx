@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { call, ClientApiError } from "@/lib/client-api";
 
@@ -12,18 +12,18 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!date) return;
-    setSlot("");
-    call<{ slots: string[] }>(`cars/${slug}/slots?date=${date}`).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
-  }, [date, slug]);
+  function pickDate(d: string) {
+    setDate(d); setSlot(""); setMsg(null);
+    if (!d) return setSlots([]);
+    call<{ slots: string[] }>(`cars/${slug}/slots?date=${d}`).then((r) => setSlots(r.slots)).catch(() => setSlots([]));
+  }
 
   async function submit() {
     if (!loggedIn) return router.push(`/login?next=/cars/${slug}`);
     setBusy(true); setMsg(null);
     try {
       await call("test-drives", { method: "POST", body: { car_id: carId, scheduled_at: slot } });
-      setMsg({ ok: true, text: "Test drive requested. We'll confirm by email." });
+      setMsg({ ok: true, text: "Test drive requested. You can track it under Test drives in your account menu." });
       setSlots((s) => s.filter((x) => x !== slot)); setSlot("");
     } catch (e) { setMsg({ ok: false, text: e instanceof ClientApiError ? e.message : "Failed" }); }
     finally { setBusy(false); }
@@ -33,7 +33,7 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
   return (
     <div className="card p-6">
       <h3 className="font-display text-lg font-semibold">Book a test drive</h3>
-      <div className="mt-4"><label className="label">Date</label><input type="date" min={today} className="input" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+      <div className="mt-4"><label className="label">Date</label><input type="date" min={today} className="input" value={date} onChange={(e) => pickDate(e.target.value)} /></div>
       {date && (
         <div className="mt-4">
           <label className="label">Available times (Mon-Sat, 9:00-18:00)</label>

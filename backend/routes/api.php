@@ -44,7 +44,11 @@ Route::prefix('v1')->group(function () {
         Route::prefix('admin')->name('admin.')->middleware(EnsureAdmin::class)->group(function () {
             Route::get('dashboard', Admin\DashboardController::class);
             Route::get('brands', fn () => ['data' => \App\Models\Brand::orderBy('name')->get(['id', 'name'])]);
-            Route::apiResource('cars', Admin\AdminCarController::class)->except('show');
+            Route::get('cars', [Admin\AdminCarController::class, 'index'])->name('cars.index');
+            Route::post('cars', [Admin\AdminCarController::class, 'store'])->name('cars.store');
+            // Admin addresses cars by numeric id (public routes use the slug).
+            Route::match(['put', 'patch'], 'cars/{car:id}', [Admin\AdminCarController::class, 'update'])->name('cars.update');
+            Route::delete('cars/{car:id}', [Admin\AdminCarController::class, 'destroy'])->name('cars.destroy');
             Route::get('orders', [Admin\AdminOrderController::class, 'index']);
             Route::get('orders/{order:number}', [Admin\AdminOrderController::class, 'show']);
             Route::post('orders/{order:number}/transition', [Admin\AdminOrderController::class, 'transition']);

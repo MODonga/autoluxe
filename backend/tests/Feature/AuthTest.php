@@ -50,4 +50,27 @@ class AuthTest extends TestCase
         $this->actingAs(User::factory()->create(), 'sanctum')->getJson('/api/v1/admin/dashboard')->assertForbidden();
         $this->actingAs($this->admin(), 'sanctum')->getJson('/api/v1/admin/dashboard')->assertOk();
     }
+
+    public function test_admin_can_create_edit_and_soft_delete_a_car(): void
+    {
+        $brand = \App\Models\Brand::create(['name' => 'Audi', 'slug' => 'audi']);
+        $this->actingAs($this->admin(), 'sanctum');
+        $payload = ['brand_id' => $brand->id, 'model' => 'A4', 'year' => 2024, 'body_type' => 'sedan', 'fuel_type' => 'petrol',
+            'transmission' => 'automatic', 'condition' => 'new', 'mileage' => 0, 'price' => 45000.5, 'color' => 'Blue',
+            'vin' => '1HGCM82633A004352', 'description' => 'x', 'published' => true];
+        $r = $this->postJson('/api/v1/admin/cars', $payload)->assertCreated()->assertJsonPath('data.status', 'available')->assertJsonPath('data.price_cents', 4500050);
+        $slug = $r->json('data.slug');
+        $this->postJson('/api/v1/admin/cars', $payload)->assertStatus(422)->assertJsonValidationErrors('vin'); // duplicate VIN
+        $this->postJson('/api/v1/admin/cars', ['price' => -5] + $payload)->assertStatus(422);
+        $this->getJson('/api/v1/cars/'.$slug)->assertOk();
+        $id = $r->json('data.id');
+        $this->putJson("/api/v1/admin/cars/{$id}", ['price' => 40000])->assertOk()->assertJsonPath('data.price_cents', 4000000);
+        $this->deleteJson("/api/v1/admin/cars/{$id}")->assertNoContent();
+        $this->getJson('/api/v1/cars/'.$slug)->assertNotFound();
+    }
+
+    public function test_customer_cannot_create_cars(): void
+    {
+        $this->actingAs(User::factory()->create(), 'sanctum')->postJson('/api/v1/admin/cars', [])->assertForbidden();
+    }
 }
