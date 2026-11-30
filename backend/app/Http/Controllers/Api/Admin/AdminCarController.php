@@ -22,7 +22,7 @@ class AdminCarController extends Controller
     public function store(CarRequest $request, AuditLogger $audit): CarResource
     {
         $car = Car::create($this->payload($request) + ['slug' => $this->slug($request)]);
-        Cache::forget('facets.v1');
+        Cache::forget('facets.v2');
         $audit->log('car.created', $car);
 
         return new CarResource($car->load('brand'));
@@ -32,7 +32,7 @@ class AdminCarController extends Controller
     {
         $before = $car->price_cents;
         $car->update($this->payload($request));
-        Cache::forget('facets.v1');
+        Cache::forget('facets.v2');
         $audit->log('car.updated', $car, $before !== $car->price_cents ? ['price_from' => $before, 'price_to' => $car->price_cents] : []);
 
         return new CarResource($car->load('brand'));
@@ -43,7 +43,7 @@ class AdminCarController extends Controller
         // Soft delete: orders keep referencing the car for history and accounting.
         abort_if($car->status->value === 'reserved', 409, 'This car has an active order.');
         $car->delete();
-        Cache::forget('facets.v1');
+        Cache::forget('facets.v2');
         $audit->log('car.deleted', $car);
 
         return response()->noContent();

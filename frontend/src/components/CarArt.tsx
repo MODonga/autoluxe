@@ -29,7 +29,7 @@ export function CarArt({ body, color, className = "" }: { body: string; color: s
         </radialGradient>
       </defs>
       <ellipse cx="200" cy="126" rx="186" ry="9" fill={`url(#s${id})`} />
-      <path d={b.d} fill={color} />
+      <path d={b.d} fill={color} stroke="#ffffff" strokeOpacity=".22" strokeWidth="1.2" />
       <path d={b.d} fill={`url(#g${id})`} />
       <path d={b.win} fill="#0d1118" opacity=".88" />
       <path d={b.win} fill="#9fb4d4" opacity=".18" />

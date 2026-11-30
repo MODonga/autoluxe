@@ -63,4 +63,14 @@ class CatalogTest extends TestCase
         $this->getJson('/api/v1/cars/'.$car->slug)->assertOk();
         $this->assertSame(1, $car->fresh()->views);
     }
+
+    public function test_facets_endpoint_returns_plain_arrays_even_when_served_from_cache(): void
+    {
+        $this->makeCar();
+        $this->getJson('/api/v1/cars/facets')->assertOk();
+        $r = $this->getJson('/api/v1/cars/facets')->assertOk(); // second call hits the cache
+        $this->assertIsList($r->json('brands'));
+        $this->assertIsList($r->json('body_types'));
+        $this->assertSame('sedan', $r->json('body_types.0.value'));
+    }
 }

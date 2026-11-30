@@ -72,14 +72,15 @@ class CarController extends Controller
     /** Facets for filter UI; cached because they are identical for every visitor. */
     public function facets(): JsonResponse
     {
-        $data = Cache::remember('facets.v1', 300, function () {
+        // Cache plain arrays only: Laravel refuses to unserialize objects from cache by default.
+        $data = Cache::remember('facets.v2', 300, function () {
             $base = Car::published()->where('status', '!=', 'sold');
 
             return [
-                'brands' => Brand::whereHas('cars', fn ($q) => $q->published())->orderBy('name')->get(['name', 'slug']),
+                'brands' => Brand::whereHas('cars', fn ($q) => $q->published())->orderBy('name')->get(['name', 'slug'])->toArray(),
                 'body_types' => (clone $base)->select('body_type', DB::raw('count(*) as count'))->groupBy('body_type')->orderBy('body_type')->get()
-                    ->map(fn ($r) => ['value' => $r->body_type->value, 'label' => $r->body_type->label(), 'count' => $r->count]),
-                'fuel_types' => (clone $base)->select('fuel_type', DB::raw('count(*) as count'))->groupBy('fuel_type')->get(),
+                    ->map(fn ($r) => ['value' => $r->body_type->value, 'label' => $r->body_type->label(), 'count' => $r->count])->all(),
+                'fuel_types' => (clone $base)->select('fuel_type', DB::raw('count(*) as count'))->groupBy('fuel_type')->get()->map(fn ($r) => ['fuel_type' => $r->fuel_type, 'count' => $r->count])->all(),
                 'price_range' => [
                     'min' => (int) floor((clone $base)->min('price_cents') / 100),
                     'max' => (int) ceil((clone $base)->max('price_cents') / 100),

@@ -43,6 +43,7 @@ Route::prefix('v1')->group(function () {
         // Admin
         Route::prefix('admin')->name('admin.')->middleware(EnsureAdmin::class)->group(function () {
             Route::get('dashboard', Admin\DashboardController::class);
+            Route::get('brands', fn () => ['data' => \App\Models\Brand::orderBy('name')->get(['id', 'name'])]);
             Route::apiResource('cars', Admin\AdminCarController::class)->except('show');
             Route::get('orders', [Admin\AdminOrderController::class, 'index']);
             Route::get('orders/{order:number}', [Admin\AdminOrderController::class, 'show']);

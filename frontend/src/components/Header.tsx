@@ -9,7 +9,7 @@ export async function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
           <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-accent2 to-accent text-black">A</span>
-          Auto<span className="gold-text">Luxe</span>
+          <span>Auto<span className="gold-text">Luxe</span></span>
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-muted md:flex">
           <Link href="/cars" className="transition-colors hover:text-fg">Browse cars</Link>
