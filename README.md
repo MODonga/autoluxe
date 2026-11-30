@@ -4,6 +4,8 @@ English-language storefront, all prices in USD. Customers browse, filter, save, 
 
 ![Home](docs/screens/01-home.png)
 
+> **Demo values and sandbox mode.** The 7% sales tax, $495 documentation fee, 10% deposit (minimum $500) and 30-minute hold are demo values, configured in `backend/config/shop.php`. Payments are **sandbox only**: no real money moves, and the sandbox gateway must be replaced by a real provider before going live. Car images are illustrations. Verified on SQLite, MariaDB 11.4 and Oracle MySQL 8.4.6.
+
 ## Stack
 | Layer | Tech |
 |---|---|
@@ -39,7 +41,7 @@ Web: http://localhost:3000, API: http://localhost:8000/api/v1
 ### Option B: local (PHP 8.4+, Composer, Node 22+)
 ```bash
 cd backend && composer install && cp .env.example .env && php artisan key:generate
-php artisan migrate --seed          # SQLite by default; see backend/.env.mysql.example for MySQL
+touch database/database.sqlite && php artisan migrate --seed   # SQLite by default; see backend/.env.mysql.example for MySQL
 php artisan serve                   # http://127.0.0.1:8000
 cd ../frontend && npm install && cp .env.example .env.local && npm run dev   # http://localhost:3000
 ```
