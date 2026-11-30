@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\Api\Admin;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CarController;
+use App\Http\Controllers\Api\FavoriteController;
+use App\Http\Controllers\Api\InquiryController;
+use App\Http\Controllers\Api\OrderController;
+use App\Http\Controllers\Api\TestDriveController;
+use App\Http\Middleware\EnsureAdmin;
+use Illuminate\Support\Facades\Route;
+
+Route::prefix('v1')->group(function () {
+    // Public
+    Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
+    Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+
+    Route::get('cars', [CarController::class, 'index'])->name('cars.index');
+    Route::get('cars/facets', [CarController::class, 'facets']);
+    Route::get('cars/{car}', [CarController::class, 'show'])->name('cars.show');
+    Route::get('cars/{car}/related', [CarController::class, 'related']);
+    Route::get('cars/{car}/finance', [CarController::class, 'finance']);
+    Route::get('cars/{car}/slots', [TestDriveController::class, 'slots']);
+    Route::post('inquiries', [InquiryController::class, 'store'])->middleware('throttle:inquiry');
+
+    // Authenticated customers
+    Route::middleware('auth:sanctum')->group(function () {
+        Route::get('auth/me', [AuthController::class, 'me']);
+        Route::post('auth/logout', [AuthController::class, 'logout']);
+
+        Route::get('favorites', [FavoriteController::class, 'index']);
+        Route::post('favorites/{car}', [FavoriteController::class, 'toggle']);
+
+        Route::get('orders', [OrderController::class, 'index']);
+        Route::post('orders', [OrderController::class, 'store'])->middleware('throttle:checkout');
+        Route::get('orders/{order:number}', [OrderController::class, 'show']);
+        Route::post('orders/{order:number}/pay', [OrderController::class, 'pay'])->middleware('throttle:payment');
+        Route::post('orders/{order:number}/cancel', [OrderController::class, 'cancel']);
+
+        Route::get('test-drives', [TestDriveController::class, 'index']);
+        Route::post('test-drives', [TestDriveController::class, 'store'])->middleware('throttle:checkout');
+
+        // Admin
+        Route::prefix('admin')->name('admin.')->middleware(EnsureAdmin::class)->group(function () {
+            Route::get('dashboard', Admin\DashboardController::class);
+            Route::apiResource('cars', Admin\AdminCarController::class)->except('show');
+            Route::get('orders', [Admin\AdminOrderController::class, 'index']);
+            Route::get('orders/{order:number}', [Admin\AdminOrderController::class, 'show']);
+            Route::post('orders/{order:number}/transition', [Admin\AdminOrderController::class, 'transition']);
+            Route::get('inquiries', [Admin\AdminInquiryController::class, 'index']);
+            Route::patch('inquiries/{inquiry}', [Admin\AdminInquiryController::class, 'update']);
+            Route::get('audit-logs', [Admin\AdminAuditController::class, 'index']);
+        });
+    });
+});
