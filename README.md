@@ -1,0 +1,75 @@
+# AutoLuxe: car-selling e-commerce (Laravel + Next.js + MySQL)
+
+English-language storefront, all prices in USD. Customers browse, filter, save, compare finance, book test drives, reserve a car with a deposit and track the order. Admins manage inventory, orders and inquiries.
+
+![Home](docs/screens/01-home.png)
+
+## Stack
+| Layer | Tech |
+|---|---|
+| API | Laravel 13, PHP 8.4, Sanctum tokens, Eloquent, PHPUnit |
+| Database | MySQL 8 (SQLite used for the automated tests and quick local start) |
+| Web | Next.js 16 (App Router, React 19, TypeScript), Tailwind CSS 4, `motion` for animation |
+| Ops | Docker Compose, GitHub Actions CI |
+
+## What is beyond plain CRUD
+- **Order state machine** with an audited timeline (`pending_payment -> paid -> completed`, plus `cancelled`, `expired`, `refunded`). Illegal transitions are rejected.
+- **Double-sale protection**: the car row is locked inside a transaction when reserving, so two buyers cannot take the same car.
+- **Reservation hold with expiry**: unpaid orders hold the car for 30 minutes; a scheduled command releases it.
+- **Idempotent checkout** (`Idempotency-Key`) and idempotent payment: double clicks and retries never create two orders or two charges.
+- **Payment gateway abstraction** (`PaymentGateway`) with a sandbox implementation: Luhn validation, decline and insufficient-funds test cards. Swap for Stripe/Adyen without touching business code.
+- **Price snapshot** on every order, **integer-cents money** everywhere (no floats), tax/fee/deposit pricing service.
+- **Finance calculator** (amortised monthly payment) and live estimate on the car page.
+- **Test-drive booking** with business hours, per-car slot availability and a database unique constraint against double booking.
+- **Faceted search** (brand, body type, fuel, price, year, mileage, transmission, condition), sort, validated pagination, cached facets.
+- **Admin panel**: dashboard KPIs, inventory create, order delivery/refund, inquiries, audit log API.
+- **Audit log** of sensitive actions (logins, orders, price changes).
+- **Backend-for-frontend**: the browser never sees the API token. It lives in an `httpOnly` cookie and a Next.js proxy attaches it.
+
+## Run it
+
+### Option A: Docker
+```bash
+cp backend/.env.example backend/.env       # then set APP_KEY: docker compose run --rm api php artisan key:generate --show
+docker compose up --build
+docker compose exec api php artisan db:seed --force
+```
+Web: http://localhost:3000, API: http://localhost:8000/api/v1
+
+### Option B: local (PHP 8.4+, Composer, Node 22+)
+```bash
+cd backend && composer install && cp .env.example .env && php artisan key:generate
+php artisan migrate --seed          # SQLite by default; see backend/.env.mysql.example for MySQL
+php artisan serve                   # http://127.0.0.1:8000
+cd ../frontend && npm install && cp .env.example .env.local && npm run dev   # http://localhost:3000
+```
+
+### Demo accounts (created by the seeder)
+| Role | Email | Password |
+|---|---|---|
+| Customer | customer@autoluxe.test | Customer#Pass2026 |
+| Admin | admin@autoluxe.test | Admin#Pass2026 |
+
+Override with `SEED_ADMIN_PASSWORD` / `SEED_CUSTOMER_PASSWORD`. **Change them before any real deployment.**
+
+Sandbox cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined, `4000 0000 0000 9995` insufficient funds. Any future expiry, any CVC.
+
+### Seed data
+160 cars: **20 per body type** across 8 types (sedan, SUV, coupe, hatchback, convertible, truck, wagon, van), 80 models from 26 brands, mix of petrol, diesel, hybrid and electric, new and pre-owned, a few featured/reserved/sold. Seeding is deterministic.
+
+## Tests
+```bash
+cd backend && php artisan test      # 29 tests: auth, catalog, checkout, payments, admin, security rules
+./scripts_e2e.sh                    # real-browser end-to-end (Chrome + puppeteer-core), about 30 checks
+cd frontend && npm run lint && npx tsc --noEmit && npm run build
+```
+See [docs/TESTING.md](docs/TESTING.md).
+
+## Documentation
+- [Architecture](docs/ARCHITECTURE.md)
+- [API reference](docs/API.md)
+- [Database](docs/DATABASE.md)
+- [Security and common mistakes avoided](docs/SECURITY.md)
+- [Testing](docs/TESTING.md)
+- [Deployment and operations](docs/DEPLOYMENT.md)
+- [Limitations and next steps](docs/LIMITATIONS.md)
