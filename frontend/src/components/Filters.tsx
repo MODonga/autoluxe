@@ -11,6 +11,7 @@ export function Filters({ facets }: { facets: Facets }) {
   const sp = useSearchParams();
   const [pending, start] = useTransition();
   const [q, setQ] = useState(sp.get("q") ?? "");
+  const [open, setOpen] = useState(false); // mobile only
 
   function set(patch: Record<string, string | null>) {
     const next = new URLSearchParams(sp.toString());
@@ -30,7 +31,11 @@ export function Filters({ facets }: { facets: Facets }) {
   const active = [...sp.keys()].filter((k) => k !== "page" && k !== "sort").length;
 
   return (
-    <aside className={`card space-y-5 p-5 transition-opacity ${pending ? "opacity-60" : ""}`}>
+    <>
+    <button type="button" className="btn btn-ghost mb-3 w-full lg:hidden" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      {open ? "Hide filters" : `Filters${active ? ` (${active})` : ""}`}
+    </button>
+    <aside className={`card space-y-5 p-5 transition-opacity ${open ? "" : "hidden"} lg:block ${pending ? "opacity-60" : ""}`}>
       <div className="flex items-center justify-between">
         <h2 className="font-display font-semibold">Filters</h2>
         {active > 0 && <button className="text-xs text-accent hover:underline" onClick={() => { setQ(""); start(() => router.push(path)); }}>Clear all ({active})</button>}
@@ -60,5 +65,6 @@ export function Filters({ facets }: { facets: Facets }) {
       <div><label className="label">Transmission</label>
         <select className={sel} value={sp.get("transmission") ?? ""} onChange={(e) => set({ transmission: e.target.value || null })}><option value="">Any</option><option value="automatic">Automatic</option><option value="manual">Manual</option></select></div>
     </aside>
+    </>
   );
 }

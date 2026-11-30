@@ -12,7 +12,7 @@ const BASE = 'http://127.0.0.1:3000';
   const go = async (u) => { await page.goto(BASE + u, { waitUntil: 'networkidle0' }); };
   const log = (...a) => console.log(...a);
 
-  await go('/'); await new Promise(r => setTimeout(r, 1500)); await shot('01-home'); log('home ok');
+  await go('/'); await new Promise(r => setTimeout(r, 1500)); await shot('01-home'); await page.evaluate(() => window.scrollTo(0, 650)); await new Promise(r => setTimeout(r, 1200)); await shot('01b-home-types'); await page.evaluate(() => window.scrollTo(0, 0)); log('home ok');
   await go('/cars?body_type=suv'); await new Promise(r => setTimeout(r, 800)); await shot('02-listing');
   const cards = await page.$$eval('a[href^="/cars/"]', a => a.length); log('listing cards', cards);
   await page.click('a[href^="/cars/"]'); await page.waitForNavigation({ waitUntil: 'networkidle0' }); await new Promise(r => setTimeout(r, 800)); await shot('03-detail');

@@ -8,8 +8,7 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 ## Also done (17:20)
 - Docker, CI, docs (README, docs/*.md written), e2e suites run.js + run2.js (all PASS), admin edit price/remove, card input formatting. 29 backend tests.
 ## TODO next (polish, then final delivery)
-- Car illustrations: SUV/sedan/wagon silhouettes look alike and stretched; redraw proportions (taller SUV, shorter hatch, pickup bed) in CarArt.tsx
-- Mobile listing: collapse filters behind a "Filters" button (currently pushes cars far down)
+- (DONE 17:25) car silhouettes redrawn, mobile filter toggle added, e2e green
 - Add docs/USER_GUIDE.md (customer + admin walkthrough with screenshots), refresh screenshots after polish
 - Accessibility pass (focus rings, aria labels), keyboard check in e2e
 - Try to verify on real MySQL if any way to get mysqld (none found yet; docs state SQLite-tested caveat)
