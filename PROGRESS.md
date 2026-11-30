@@ -15,3 +15,4 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 - Final: ./scripts_e2e.sh all green, php artisan test green, then reseed (php artisan migrate:fresh --seed) so DB has no E2E data, zip project excluding node_modules/vendor/.next, deliver via parent with documentation
 - Daily 18:00 Cairo report cron is set; delete it when done (Dec 8-12 target)
 - MySQL/MariaDB verification done (29 pass, race=1 order). Next: USER_GUIDE.md, a11y pass, final zip.
+- USER_GUIDE.md written.
