@@ -17,3 +17,4 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 - MySQL/MariaDB verification done (29 pass, race=1 order). Next: USER_GUIDE.md, a11y pass, final zip.
 - USER_GUIDE.md written.
 - MySQL 8.4.6 verified, clean install verified, archive /downloads/autoluxe.zip. Next: a11y pass, final rezip.
+- Dec 1: a11y basics (focus ring, skip link). Still: full E2E rerun, final package.
