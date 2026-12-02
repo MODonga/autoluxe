@@ -18,3 +18,4 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 - USER_GUIDE.md written.
 - MySQL 8.4.6 verified, clean install verified, archive /downloads/autoluxe.zip. Next: a11y pass, final rezip.
 - Dec 1: a11y basics (focus ring, skip link). Still: full E2E rerun, final package.
+- Dec 2: SUV silhouette made taller/boxier; screenshots refreshed. Still: final E2E (run.js then run2.js in one session), final zip.
