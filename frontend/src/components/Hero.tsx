@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { CarArt } from "./CarArt";
+import { CarPhoto } from "./CarPhoto";
 
 const words = ["Find", "the", "car", "you’ll", "love", "driving."];
 
@@ -29,7 +29,7 @@ export function Hero({ total }: { total: number }) {
         </div>
         <motion.div initial={{ opacity: 0, x: 120 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }} className="relative">
           <div className="animate-float">
-            <CarArt body="coupe" color="#b3121f" className="w-full drop-shadow-[0_30px_40px_rgba(0,0,0,.6)]" />
+            <CarPhoto brand="Porsche" model="911 Carrera" label="Porsche 911 Carrera" priority className="rounded-lg shadow-[0_30px_60px_rgba(0,0,0,.6)]" />
           </div>
           <div className="absolute -bottom-4 left-1/2 h-6 w-3/4 -translate-x-1/2 rounded-full bg-accent/20 blur-2xl" />
         </motion.div>

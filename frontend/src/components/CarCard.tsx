@@ -3,7 +3,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import type { Car } from "@/lib/types";
 import { bodyLabel, fuelLabel, miles, money } from "@/lib/format";
-import { CarArt } from "./CarArt";
+import { CarPhoto } from "./CarPhoto";
 import { FavoriteButton } from "./FavoriteButton";
 
 export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
@@ -16,8 +16,8 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
       className="group"
     >
       <Link href={`/cars/${car.slug}`} className="card relative block overflow-hidden transition-colors group-hover:border-accent/50">
-        <div className="relative aspect-[16/10] bg-[radial-gradient(ellipse_at_50%_80%,rgba(255,255,255,.07),transparent_70%)] p-5">
-          <CarArt body={car.body_type} color={car.color_hex} className="h-full w-full transition-transform duration-500 group-hover:scale-105" />
+        <div className="relative aspect-[16/10] overflow-hidden bg-surface2">
+          <CarPhoto brand={car.brand} model={car.model} label={car.title} className="h-full transition-transform duration-500 group-hover:scale-105" />
           <div className="absolute left-3 top-3 flex gap-2">
             <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide">{car.condition}</span>
             {car.status === "reserved" && <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-black">Reserved</span>}

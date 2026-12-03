@@ -20,6 +20,7 @@ export function Footer() {
           <p className="mb-3 font-semibold">Company</p>
           <ul className="space-y-2 text-muted">
             <li><Link href="/contact" className="hover:text-fg">Contact</Link></li>
+            <li><Link href="/photo-credits" className="hover:text-fg">Photo credits</Link></li>
             <li><Link href="/orders" className="hover:text-fg">My orders</Link></li>
           </ul>
         </div>

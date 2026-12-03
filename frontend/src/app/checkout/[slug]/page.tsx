@@ -4,7 +4,7 @@ import Link from "next/link";
 import { api, ApiError, currentUser } from "@/lib/session";
 import type { Car } from "@/lib/types";
 import { money } from "@/lib/format";
-import { CarArt } from "@/components/CarArt";
+import { CarPhoto } from "@/components/CarPhoto";
 import { CheckoutForm } from "@/components/CheckoutForm";
 
 export const metadata: Metadata = { title: "Checkout" };
@@ -24,7 +24,7 @@ export default async function Checkout({ params }: { params: Promise<{ slug: str
     <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_1fr]">
       <CheckoutForm carId={car.id} defaultName={user.name} />
       <aside className="card h-fit space-y-3 p-6">
-        <CarArt body={car.body_type} color={car.color_hex} className="w-full" />
+        <CarPhoto brand={car.brand} model={car.model} label={car.title} className="rounded-md" />
         <h2 className="font-display font-semibold">{car.title}</h2>
         <p className="font-display text-2xl font-bold gold-text">{money(car.price_cents)}</p>
         <p className="text-xs text-muted">Tax and documentation fee are calculated on the next step.</p>

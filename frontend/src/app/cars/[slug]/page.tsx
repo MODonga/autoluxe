@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { api, ApiError, currentUser } from "@/lib/session";
 import type { Car } from "@/lib/types";
 import { bodyLabel, fuelLabel, miles, money } from "@/lib/format";
-import { CarArt } from "@/components/CarArt";
+import { CarPhoto, photoCredit, photoKey } from "@/components/CarPhoto";
 import { CarCard } from "@/components/CarCard";
 import { FavoriteButton } from "@/components/FavoriteButton";
 import { FinanceCalculator } from "@/components/FinanceCalculator";
@@ -50,10 +50,10 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
       <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-8">
           <Reveal>
-            <div className="card relative overflow-hidden bg-[radial-gradient(ellipse_at_50%_90%,rgba(255,255,255,.09),transparent_70%)] p-8">
-              <CarArt body={car.body_type} color={car.color_hex} className="mx-auto w-full max-w-2xl drop-shadow-[0_24px_30px_rgba(0,0,0,.55)]" />
+            <div className="card relative overflow-hidden">
+              <CarPhoto brand={car.brand} model={car.model} label={car.title} priority />
               <div className="absolute right-4 top-4"><FavoriteButton carId={car.id} slug={car.slug} initial={car.is_favorite} /></div>
-              <p className="absolute bottom-3 left-4 text-xs text-muted">Illustration. Colour: {car.color}</p>
+              <p className="px-4 py-2 text-xs text-muted">Representative photo of the {car.brand} {car.model}; colour, trim and year of the actual car may differ (listed colour: {car.color}). {(() => { const c = photoCredit(photoKey(car.brand, car.model)); return c ? <>Photo: {c.author}, {c.license}, via Wikimedia Commons. </> : null; })()}<a href="/photo-credits" className="underline">All credits</a></p>
             </div>
           </Reveal>
           <Reveal>

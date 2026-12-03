@@ -5,7 +5,7 @@ import type { Order } from "@/lib/types";
 import { money2 } from "@/lib/format";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { PayPanel } from "@/components/PayPanel";
-import { CarArt } from "@/components/CarArt";
+import { CarPhoto } from "@/components/CarPhoto";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -23,7 +23,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
       <div className="space-y-6">
         <div className="card p-6">
           <div className="flex items-center justify-between"><div><p className="text-xs text-muted">Order</p><h1 className="font-display text-2xl font-bold">{o.number}</h1></div><OrderStatusBadge status={o.status} /></div>
-          <CarArt body={car.body_type} color={car.color_hex} className="mt-4 w-full" />
+          <CarPhoto brand={car.brand} model={car.model} label={car.title} className="mt-4 rounded-md" />
           <p className="font-display font-semibold">{car.title}</p>
           <div className="mt-4">
             {row("Vehicle price", money2(o.price_cents))}{row("Sales tax", money2(o.tax_cents))}{row("Documentation fee", money2(o.fees_cents))}

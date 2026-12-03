@@ -41,7 +41,7 @@ Defined once in `OrderStatus::allowedNext()`; the service refuses anything else.
 - `src/app/api/auth/*`: login/register/logout handlers that set or clear the cookie.
 - `src/app/api/proxy/[...path]`: forwards browser calls to Laravel, only for allow-listed prefixes, blocks cross-origin writes.
 - `src/components`: UI. Animated pieces use `motion` (hero text, card hover and entrance, scroll reveal, count-up, favourite heart, menu transitions, shimmer skeletons, marquee). `prefers-reduced-motion` is respected.
-- Car images are generated SVG illustrations tinted with each car's real paint colour, so the demo needs no image hosting. Replace `CarArt` with real photos (`car_images` table + CDN) for production.
+- Car images are real photographs of each car model (80 models), downloaded from Wikimedia Commons (CC BY, CC BY-SA, CC0 or public domain) into `frontend/public/cars/`. Author, licence and source page for every photo are in `frontend/src/lib/photo-credits.json`, shown on each car page and on `/photo-credits`. The `CarPhoto` component maps brand and model to the file. For production, replace them with the dealer's own photos of each car (`car_images` + CDN).
 
 ## Design decisions
 - **Money as integer cents** to avoid float rounding. Percentages in basis points.

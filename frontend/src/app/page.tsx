@@ -4,7 +4,9 @@ import type { Car, Facets, Paginated } from "@/lib/types";
 import { CarCard } from "@/components/CarCard";
 import { Hero } from "@/components/Hero";
 import { Reveal } from "@/components/Reveal";
-import { CarArt } from "@/components/CarArt";
+import { CarPhoto } from "@/components/CarPhoto";
+
+const TYPE_PHOTO: Record<string, [string, string]> = { sedan: ["BMW", "3 Series"], suv: ["BMW", "X5"], coupe: ["Porsche", "911 Carrera"], hatchback: ["Volkswagen", "Golf GTI"], convertible: ["Mazda", "MX-5 Miata"], truck: ["Ford", "Ranger"], wagon: ["Subaru", "Outback"], van: ["Mercedes-Benz", "V-Class"] };
 import { CountUp } from "@/components/CountUp";
 
 export default async function Home() {
@@ -24,7 +26,7 @@ export default async function Home() {
           {facets.body_types.map((b, i) => (
             <Reveal key={b.value} delay={i * 0.04}>
               <Link href={`/cars?body_type=${b.value}`} className="card group block p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-accent/50">
-                <CarArt body={b.value} color="#c9ccd4" className="h-20 w-full transition-transform duration-500 group-hover:scale-110" />
+                <div className="overflow-hidden rounded-md"><CarPhoto brand={(TYPE_PHOTO[b.value] ?? TYPE_PHOTO.sedan)[0]} model={(TYPE_PHOTO[b.value] ?? TYPE_PHOTO.sedan)[1]} label={`${b.label} example`} className="h-24 transition-transform duration-500 group-hover:scale-110" /></div>
                 <p className="mt-3 font-semibold">{b.label}</p>
                 <p className="text-xs text-muted">{b.count} available</p>
               </Link>
