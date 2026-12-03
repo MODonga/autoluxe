@@ -29,7 +29,7 @@ export function FinanceCalculator({ slug, price }: { slug: string; price: number
         <div><label className="label">APR: {apr.toFixed(1)}%</label><input type="range" min={0} max={15} step={0.1} value={apr} onChange={(e) => setApr(Number(e.target.value))} className="w-full accent-[#e0a63a]" /></div>
       </div>
       <div className="mt-5 flex items-end justify-between rounded-xl bg-surface2 p-4">
-        <div><p className="text-xs text-muted">Estimated monthly</p><p className="font-display text-3xl font-bold gold-text">{res ? money2(res.monthly_cents) : "..."}</p></div>
+        <div><p className="text-xs text-muted">Estimated monthly</p><p className="font-display text-3xl font-bold gold-text">{res ? money2(res.monthly_cents) : "…"}</p></div>
         {res && <div className="text-right text-xs text-muted"><p>Financed: {money(res.principal_cents)}</p><p>Interest: {money(res.total_interest_cents)}</p></div>}
       </div>
       <p className="mt-3 text-xs text-muted">Estimate includes sales tax and documentation fee. Final terms depend on lender approval.</p>

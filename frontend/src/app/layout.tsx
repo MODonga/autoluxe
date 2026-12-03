@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Manrope, Archivo } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const sora = Sora({ subsets: ["latin"], variable: "--font-sora" });
+const inter = Manrope({ subsets: ["latin"], variable: "--font-inter" });
+const sora = Archivo({ subsets: ["latin"], variable: "--font-sora" });
 
 export const metadata: Metadata = {
   title: { default: "AutoLuxe | Premium cars, transparent prices", template: "%s | AutoLuxe" },

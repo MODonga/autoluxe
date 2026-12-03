@@ -45,7 +45,7 @@ export function PayPanel({ number, deposit, expiresAt }: { number: string; depos
         <div><label className="label" htmlFor="cv">CVC</label><input id="cv" className="input" inputMode="numeric" autoComplete="cc-csc" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })} required /></div>
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
-      <button className="btn btn-primary w-full" disabled={busy || left === 0}>{busy ? "Processing..." : `Pay ${money2(deposit)} deposit`}</button>
+      <button className="btn btn-primary w-full" disabled={busy || left === 0}>{busy ? "Processing…" : `Pay ${money2(deposit)} deposit`}</button>
       <button type="button" onClick={cancel} className="w-full text-center text-sm text-muted hover:text-red-400">Cancel reservation</button>
       <p className="text-xs text-muted">Sandbox mode. Use 4242 4242 4242 4242 with any future date. 4000 0000 0000 0002 simulates a decline. No real charge.</p>
     </motion.form>

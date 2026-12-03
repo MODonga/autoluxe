@@ -19,3 +19,7 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 - MySQL 8.4.6 verified, clean install verified, archive /downloads/autoluxe.zip. Next: a11y pass, final rezip.
 - Dec 1: a11y basics (focus ring, skip link). Still: full E2E rerun, final package.
 - Dec 2: SUV silhouette made taller/boxier; screenshots refreshed. Still: final E2E (run.js then run2.js in one session), final zip.
+
+## Dec 3: design pass (frontend-design, web-interface-guidelines, awesome-design-md Lamborghini style, Playwright-style browser check)
+- Fonts: Manrope body, Archivo display. Sharper radii, uppercase buttons, balanced headings, tabular numbers, curly apostrophe, "…" in loading labels, form labels linked with htmlFor, no transition-all, no blur filter animation, nowrap buttons on mobile.
+- E2E (run.js, run2.js) pass on the final build; 29 PHPUnit pass.

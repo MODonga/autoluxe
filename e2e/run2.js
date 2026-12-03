@@ -12,11 +12,11 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/status of (4\d\d)/.test(m.text())) problems.push('console.error: ' + m.text()); });
   page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('50000') : d.accept()));
-  const go = (u) => page.goto(BASE + u, { waitUntil: 'networkidle0' });
+  const go = async (u) => { for (let i = 0; ; i++) { try { return await page.goto(BASE + u, { waitUntil: 'networkidle0' }); } catch (e) { if (i >= 2 || !/detached|Navigating/.test(String(e))) throw e; await new Promise((r) => setTimeout(r, 700)); } } };
   const text = () => page.$eval('body', (b) => b.innerText);
   const login = async (email, pw, next = '/') => {
     await go('/login?next=' + next); await page.type('#email', email); await page.type('#password', pw);
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
+    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]); await sleep(1500);
   };
 
   // listing filters via UI
@@ -51,6 +51,7 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   await go('/login?next=//evil.example.com');
   await page.type('#email', 'customer@autoluxe.test'); await page.type('#password', 'Customer#Pass2026');
   await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
+  await sleep(1500); // let router.push/refresh settle
   check('open redirect blocked', new URL(page.url()).host === '127.0.0.1:3000');
 
   // test drive

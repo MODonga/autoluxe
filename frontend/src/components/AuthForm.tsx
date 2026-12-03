@@ -42,7 +42,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {input("password", "Password", "password", mode === "login" ? "current-password" : "new-password")}
       {mode === "register" && <>{input("password_confirmation", "Confirm password", "password", "new-password")}<p className="text-xs text-muted">At least 10 characters with upper and lower case letters and a number.</p></>}
       {error && <p role="alert" className="text-sm text-red-400">{error}</p>}
-      <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Please wait..." : mode === "login" ? "Sign in" : "Create account"}</button>
+      <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
       <p className="text-center text-sm text-muted">
         {mode === "login" ? <>New here? <Link className="text-accent" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link></> : <>Have an account? <Link className="text-accent" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></>}
       </p>

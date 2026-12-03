@@ -3,7 +3,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { CarArt } from "./CarArt";
 
-const words = ["Find", "the", "car", "you'll", "love", "driving."];
+const words = ["Find", "the", "car", "you’ll", "love", "driving."];
 
 export function Hero({ total }: { total: number }) {
   return (
@@ -16,7 +16,7 @@ export function Hero({ total }: { total: number }) {
           </motion.span>
           <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             {words.map((w, i) => (
-              <motion.span key={i} initial={{ opacity: 0, y: 30, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ delay: 0.1 + i * 0.09, duration: 0.6 }} className={`mr-3 inline-block ${i >= 3 ? "gold-text" : ""}`}>{w}</motion.span>
+              <motion.span key={i} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + i * 0.09, duration: 0.6 }} className={`mr-3 inline-block ${i >= 3 ? "gold-text" : ""}`}>{w}</motion.span>
             ))}
           </h1>
           <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.8 }} className="mt-6 max-w-lg text-lg text-muted">

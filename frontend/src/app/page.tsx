@@ -23,7 +23,7 @@ export default async function Home() {
         <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {facets.body_types.map((b, i) => (
             <Reveal key={b.value} delay={i * 0.04}>
-              <Link href={`/cars?body_type=${b.value}`} className="card group block p-4 transition-all hover:-translate-y-1 hover:border-accent/50">
+              <Link href={`/cars?body_type=${b.value}`} className="card group block p-4 transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-accent/50">
                 <CarArt body={b.value} color="#c9ccd4" className="h-20 w-full transition-transform duration-500 group-hover:scale-110" />
                 <p className="mt-3 font-semibold">{b.label}</p>
                 <p className="text-xs text-muted">{b.count} available</p>

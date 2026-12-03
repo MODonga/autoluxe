@@ -34,7 +34,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
       <div className="grid grid-cols-2 gap-4">{inp("billing_city", "City")}{inp("billing_postal", "ZIP / postal code")}</div>
       {inp("billing_country", "Country (2-letter code)")}{inp("notes", "Notes (optional)")}
       {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
-      <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Reserving..." : "Reserve and continue to payment"}</button>
+      <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Reserving…" : "Reserve and continue to payment"}</button>
       <p className="text-xs text-muted">The car is held for 30 minutes while you pay the deposit.</p>
     </form>
   );
