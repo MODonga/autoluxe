@@ -25,7 +25,7 @@ Each row is a common developer mistake, how it is prevented here, and where to l
 | 19 | Spam on public forms | Honeypot + rate limit | `InquiryRequest`, `inquiry` limiter |
 | 20 | N+1 queries | Eager loading; `preventLazyLoading` enabled in dev | `AppServiceProvider` |
 | 21 | Hard deleting rows that orders reference | Soft deletes; FK `restrictOnDelete` | migrations |
-| 22 | Missing security headers | nosniff, frame deny, referrer policy, permissions policy, HSTS (HTTPS), no-store on API | `SecurityHeaders`, `next.config.ts` |
+| 22 | Missing security headers | Web: CSP, HSTS (production), nosniff, frame deny, referrer, permissions and COOP policies. API: CSP `default-src 'none'`, HSTS (HTTPS), no-store, no `X-Powered-By` | `SecurityHeaders`, `next.config.ts` |
 | 23 | Secrets in code | `.env`, seeded passwords from env; `.env` git-ignored | `.gitignore` |
 | 24 | Stack traces in prod | `APP_DEBUG=false` in `.env.mysql.example`; JSON error handler | `bootstrap/app.php` |
 | 25 | Silent failures and swallowed errors | Domain errors are typed (`BusinessRuleException`) with proper HTTP codes and are kept out of the error log | `BusinessRuleException` |
@@ -37,3 +37,33 @@ Each row is a common developer mistake, how it is prevented here, and where to l
 - Serve everything over HTTPS; set `APP_DEBUG=false`, a real `APP_KEY`, strong DB password and seeded-password env vars.
 - Add email verification, password reset and MFA for admins (not included).
 - Add a CSP header tuned to your CDN and run `composer audit` / `npm audit` in CI.
+
+## Website security checklist audit (Dec 4)
+
+| Item | Status |
+|---|---|
+| Secret keys server-side only | Pass. `API_URL` and `APP_KEY` are server-side. No `NEXT_PUBLIC_` variables exist. The API token sits in an httpOnly cookie. |
+| `.env` and `.git` not publicly served | Pass in the app: Laravel serves only `public/`, and `/.env` and `/.git/config` return 404. `.env` and `*.sqlite` are git-ignored. On a real server, add the nginx rules in DEPLOYMENT.md. |
+| Key rotation | Documented below. |
+| Rate limit on admin login | Pass. Login is throttled per IP (20/min) and per email+IP. There is no 2FA, so this is a gap: add TOTP for admin accounts before going live. |
+| Least-privilege roles | Partly. Two roles (customer, admin) and Sanctum token abilities. There is no finer split yet, such as support or sales staff. |
+| HTTPS + HSTS | HSTS is sent by the web app in production and by the API on HTTPS. HTTPS itself must be terminated at nginx, a CDN or the host. |
+| Security headers and CSP | Pass. CSP was added on Dec 4. The web CSP allows `'unsafe-inline'` scripts because Next injects small inline scripts. A nonce-based CSP would be stricter. |
+| Secure + HttpOnly cookies | Pass: `httpOnly`, `SameSite=Lax`, `Secure` in production. |
+| `APP_DEBUG=false`, no stack traces or versions | Pass. `.env.example` now defaults to `APP_DEBUG=false`. The API always returns JSON errors. `X-Powered-By` is removed (it showed the PHP version), and Next's `poweredByHeader` is off. Also set `expose_php=Off` in php.ini and `server_tokens off` in nginx. |
+| Upload validation | Not applicable: the app has no upload endpoints (car photos are static files). If you add uploads, validate MIME and size, rename the files, store them outside the web root and scan them. |
+| Unused packages | `npm audit` and `composer audit` report no known vulnerabilities. The runtime dependencies are minimal (Laravel, Sanctum, Next, React, motion, clsx). `laravel/tinker` is a dev tool, so run `composer install --no-dev` in production. |
+| CORS | Fixed on Dec 4: it used to allow any origin. It is now limited to `FRONTEND_URL`. |
+| SPF/DKIM/DMARC | Not applicable until the domain sends email (`MAIL_MAILER=log` now). See the notes below. |
+
+### Key rotation
+- `APP_KEY`: run `php artisan key:generate` on the server, then redeploy. Sessions and encrypted values signed with the old key stop working. Customers must sign in again.
+- API tokens: delete rows from `personal_access_tokens` (or run `php artisan tinker` and call `PersonalAccessToken::query()->delete()`) after any suspected leak. Tokens already expire after 7 days.
+- Database password: create a new MySQL user and password, update `.env`, then drop the old user.
+- Seeded admin password: change it right after the first deploy, and keep it only in the environment.
+- Payment provider keys (when added): rotate in the provider dashboard, update the server env, and never commit them.
+
+### Email domain notes (when you send mail)
+- SPF: one TXT record on the domain listing your mail provider, for example `v=spf1 include:_spf.provider.com -all`.
+- DKIM: publish the public key the provider gives you as a TXT record, for example `selector._domainkey`.
+- DMARC: start with `_dmarc` TXT `v=DMARC1; p=none; rua=mailto:dmarc@yourdomain`. After a few weeks of clean reports, move to `p=quarantine`, then `p=reject`.

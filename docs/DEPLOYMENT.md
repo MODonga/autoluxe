@@ -7,3 +7,14 @@
 5. Web: `API_URL` must point to the API (server-side only). `npm ci && npm run build && npm start` behind HTTPS (nginx, Vercel, etc.).
 6. Put nginx + php-fpm in front of Laravel for production (the Dockerfile uses `artisan serve` to keep the demo to one command).
 7. Monitoring: watch `storage/logs`, 5xx rate, and the `orders` table for stuck `pending_payment` rows.
+
+## nginx hardening snippet
+```nginx
+server_tokens off;
+# never serve dotfiles (.env, .git) or backups
+location ~ /\.(?!well-known) { deny all; return 404; }
+location ~* \.(sqlite|sql|bak|log)$ { deny all; return 404; }
+# redirect HTTP to HTTPS
+server { listen 80; return 301 https://$host$request_uri; }
+```
+Set `expose_php = Off` in php.ini, and keep `APP_DEBUG=false` and `APP_ENV=production`.

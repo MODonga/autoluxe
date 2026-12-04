@@ -14,6 +14,11 @@ class SecurityHeaders
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
         $response->headers->set('Cache-Control', 'no-store');
+        // JSON API only: nothing may be loaded or framed from a response.
+        $response->headers->set('Content-Security-Policy', "default-src 'none'; frame-ancestors 'none'");
+        $response->headers->set('Cross-Origin-Resource-Policy', 'same-site');
+        header_remove('X-Powered-By'); // do not advertise the PHP version
+        $response->headers->remove('X-Powered-By');
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
