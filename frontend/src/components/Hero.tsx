@@ -12,7 +12,7 @@ export function Hero({ total }: { total: number }) {
       <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:py-28">
         <div>
           <motion.span initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs text-muted">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent" /> {total} cars in stock · prices in USD
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" /> {total} cars in stock · prices in USD
           </motion.span>
           <h1 className="mt-6 font-display text-5xl font-bold leading-[1.05] tracking-tight sm:text-6xl">
             {words.map((w, i) => (
@@ -35,8 +35,8 @@ export function Hero({ total }: { total: number }) {
         </motion.div>
       </div>
       <div className="overflow-hidden border-y border-line bg-surface/60 py-3 text-sm text-muted">
-        <div className="animate-marquee flex w-max gap-12 whitespace-nowrap">
-          {Array.from({ length: 2 }).flatMap((_, k) => ["Toyota", "BMW", "Mercedes-Benz", "Porsche", "Tesla", "Audi", "Ford", "Volvo", "Lexus", "Honda", "Land Rover", "Rivian"].map((b) => <span key={`${k}${b}`}>{b}</span>))}
+        <div className="mx-auto flex max-w-6xl flex-wrap justify-center gap-x-12 gap-y-2 px-4">
+          {["Toyota", "BMW", "Mercedes-Benz", "Porsche", "Tesla", "Audi", "Ford", "Volvo", "Lexus", "Honda", "Land Rover", "Rivian"].map((b) => <span key={b}>{b}</span>)}
         </div>
       </div>
     </section>
