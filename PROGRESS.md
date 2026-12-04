@@ -37,3 +37,7 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
   - Impeccable detect reports nothing on home and listing; designlang tokens refreshed.
 - Re-verified after the change: 29 PHPUnit on SQLite and on MySQL 8.4.6; race on MySQL 8.4.6 = 1x 201 + 11x 409, one order; run.js + run2.js green on SQLite and on MySQL 8.4.6; lint and tsc clean.
 - Dec 4 final check: archive /downloads/autoluxe.zip regenerated from HEAD (15 MB). Clean install from that archive on a fresh directory, following only the README: composer install, key:generate, SQLite migrate --seed (160 cars), npm install, next build, then all pages served 200 (home, /cars, /photo-credits, /login) and the API returned cars. MySQL 8.4.6 suite (PHPUnit, reservation race, both browser suites) green.
+
+## Dec 4: Palette change (Bone + Forest, light)
+User chose Bone + Forest from 3 rendered options. 60-30-10: bone canvas #f4f3ef (60), white surfaces (30), forest green #1e6b52 accent on the primary action only (10). Prices ink, badges and logo neutral, header button outlined. Placeholder contrast fixed, test-drive heading level fixed, text widths capped.
+Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race on MySQL 12 parallel = 1x201 + 11x409; browser suites run.js and run2.js green on SQLite and MySQL; Impeccable detect: 0 on home and listing, 1 advisory (line length) on detail; designlang tokens regenerated.

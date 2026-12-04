@@ -32,7 +32,7 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   await go('/cars?q=%25%25');
   check('wildcard search returns empty state', /No cars found/.test(await text()));
   await go('/cars?min_price=60000&max_price=80000&sort=price_asc');
-  const prices = (await page.$$eval('p.gold-text', (p) => p.map((x) => Number(x.textContent.replace(/[^\d]/g, ''))))).filter(Boolean);
+  const prices = (await page.$$eval('p.price', (p) => p.map((x) => Number(x.textContent.replace(/[^\d]/g, ''))))).filter(Boolean);
   check('price filter + ascending sort', prices.length > 0 && prices.every((p) => p >= 60000 && p <= 80000) && prices.every((p, i) => i === 0 || prices[i - 1] <= p));
   await go('/cars?page=2'); check('pagination page 2 renders', (await page.$$eval('h3', (h) => h.length)) > 0);
 

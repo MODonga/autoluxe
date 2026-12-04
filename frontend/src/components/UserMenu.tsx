@@ -13,8 +13,8 @@ export function UserMenu({ user }: { user: User | null }) {
   if (!user) {
     return (
       <div className="flex items-center gap-2">
-        <Link href="/login" className="btn btn-ghost !py-2">Sign in</Link>
-        <Link href="/register" className="btn btn-primary hidden !py-2 sm:inline-flex">Create account</Link>
+        <Link href="/login" className="rounded px-2 py-2 text-sm font-medium text-muted transition-colors hover:text-fg">Sign in</Link>
+        <span className="hidden sm:block"><Link href="/register" className="btn btn-ghost !py-2">Create account</Link></span>
       </div>
     );
   }
@@ -39,7 +39,7 @@ export function UserMenu({ user }: { user: User | null }) {
             <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/favorites">Saved cars</Link>
             <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/test-drives">Test drives</Link>
             {user.role === "admin" && <Link className="block rounded-lg px-3 py-2 text-accent hover:bg-surface2" href="/admin">Admin panel</Link>}
-            <button onClick={logout} className="block w-full rounded-lg px-3 py-2 text-left text-red-400 hover:bg-surface2">Sign out</button>
+            <button onClick={logout} className="block w-full rounded-lg px-3 py-2 text-left text-red-600 hover:bg-surface2">Sign out</button>
           </motion.div>
         )}
       </AnimatePresence>

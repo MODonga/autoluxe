@@ -10,7 +10,7 @@ export function Pagination({ page, last, params }: { page: number; last: number;
       {pages.map((p, i) => (
         <span key={p} className="flex items-center gap-2">
           {i > 0 && pages[i - 1] !== p - 1 && <span className="text-muted">…</span>}
-          <Link href={href(p)} aria-current={p === page ? "page" : undefined} className={`grid h-10 w-10 place-items-center rounded-lg text-sm ${p === page ? "bg-accent font-bold text-black" : "border border-line hover:bg-surface2"}`}>{p}</Link>
+          <Link href={href(p)} aria-current={p === page ? "page" : undefined} className={`grid h-10 w-10 place-items-center rounded-lg text-sm ${p === page ? "bg-fg font-bold text-bg" : "border border-line hover:bg-surface2"}`}>{p}</Link>
         </span>
       ))}
       {page < last && <Link className="btn btn-ghost !py-2" href={href(page + 1)}>Next</Link>}

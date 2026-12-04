@@ -8,7 +8,7 @@ export async function Header() {
     <header className="glass sticky top-0 z-40 border-x-0 border-t-0">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-display text-lg font-bold tracking-tight">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent text-black">A</span>
+          <span className="grid h-8 w-8 place-items-center rounded-lg bg-surface2 text-fg ring-1 ring-line">A</span>
           <span>AutoLuxe</span>
         </Link>
         <nav className="hidden items-center gap-7 text-sm text-muted md:flex">

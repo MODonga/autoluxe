@@ -61,9 +61,9 @@ export default async function Home() {
         </div>
         <Reveal>
           <div className="mt-10 grid grid-cols-3 gap-4 rounded-2xl border border-line bg-surface p-8 text-center">
-            <div><p className="font-display text-3xl font-bold gold-text"><CountUp to={total} /></p><p className="text-sm text-muted">Cars in stock</p></div>
-            <div><p className="font-display text-3xl font-bold gold-text"><CountUp to={facets.brands.length} /></p><p className="text-sm text-muted">Brands</p></div>
-            <div><p className="font-display text-3xl font-bold gold-text"><CountUp to={8} /></p><p className="text-sm text-muted">Body types</p></div>
+            <div><p className="font-display text-3xl font-bold price"><CountUp to={total} /></p><p className="text-sm text-muted">Cars in stock</p></div>
+            <div><p className="font-display text-3xl font-bold price"><CountUp to={facets.brands.length} /></p><p className="text-sm text-muted">Brands</p></div>
+            <div><p className="font-display text-3xl font-bold price"><CountUp to={8} /></p><p className="text-sm text-muted">Body types</p></div>
           </div>
         </Reveal>
       </section>

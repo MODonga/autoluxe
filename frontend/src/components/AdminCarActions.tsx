@@ -27,7 +27,7 @@ export function AdminCarActions({ id, price, deletable }: { id: number; price: n
   return (
     <div className="flex gap-2">
       <button disabled={busy} onClick={editPrice} className="btn btn-ghost !px-3 !py-1.5 text-xs">Edit price</button>
-      {deletable && <button disabled={busy} onClick={remove} className="btn btn-ghost !px-3 !py-1.5 text-xs text-red-400">Remove</button>}
+      {deletable && <button disabled={busy} onClick={remove} className="btn btn-ghost !px-3 !py-1.5 text-xs text-red-600">Remove</button>}
     </div>
   );
 }

@@ -5,7 +5,7 @@ export function Footer() {
     <footer className="mt-24 border-t border-line">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <p className="font-display text-lg font-bold">Auto<span className="gold-text">Luxe</span></p>
+          <p className="font-display text-lg font-bold">AutoLuxe</p>
           <p className="mt-3 max-w-sm text-sm text-muted">Hand-picked new and certified pre-owned cars, transparent pricing in USD, and a reservation flow that takes minutes.</p>
         </div>
         <div className="text-sm">

@@ -26,7 +26,7 @@ export default async function Checkout({ params }: { params: Promise<{ slug: str
       <aside className="card h-fit space-y-3 p-6">
         <CarPhoto brand={car.brand} model={car.model} label={car.title} className="rounded-md" />
         <h2 className="font-display font-semibold">{car.title}</h2>
-        <p className="font-display text-2xl font-bold gold-text">{money(car.price_cents)}</p>
+        <p className="font-display text-2xl font-bold price">{money(car.price_cents)}</p>
         <p className="text-xs text-muted">Tax and documentation fee are calculated on the next step.</p>
       </aside>
     </div>

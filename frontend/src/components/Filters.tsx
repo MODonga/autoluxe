@@ -48,7 +48,7 @@ export function Filters({ facets }: { facets: Facets }) {
       <div><label className="label">Body type</label>
         <div className="flex flex-wrap gap-2">{facets.body_types.map((b) => {
           const on = sp.get("body_type") === b.value;
-          return <button key={b.value} onClick={() => set({ body_type: on ? null : b.value })} className={`rounded-full border px-3 py-1 text-xs transition-colors ${on ? "border-accent bg-accent text-black" : "border-line hover:border-muted"}`}>{b.label}</button>;
+          return <button key={b.value} onClick={() => set({ body_type: on ? null : b.value })} className={`rounded-full border px-3 py-1 text-xs transition-colors ${on ? "border-fg bg-fg text-bg" : "border-line hover:border-muted"}`}>{b.label}</button>;
         })}</div></div>
       <div className="grid grid-cols-2 gap-3">
         <div><label className="label">Fuel</label>

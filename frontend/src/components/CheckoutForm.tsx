@@ -25,7 +25,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
     }
   }
   const inp = (k: keyof typeof f, label: string, extra = "") => (
-    <div className={extra}><label className="label" htmlFor={k}>{label}</label><input id={k} className="input" required={k !== "notes"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} maxLength={k === "billing_country" ? 2 : 255} />{errs[k] && <p className="mt-1 text-xs text-red-400">{errs[k][0]}</p>}</div>
+    <div className={extra}><label className="label" htmlFor={k}>{label}</label><input id={k} className="input" required={k !== "notes"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} maxLength={k === "billing_country" ? 2 : 255} />{errs[k] && <p className="mt-1 text-xs text-red-600">{errs[k][0]}</p>}</div>
   );
   return (
     <form onSubmit={submit} className="card space-y-4 p-6">
@@ -33,7 +33,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
       {inp("billing_name", "Full name")}{inp("billing_address", "Street address")}
       <div className="grid grid-cols-2 gap-4">{inp("billing_city", "City")}{inp("billing_postal", "ZIP / postal code")}</div>
       {inp("billing_country", "Country (2-letter code)")}{inp("notes", "Notes (optional)")}
-      {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
       <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Reserving…" : "Reserve and continue to payment"}</button>
       <p className="text-xs text-muted">The car is held for 30 minutes while you pay the deposit.</p>
     </form>

@@ -32,20 +32,20 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
   const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   return (
     <div className="card p-6">
-      <h3 className="font-display text-lg font-semibold">Book a test drive</h3>
+      <h2 className="font-display text-lg font-semibold">Book a test drive</h2>
       <div className="mt-4"><label className="label">Date</label><input type="date" min={today} className="input" value={date} onChange={(e) => pickDate(e.target.value)} /></div>
       {date && (
         <div className="mt-4">
           <label className="label">Available times (Mon-Sat, 9:00-18:00)</label>
           {slots.length === 0 ? <p className="text-sm text-muted">No slots left on this day.</p> : (
             <div className="grid grid-cols-4 gap-2">{slots.map((s) => (
-              <button key={s} onClick={() => setSlot(s)} className={`rounded-lg border py-2 text-xs transition-colors ${slot === s ? "border-accent bg-accent text-black" : "border-line hover:border-muted"}`}>{fmt(s)}</button>
+              <button key={s} onClick={() => setSlot(s)} className={`rounded-lg border py-2 text-xs transition-colors ${slot === s ? "border-fg bg-fg text-bg" : "border-line hover:border-muted"}`}>{fmt(s)}</button>
             ))}</div>
           )}
         </div>
       )}
       <button className="btn btn-ghost mt-5 w-full" disabled={busy || (loggedIn && !slot)} onClick={submit}>{loggedIn ? (busy ? "Booking…" : "Request test drive") : "Sign in to book"}</button>
-      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-400" : "text-red-400"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
     </div>
   );
 }

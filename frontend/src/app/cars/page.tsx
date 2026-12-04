@@ -30,7 +30,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
       <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
         <Suspense><div className="lg:sticky lg:top-24 lg:self-start"><Filters facets={facets} /></div></Suspense>
         <div>
-          {error && <p className="card p-6 text-red-400">{error}</p>}
+          {error && <p className="card p-6 text-red-600">{error}</p>}
           {result && result.data.length === 0 && <div className="card p-12 text-center"><p className="font-display text-lg font-semibold">No cars found</p><p className="mt-1 text-sm text-muted">Try widening your filters.</p></div>}
           {result && (
             <>

@@ -8,7 +8,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export function Hero({ total }: { total: number }) {
   return (
     <section className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(85%_55%_at_50%_-15%,rgba(255,255,255,.055),transparent_72%)]" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(85%_55%_at_50%_-15%,rgba(30,107,82,.07),transparent_72%)]" />
       <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-start lg:gap-16 lg:py-28">
         <div>
           <motion.h1 initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease }} className="font-display text-4xl font-bold leading-[1.06] tracking-[-0.02em] sm:text-6xl lg:text-[4.1rem]">
@@ -23,7 +23,7 @@ export function Hero({ total }: { total: number }) {
           </motion.div>
         </div>
         <motion.div initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.9, ease }} className="relative">
-          <CarPhoto brand="Porsche" model="911 Carrera" label="Porsche 911 Carrera" priority className="rounded-lg ring-1 ring-line shadow-[0_50px_90px_-30px_rgba(0,0,0,.95)]" />
+          <CarPhoto brand="Porsche" model="911 Carrera" label="Porsche 911 Carrera" priority className="rounded-lg ring-1 ring-line shadow-[0_30px_60px_-32px_rgba(20,23,27,.38)]" />
         </motion.div>
       </div>
       <div className="border-y border-line py-3">

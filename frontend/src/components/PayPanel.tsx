@@ -38,15 +38,15 @@ export function PayPanel({ number, deposit, expiresAt }: { number: string; depos
 
   return (
     <motion.form initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} onSubmit={pay} className="card space-y-4 p-6">
-      <div className="flex items-center justify-between"><h2 className="font-display text-lg font-semibold">Pay deposit</h2>{left !== null && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${left < 300 ? "bg-red-500/20 text-red-400" : "bg-surface2 text-muted"}`}>Held for {mm}</span>}</div>
+      <div className="flex items-center justify-between"><h2 className="font-display text-lg font-semibold">Pay deposit</h2>{left !== null && <span className={`rounded-full px-3 py-1 text-xs font-semibold ${left < 300 ? "bg-red-100 text-red-600" : "bg-surface2 text-muted"}`}>Held for {mm}</span>}</div>
       <div><label className="label" htmlFor="cn">Card number</label><input id="cn" className="input" inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" value={card.card_number} onChange={(e) => setCard({ ...card, card_number: e.target.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim() })} required /></div>
       <div className="grid grid-cols-2 gap-4">
         <div><label className="label" htmlFor="ex">Expiry (MM/YY)</label><input id="ex" className="input" autoComplete="cc-exp" placeholder="12/29" value={card.exp} onChange={(e) => setCard({ ...card, exp: e.target.value.replace(/[^\d/]/g, "").slice(0, 5) })} required /></div>
         <div><label className="label" htmlFor="cv">CVC</label><input id="cv" className="input" inputMode="numeric" autoComplete="cc-csc" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })} required /></div>
       </div>
-      {error && <p role="alert" className="rounded-lg bg-red-500/10 p-3 text-sm text-red-400">{error}</p>}
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
       <button className="btn btn-primary w-full" disabled={busy || left === 0}>{busy ? "Processing…" : `Pay ${money2(deposit)} deposit`}</button>
-      <button type="button" onClick={cancel} className="w-full text-center text-sm text-muted hover:text-red-400">Cancel reservation</button>
+      <button type="button" onClick={cancel} className="w-full text-center text-sm text-muted hover:text-red-600">Cancel reservation</button>
       <p className="text-xs text-muted">Sandbox mode. Use 4242 4242 4242 4242 with any future date. 4000 0000 0000 0002 simulates a decline. No real charge.</p>
     </motion.form>
   );

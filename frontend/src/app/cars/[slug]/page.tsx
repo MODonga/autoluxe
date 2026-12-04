@@ -53,12 +53,12 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
             <div className="card relative overflow-hidden">
               <CarPhoto brand={car.brand} model={car.model} label={car.title} priority />
               <div className="absolute right-4 top-4"><FavoriteButton carId={car.id} slug={car.slug} initial={car.is_favorite} /></div>
-              <p className="px-4 py-2 text-xs text-muted">Representative photo of the {car.brand} {car.model}; colour, trim and year of the actual car may differ (listed colour: {car.color}). {(() => { const c = photoCredit(photoKey(car.brand, car.model)); return c ? <>Photo: {c.author}, {c.license}, via Wikimedia Commons. </> : null; })()}<a href="/photo-credits" className="underline">All credits</a></p>
+              <p className="max-w-[70ch] px-4 py-2 text-xs text-muted">Representative photo of the {car.brand} {car.model}; colour, trim and year of the actual car may differ (listed colour: {car.color}). {(() => { const c = photoCredit(photoKey(car.brand, car.model)); return c ? <>Photo: {c.author}, {c.license}, via Wikimedia Commons. </> : null; })()}<a href="/photo-credits" className="underline">All credits</a></p>
             </div>
           </Reveal>
           <Reveal>
             <h2 className="font-display text-xl font-semibold">Overview</h2>
-            <p className="mt-3 leading-relaxed text-muted">{car.description}</p>
+            <p className="mt-3 max-w-[70ch] leading-relaxed text-muted">{car.description}</p>
             <dl className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-3">
               {specs.map(([k, v]) => <div key={k} className="bg-surface p-4"><dt className="text-xs text-muted">{k}</dt><dd className="mt-0.5 break-all text-sm font-medium capitalize">{v}</dd></div>)}
             </dl>
@@ -75,7 +75,7 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
             <div className="card p-6">
               <p className="text-sm text-muted">{car.brand} · {car.condition === "new" ? "New" : "Pre-owned"}</p>
               <h1 className="mt-1 font-display text-2xl font-bold leading-tight">{car.title}</h1>
-              <p className="mt-4 font-display text-4xl font-bold gold-text">{money(car.price_cents)}</p>
+              <p className="mt-4 font-display text-4xl font-bold price">{money(car.price_cents)}</p>
               <p className="mt-1 text-xs text-muted">Plus tax and documentation fee at checkout.</p>
               {available ? (
                 <Link href={user ? `/checkout/${car.slug}` : `/login?next=/checkout/${car.slug}`} className="btn btn-primary mt-6 w-full">Reserve this car</Link>

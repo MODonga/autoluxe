@@ -1,16 +1,16 @@
 ---
 site: "AutoLuxe | Premium cars, transparent prices"
 url: "http://127.0.0.1:3000/"
-generated_at: "2026-12-04T07:00:07.829Z"
+generated_at: "2026-12-04T11:44:47.676Z"
 generator: "designlang@13.4.1"
 intent: landing
 material: flat
 library: tailwindcss
 tokens:
   colors:
-    primary: "#e0a63a"
-    background: "#050506"
-    foreground: "#f2f3f5"
+    primary: "#1e6b52"
+    background: "#f4f3ef"
+    foreground: "#14171b"
   typography:
     sans: Manrope
     base: 12
@@ -22,15 +22,15 @@ tokens:
     md: 8
     lg: 16
   shadows:
-    lg: "rgba(0, 0, 0, 0.95) 0px 10px 22px -16px"
-    xl: "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(35, 39, 52) 0px 0px 0px 1px, rgba(0, 0, 0, 0.95) 0px 50px 90px -30px"
+    none: "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(218, 215, 206) 0px 0px 0px 1px, rgba(0, 0, 0, 0) 0px 0px 0px 0px"
+    xl: "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(218, 215, 206) 0px 0px 0px 1px, rgba(20, 23, 27, 0.38) 0px 30px 60px -32px"
 ---
 
 # Overview
 
 A **landing** page (heuristic confidence 0.31), dressed in **flat** material.
 
-Component library appears to be **tailwindcss** (0.805).
+Component library appears to be **tailwindcss** (0.815).
 
 > "FIND THE CAR YOU’LL LOVE DRIVING."
 
@@ -44,32 +44,32 @@ Source: <http://127.0.0.1:3000/>.
 
 | role | hex | usage |
 |---|---|---|
-| primary | `#e0a63a` | 4 |
-| background | `#050506` | — |
-| foreground | `#f2f3f5` | — |
+| primary | `#1e6b52` | 4 |
+| background | `#f4f3ef` | — |
+| foreground | `#14171b` | — |
 
-**Neutrals:** `#9aa0ae` · `#ffffff` · `#232734` · `#000000` · `#161922`
+**Neutrals:** `#5a626d` · `#000000` · `#ffffff` · `#dad7ce` · `#edece6`
 
 **Tonal ramps** (OKLCH, base step in bold)
-- primary: 50 `#fff0b7` · 100 `#ffe3a4` · 200 `#fed28a` · **300 `#e0a63a`** · 400 `#cb952c` · 500 `#ad7600` · 600 `#946000` · 700 `#7a4c00` · 800 `#653d00` · 900 `#533000` · 950 `#311800`
-- neutral: 50 `#f1f5fe` · 100 `#e5eaf4` · 200 `#d4d9e4` · 300 `#bbc0cd` · **400 `#9aa0ae`** · 500 `#7c828f` · 600 `#676c78` · 700 `#525762` · 800 `#424750` · 900 `#353941` · 950 `#1c1f24`
+- primary: 50 `#d6ffee` · 100 `#c7f7e2` · 200 `#b2e7d1` · 300 `#93d0b7` · 400 `#6bb095` · 500 `#4a9277` · 600 `#367b62` · **700 `#1e6b52`** · 800 `#19523f` · 900 `#0f4332` · 950 `#03251a`
+- neutral: 50 `#f0f6fe` · 100 `#e4eaf3` · 200 `#d3dae3` · 300 `#b9c1cc` · 400 `#98a0ac` · 500 `#7a838e` · **600 `#5a626d`** · 700 `#505761` · 800 `#41474f` · 900 `#343940` · 950 `#1b1f24`
 
 **Measured pairs**
 | role | bg | fg | contrast |
 |---|---|---|---|
-| surface.page | `#050506` | `#ffffff` | 20.37:1 AAA |
-| surface.raised | `#0f1116` | `#ffffff` | 18.88:1 AAA |
-| action.primary | `#e0a63a` | `#000000` | 9.69:1 AAA |
+| surface.page | `#f4f3ef` | `#000000` | 18.91:1 AAA |
+| surface.raised | `#ffffff` | `#000000` | 21:1 AAA |
+| action.primary | `#1e6b52` | `#ffffff` | 6.4:1 AA |
 
-**Dominance (share of painted area):** `#000000` 84% · `#161922` 10% · `#0f1116` 6% · `#f2f3f5` 0%
+**Dominance (share of painted area):** `#edece6` 71% · `#ffffff` 28% · `#000000` 0% · `#1e6b52` 0%
 
-**Total unique colors detected:** 9.
+**Total unique colors detected:** 7.
 
 # Typography
 
 **Families**
 - `Manrope` · 105 uses
-- `Archivo` · 29 uses
+- `Archivo` · 28 uses
 
 **Body size:** `12px` / line-height `16px`.
 
@@ -100,17 +100,17 @@ Source: <http://127.0.0.1:3000/>.
 **Section rhythm:** `32px` vertical padding.
 **Gap scale:** `8px` · `12px` · `16px` · `20px` · `28px` · `40px` · `64px`
 
-**Layout primitives:** 15 grid containers · 28 flex containers.
+**Layout primitives:** 15 grid containers · 27 flex containers.
 
 **Breakpoints:** `[object Object]px`
 
 # Elevation and Depth
 
 **Elevation ladder**
-- `xs` — `rgba(0, 0, 0, 0.95) 0px 10px 22px -16px`
-- `sm` — `rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(35, 39, 52) 0px 0px 0px 1px, rgba(0, 0, 0, 0.95) 0px 50px 90px -30px` · 5 layers
+- `xs` — `rgba(20, 23, 27, 0.55) 0px 12px 24px -18px` · tinted
+- `sm` — `rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgb(218, 215, 206) 0px 0px 0px 1px, rgba(20, 23, 27, 0.38) 0px 30px 60px -32px` · 5 layers · tinted
 
-**Shadow system:** 2 levels from 2 raw values (redundancy 1×) · neutral tint.
+**Shadow system:** 2 levels from 3 raw values (redundancy 1.5×) · colored tint.
 
 **Z-index layers:** 2
 
@@ -129,20 +129,20 @@ Source: <http://127.0.0.1:3000/>.
 | kind | variants | sizes | instances |
 |---|---|---|---|
 | link | — | — | 16 |
-| button | ghost, primary | sm | 13 |
+| button | ghost, primary | sm | 12 |
 | card | — | — | 3 |
 
 # Do's and Don'ts
 
 **Do's**
-- Use `used`, `new`, `sign` as the primary verbs in CTAs — these dominate the source.
+- Use `used`, `new`, `create` as the primary verbs in CTAs — these dominate the source.
 - Write headings in **Sentence case** case, **tight** length.
 - Address the reader with the pronoun posture **you-only**.
 - Stay inside the **flat** material — match shadow and radius habits.
 
 **Don'ts**
 - Don't 8 !important rules — prefer specificity over overrides.
-- Don't 245 duplicate css declarations.
+- Don't 244 duplicate css declarations.
 
 ---
 _Generated by [designlang](https://github.com/Manavarya09/design-extract) v13.4.1 from <http://127.0.0.1:3000/>._

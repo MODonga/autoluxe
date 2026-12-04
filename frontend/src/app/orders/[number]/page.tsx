@@ -37,7 +37,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
       </div>
       <div className="space-y-6">
         {o.status === "pending_payment" && <PayPanel number={o.number} deposit={o.deposit_cents} expiresAt={o.expires_at} />}
-        {o.status === "paid" && <div className="card p-6"><h2 className="font-display text-lg font-semibold text-emerald-300">Deposit received</h2><p className="mt-2 text-sm text-muted">Your car is reserved. Our team will contact you to arrange delivery and the remaining balance of {money2(o.balance_cents)}.</p></div>}
+        {o.status === "paid" && <div className="card p-6"><h2 className="font-display text-lg font-semibold text-emerald-700">Deposit received</h2><p className="mt-2 text-sm text-muted">Your car is reserved. Our team will contact you to arrange delivery and the remaining balance of {money2(o.balance_cents)}.</p></div>}
         {(o.status === "expired" || o.status === "cancelled") && <div className="card p-6 text-sm text-muted">This reservation is closed and the car was released.</div>}
         {!!o.payments?.length && (
           <div className="card p-6"><h2 className="font-display font-semibold">Payments</h2>
