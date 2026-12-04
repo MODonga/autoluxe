@@ -36,3 +36,4 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
   - Test-drive submit demoted to ghost so "Reserve this car" is the only primary on a car page.
   - Impeccable detect reports nothing on home and listing; designlang tokens refreshed.
 - Re-verified after the change: 29 PHPUnit on SQLite and on MySQL 8.4.6; race on MySQL 8.4.6 = 1x 201 + 11x 409, one order; run.js + run2.js green on SQLite and on MySQL 8.4.6; lint and tsc clean.
+- Dec 4 final check: archive /downloads/autoluxe.zip regenerated from HEAD (15 MB). Clean install from that archive on a fresh directory, following only the README: composer install, key:generate, SQLite migrate --seed (160 cars), npm install, next build, then all pages served 200 (home, /cars, /photo-credits, /login) and the API returned cars. MySQL 8.4.6 suite (PHPUnit, reservation race, both browser suites) green.
