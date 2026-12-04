@@ -23,3 +23,16 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 ## Dec 3: design pass (frontend-design, web-interface-guidelines, awesome-design-md Lamborghini style, Playwright-style browser check)
 - Fonts: Manrope body, Archivo display. Sharper radii, uppercase buttons, balanced headings, tabular numbers, curly apostrophe, "…" in loading labels, form labels linked with htmlFor, no transition-all, no blur filter animation, nowrap buttons on mobile.
 - E2E (run.js, run2.js) pass on the final build; 29 PHPUnit pass.
+
+## Dec 4: security audit, design-tool pass, hero colour rework
+- Security (commit b6bcefc): CSP + HSTS in production, CORS limited to FRONTEND_URL, X-Powered-By removed, CSP/CORP on the API, APP_DEBUG=false by default. SECURITY.md and DEPLOYMENT.md updated (key rotation, nginx snippet, SPF/DKIM/DMARC). Open gaps: no admin 2FA, two roles only, HTTPS must be set up on the host.
+- TikTok design tools verified on GitHub and applied where they fit (commit be8ddc3): Impeccable detector (4 findings fixed, re-scan clean), designlang (tokens + 100% WCAG contrast), Playwright CLI for visual checks, Taste Skill as guidance. React Bits, GSAP Skills and Transitions.dev left out, reasons in docs/design/README.md.
+- Hero colour rework (user feedback: the gold/white gradient "looks AI"):
+  - Two-tone gold headline replaced by one near-white headline.
+  - Coloured radial glows behind the hero (gold + blue) removed; a neutral white falloff stays.
+  - Gold glow under the hero photo and the endless float removed; photo has a 1px ring and a neutral shadow.
+  - Primary buttons are flat near-white on dark (no gradient); logo tile flat gold; wordmark one colour.
+  - Tracked-caps pill/eyebrow dropped (Impeccable flags it as the default AI SaaS hero); the stock count now opens the sub-paragraph.
+  - Test-drive submit demoted to ghost so "Reserve this car" is the only primary on a car page.
+  - Impeccable detect reports nothing on home and listing; designlang tokens refreshed.
+- Re-verified after the change: 29 PHPUnit on SQLite and on MySQL 8.4.6; race on MySQL 8.4.6 = 1x 201 + 11x 409, one order; run.js + run2.js green on SQLite and on MySQL 8.4.6; lint and tsc clean.

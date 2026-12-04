@@ -55,7 +55,7 @@ export default async function Home() {
             ["Inspected and verified", "Every pre-owned car passes a technician inspection and VIN check before it is listed."],
           ].map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.08}>
-              <div className="card h-full p-6"><div className="mb-4 h-1 w-10 rounded bg-gradient-to-r from-accent2 to-accent" /><h3 className="font-display text-lg font-semibold">{t}</h3><p className="mt-2 text-sm text-muted">{d}</p></div>
+              <div className="card h-full p-6"><div className="mb-4 h-1 w-10 rounded bg-accent" /><h3 className="font-display text-lg font-semibold">{t}</h3><p className="mt-2 text-sm text-muted">{d}</p></div>
             </Reveal>
           ))}
         </div>

@@ -38,8 +38,8 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-sans); -
 .gold-text { color: var(--accent-2); }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .25rem; padding: .75rem 1.4rem; font-weight: 700; font-size: .82rem; letter-spacing: .08em; text-transform: uppercase; touch-action: manipulation; transition: transform .15s, box-shadow .2s, background-color .2s, border-color .2s; cursor: pointer; }
 .btn:active { transform: scale(.97); }
-.btn-primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: #14110a; box-shadow: 0 6px 18px -8px rgba(0, 0, 0, .7); }
-.btn-primary:hover { box-shadow: 0 10px 24px -8px rgba(0, 0, 0, .8); }
+.btn-primary { background: var(--fg); color: #0b0c0f; box-shadow: 0 10px 22px -16px rgba(0, 0, 0, .95); }
+.btn-primary:hover { background: #ffffff; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, 1); }
 .btn-ghost { border: 1px solid var(--line); background: var(--surface); }
 .btn-ghost:hover { background: var(--surface-2); border-color: #343a4d; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
