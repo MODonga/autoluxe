@@ -34,7 +34,15 @@ The archive (`git archive`) was unpacked in an empty folder and installed using 
 migrate and seed, 29 tests pass, npm install, lint, tsc and production build clean, both servers answer 200.
 This found and fixed two gaps (missing `frontend/.env.example`, missing `tests/Unit`).
 
+## Load smoke test (`e2e/load_run.sh`, `e2e/load.js`)
+Run on Dec 5 against MySQL 8.4.6, PHP's built-in development server with 8 workers, and the Next.js production server. Every request returned 200: no timeouts, no 5xx.
+- `GET /api/v1/cars?page=1&per_page=12`: 110 requests, 10 at a time, 9.3 s (about 12 requests/s), p50 685 ms, p95 1389 ms.
+- `GET /api/v1/cars/{slug}`: 110 requests, 10 at a time, 8.1 s (about 14 requests/s), p50 600 ms, p95 1183 ms.
+- Server-rendered `/cars` page: 60 requests, 6 at a time, 11.2 s (about 5 requests/s), p50 1062 ms, p95 1543 ms.
+- A single request on its own takes 70-95 ms end to end, and the database work inside it is 2-12 ms. The higher figures above are queueing in the single-threaded development server, not application time.
+- The runs stay under the 120-per-minute API limit; above it the limiter answers 429 by design.
+
 ## Honest coverage statement
 Coverage is by scenario, not a measured percentage (no line-coverage tool was run). 29 backend tests plus about 30 browser checks
-cover the main flows. Not covered: real payment provider, email, load testing, cross-browser (Chrome only), automated accessibility audit.
+cover the main flows. Not covered: real payment provider, email, cross-browser (Chrome only), automated accessibility audit, and capacity or throughput testing against a production web server.
 No bug is known, but absence of bugs cannot be proven. Bugs found and fixed during testing are listed in PROGRESS.md.
