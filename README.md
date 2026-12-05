@@ -64,7 +64,7 @@ Sandbox cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined
 
 ## Tests
 ```bash
-cd backend && php artisan test      # 53 tests: auth, two-factor, catalog, checkout, payments, admin, security rules
+cd backend && php artisan test      # 55 tests: auth, two-factor, catalog, checkout, payments, admin, security rules
 ./scripts_e2e.sh                    # real-browser end-to-end (Chrome + puppeteer-core), about 30 checks
 cd frontend && npm run lint && npx tsc --noEmit && npm run build
 ```

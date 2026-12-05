@@ -59,3 +59,9 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - Frontend: two-step screen in the login form (code or recovery code), Admin → Security page with QR enrolment (qrcode package), recovery codes shown once, and disable with password + code.
 - Tests: 18 feature tests + 6 TOTP unit tests (53 total, 243 assertions), green on SQLite and MySQL 8.4.6; race green; run.js and run2.js green; new `e2e/twofa.sh` 15/15 in a real browser with no console errors.
 - Screenshots 13-16 added; README, SECURITY, TESTING, API, DATABASE, ARCHITECTURE, USER_GUIDE, LIMITATIONS and .env.example updated. Demo admin keeps 2FA off so the documented login still works.
+
+## Dec 5 (late): audit against the Masar backend checklist
+- Wrote docs/AUDIT.md: every checklist item with status and evidence (Done / Partial / Missing / N/A). No item marked Done without a file, test or recorded result.
+- Fixed for the audit: OutputEncodingTest (script payloads as data), docs/SECURITY-REPORT.md, docs/REQUIREMENTS.md, backups and rollback section in docs/DEPLOYMENT.md, npm audit fix (one dev-only low advisory), LIMITATIONS updated with every Partial (no PHPStan, no coverage number, no OpenAPI, two roles, OrderService size, no metrics, no webhooks, no PRs).
+- Audits: composer audit clean; npm audit 0 vulnerabilities.
+- 55 tests, 249 assertions, green on SQLite.

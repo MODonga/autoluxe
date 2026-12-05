@@ -8,4 +8,12 @@ Stated plainly so nothing surprises you:
 - **Admin can create cars but editing cars is API-only** (the admin UI has create, list, order actions, inquiries).
 - **No capacity planning.** Correctness under a concurrent booking is proven (12 parallel reservations of one car on MySQL 8.4.6 gave one order and eleven rejections), and a smoke load test ran clean, but those numbers come from the development servers. Real capacity needs nginx + php-fpm and a load test against it; see TESTING.md.
 - Tax (7%), documentation fee ($495) and deposit (10%, min $500) are placeholders in `config/shop.php`.
+- **No PHP static analyser** (PHPStan/Larastan) is configured. Frontend lint and type check are clean; PHP is covered by `php -l` and the tests.
+- **No code coverage number**: the build environment has no Xdebug or PCOV, so `phpunit --coverage` cannot run. Coverage is by scenario.
+- **The API is documented as a table** in `docs/API.md`, not as an OpenAPI specification.
+- **Two roles only** (customer, admin). No support or sales role.
+- **`OrderService` is one class** for reservation, payment, expiry and transitions (about 200 lines). It works and is tested; splitting it is the next refactor.
+- **No metrics, tracing or alerting**; there is an audit log and application logs.
+- **No webhooks**: the payment gateway is a sandbox with no external provider to call back.
+- **Git history has no pull requests**: one developer, one branch, descriptive commits.
 - English and USD only, as requested.

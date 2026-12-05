@@ -18,3 +18,28 @@ location ~* \.(sqlite|sql|bak|log)$ { deny all; return 404; }
 server { listen 80; return 301 https://$host$request_uri; }
 ```
 Set `expose_php = Off` in php.ini, and keep `APP_DEBUG=false` and `APP_ENV=production`.
+
+## Backups and rollback
+
+**Database.** Nightly logical dump plus a binlog if the host offers it:
+
+```bash
+# keep 14 daily dumps, gzipped, outside the web root
+mysqldump --single-transaction --quick --routines autoluxe \
+  | gzip > /var/backups/autoluxe-$(date +%F).sql.gz
+find /var/backups -name 'autoluxe-*.sql.gz' -mtime +14 -delete
+```
+
+- `--single-transaction` gives a consistent snapshot of InnoDB tables without locking the shop.
+- Store dumps on a different disk or object store from the database, and check one restore a month: `gunzip -c dump.sql.gz | mysql autoluxe_restore`.
+- Test the restore against a throwaway database, never over the live one.
+
+**Uploaded files.** The app ships car photos as static files in the repository, so there is nothing user-uploaded to back up today. If the dealer photo upload lands later, back up that bucket or directory on the same schedule.
+
+**Release rollback.**
+1. Keep the previous release directory: deploy into `/srv/autoluxe/releases/<timestamp>` and point the `current` symlink at it.
+2. Before switching, run `php artisan migrate --force` only for additive migrations. A destructive migration gets a written rollback plan first.
+3. To roll back: point `current` at the previous release, run `php artisan config:cache && php artisan route:cache`, and restart php-fpm. If the release included a migration, restore the dump taken immediately before it.
+4. Keep the last two releases on disk; the rollback is a symlink change, so it takes seconds.
+
+**What is not covered:** no automated failover, no read replica, no off-site log shipping. For a single-store deployment on one host, nightly dumps plus a two-release rollback is the level of protection described here.
