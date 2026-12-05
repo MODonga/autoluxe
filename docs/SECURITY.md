@@ -31,11 +31,12 @@ Each row is a common developer mistake, how it is prevented here, and where to l
 | 25 | Silent failures and swallowed errors | Domain errors are typed (`BusinessRuleException`) with proper HTTP codes and are kept out of the error log | `BusinessRuleException` |
 | 26 | Token never expires | Tokens expire after 7 days and are revoked on logout | `AuthController` |
 | 27 | Timezone bugs in bookings | Slots computed in `app.timezone`, stored in UTC | `TestDriveController` |
+| 28 | Password-only admin login | Optional two-factor for admins: TOTP (RFC 6238), single-use codes with replay rejection, ten hashed one-time recovery codes, encrypted secret, password plus code to disable | `TwoFactorController`, `Totp`, `User` |
 
 ## Before going live
 - Replace the sandbox gateway with a real provider and tokenised card entry, add webhooks.
 - Serve everything over HTTPS; set `APP_DEBUG=false`, a real `APP_KEY`, strong DB password and seeded-password env vars.
-- Add email verification, password reset and MFA for admins (not included).
+- Add email verification and password reset (there is no mail provider yet). Admin two-factor authentication is included and opt-in; set `SHOP_REQUIRE_ADMIN_2FA=true` so it cannot be skipped.
 - Add a CSP header tuned to your CDN and run `composer audit` / `npm audit` in CI.
 
 ## Website security checklist audit (Dec 4)
@@ -45,7 +46,7 @@ Each row is a common developer mistake, how it is prevented here, and where to l
 | Secret keys server-side only | Pass. `API_URL` and `APP_KEY` are server-side. No `NEXT_PUBLIC_` variables exist. The API token sits in an httpOnly cookie. |
 | `.env` and `.git` not publicly served | Pass in the app: Laravel serves only `public/`, and `/.env` and `/.git/config` return 404. `.env` and `*.sqlite` are git-ignored. On a real server, add the nginx rules in DEPLOYMENT.md. |
 | Key rotation | Documented below. |
-| Rate limit on admin login | Pass. Login is throttled per IP (20/min) and per email+IP. There is no 2FA, so this is a gap: add TOTP for admin accounts before going live. |
+| Rate limit on admin login | Pass. Login is throttled per IP (20/min) and per email+IP, and five wrong codes kill a two-factor challenge. Admin two-factor (TOTP) is built in; set `SHOP_REQUIRE_ADMIN_2FA=true` before going live so it cannot be skipped. |
 | Least-privilege roles | Partly. Two roles (customer, admin) and Sanctum token abilities. There is no finer split yet, such as support or sales staff. |
 | HTTPS + HSTS | HSTS is sent by the web app in production and by the API on HTTPS. HTTPS itself must be terminated at nginx, a CDN or the host. |
 | Security headers and CSP | Pass. CSP was added on Dec 4. The web CSP allows `'unsafe-inline'` scripts because Next injects small inline scripts. A nonce-based CSP would be stricter. |

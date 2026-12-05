@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\FavoriteController;
 use App\Http\Controllers\Api\InquiryController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\TestDriveController;
+use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
@@ -14,6 +15,7 @@ Route::prefix('v1')->group(function () {
     // Public
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');
+    Route::post('auth/two-factor', [AuthController::class, 'twoFactorChallenge'])->middleware('throttle:login');
 
     Route::get('cars', [CarController::class, 'index'])->name('cars.index');
     Route::get('cars/facets', [CarController::class, 'facets']);
@@ -55,6 +57,10 @@ Route::prefix('v1')->group(function () {
             Route::get('inquiries', [Admin\AdminInquiryController::class, 'index']);
             Route::patch('inquiries/{inquiry}', [Admin\AdminInquiryController::class, 'update']);
             Route::get('audit-logs', [Admin\AdminAuditController::class, 'index']);
+            Route::get('2fa', [TwoFactorController::class, 'status']);
+            Route::post('2fa/setup', [TwoFactorController::class, 'setup']);
+            Route::post('2fa/confirm', [TwoFactorController::class, 'confirm']);
+            Route::delete('2fa', [TwoFactorController::class, 'disable']);
         });
     });
 });

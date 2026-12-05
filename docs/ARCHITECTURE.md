@@ -38,7 +38,8 @@ Defined once in `OrderStatus::allowedNext()`; the service refuses anything else.
 ## Frontend (`frontend/`)
 - `src/app`: routes (home, `/cars`, `/cars/[slug]`, `/checkout/[slug]`, `/orders`, `/favorites`, `/test-drives`, `/contact`, `/login`, `/register`, `/admin/*`).
 - `src/lib/session.ts`: server-only API client; reads the token from the httpOnly cookie.
-- `src/app/api/auth/*`: login/register/logout handlers that set or clear the cookie.
+- `src/app/api/auth/*`: login/register/logout handlers that set or clear the cookie, plus `two-factor` for the second step of an admin sign-in.
+- Admin sign-in with two-factor: password is checked first, then the API returns a short-lived encrypted challenge (5 minutes) instead of a token; `POST /auth/two-factor` exchanges the challenge plus a TOTP code (or a recovery code) for the token. The secret is stored encrypted on the user row; the last accepted time step is stored so a code cannot be replayed.
 - `src/app/api/proxy/[...path]`: forwards browser calls to Laravel, only for allow-listed prefixes, blocks cross-origin writes.
 - `src/components`: UI. Animated pieces use `motion` (hero text, card hover and entrance, scroll reveal, count-up, favourite heart, menu transitions, shimmer skeletons, marquee). `prefers-reduced-motion` is respected.
 - Car images are real photographs of each car model (80 models), downloaded from Wikimedia Commons (CC BY, CC BY-SA, CC0 or public domain) into `frontend/public/cars/`. Author, licence and source page for every photo are in `frontend/src/lib/photo-credits.json`, shown on each car page and on `/photo-credits`. The `CarPhoto` component maps brand and model to the file. For production, replace them with the dealer's own photos of each car (`car_images` + CDN).

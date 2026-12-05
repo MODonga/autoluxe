@@ -25,7 +25,8 @@ English-language storefront, all prices in USD. Customers browse, filter, save, 
 - **Test-drive booking** with business hours, per-car slot availability and a database unique constraint against double booking.
 - **Faceted search** (brand, body type, fuel, price, year, mileage, transmission, condition), sort, validated pagination, cached facets.
 - **Admin panel**: dashboard KPIs, inventory create, order delivery/refund, inquiries, audit log API.
-- **Audit log** of sensitive actions (logins, orders, price changes).
+- **Audit log** of sensitive actions (logins, orders, price changes, two-factor changes).
+- **Two-factor authentication for admins**: authenticator-app codes (RFC 6238, implemented in `backend/app/Services/TwoFactor/Totp.php`), single-use codes, ten one-time recovery codes, QR enrolment from the admin panel, and an optional switch (`SHOP_REQUIRE_ADMIN_2FA=true`) that refuses an admin sign-in until a second factor is enrolled.
 - **Backend-for-frontend**: the browser never sees the API token. It lives in an `httpOnly` cookie and a Next.js proxy attaches it.
 
 ## Run it
@@ -54,6 +55,8 @@ cd ../frontend && npm install && cp .env.example .env.local && npm run dev   # h
 
 Override with `SEED_ADMIN_PASSWORD` / `SEED_CUSTOMER_PASSWORD`. **Change them before any real deployment.**
 
+Admin two-factor is **off by default** so the demo admin signs in with the password alone. Turn it on from Admin → Security, or from the console: `php artisan admin:2fa admin@autoluxe.test` (use `--disable` to turn it off).
+
 Sandbox cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined, `4000 0000 0000 9995` insufficient funds. Any future expiry, any CVC.
 
 ### Seed data
@@ -61,7 +64,7 @@ Sandbox cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined
 
 ## Tests
 ```bash
-cd backend && php artisan test      # 29 tests: auth, catalog, checkout, payments, admin, security rules
+cd backend && php artisan test      # 53 tests: auth, two-factor, catalog, checkout, payments, admin, security rules
 ./scripts_e2e.sh                    # real-browser end-to-end (Chrome + puppeteer-core), about 30 checks
 cd frontend && npm run lint && npx tsc --noEmit && npm run build
 ```

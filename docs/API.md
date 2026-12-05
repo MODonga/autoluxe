@@ -6,7 +6,8 @@ Base URL: `/api/v1`. JSON in and out. Authenticated routes need `Authorization: 
 | Method | Path | Notes |
 |---|---|---|
 | POST | `/auth/register` | name, email, phone?, password (10+ chars, mixed case, number), password_confirmation. Returns token + user. Role is always `customer`. |
-| POST | `/auth/login` | email, password. 5 failed attempts per email+IP then 429 for 5 minutes. |
+| POST | `/auth/login` | email, password. 5 failed attempts per email+IP then 429 for 5 minutes. An admin with two-factor enrolled gets `{two_factor_required: true, challenge, expires_in}` instead of a token. |
+| POST | `/auth/two-factor` | challenge, and either `code` (6 digits) or `recovery_code`. Five tries per challenge, then the attempt is dead. Returns the token. |
 | GET | `/auth/me` | Current user |
 | POST | `/auth/logout` | Revokes the current token |
 

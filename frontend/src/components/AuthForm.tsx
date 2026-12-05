@@ -5,6 +5,8 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { call, ClientApiError } from "@/lib/client-api";
 
+type LoginResult = { two_factor_required?: boolean; challenge?: string };
+
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const sp = useSearchParams();
@@ -12,6 +14,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [errs, setErrs] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // Second step for admins: the password was accepted, now the authenticator code.
+  const [challenge, setChallenge] = useState<string | null>(null);
+  const [code, setCode] = useState("");
+  const [useRecovery, setUseRecovery] = useState(false);
 
   // open-redirect protection: only allow same-site relative paths
   const rawNext = sp.get("next") ?? "/";
@@ -20,7 +26,19 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErrs({}); setError("");
     try {
-      await call(`/api/auth/${mode}`, { method: "POST", body: mode === "login" ? { email: f.email, password: f.password } : f });
+      if (challenge) {
+        await call("/api/auth/two-factor", {
+          method: "POST",
+          body: useRecovery ? { challenge, recovery_code: code } : { challenge, code },
+        });
+      } else {
+        const res = await call<LoginResult>(`/api/auth/${mode}`, { method: "POST", body: mode === "login" ? { email: f.email, password: f.password } : f });
+        if (res?.two_factor_required && res.challenge) {
+          setChallenge(res.challenge);
+          setBusy(false);
+          return;
+        }
+      }
       router.push(next); router.refresh();
     } catch (err) {
       if (err instanceof ClientApiError) { setErrs(err.errors ?? {}); setError(err.errors ? "" : err.message); }
@@ -32,6 +50,51 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <input id={k} className="input" type={type} autoComplete={auto} required={k !== "phone"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} aria-invalid={!!errs[k]} />
       {errs[k] && <p className="mt-1 text-xs text-red-600">{errs[k][0]}</p>}</div>
   );
+
+  if (challenge) {
+    return (
+      <motion.form initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="card mx-auto w-full max-w-md space-y-4 p-8">
+        <h1 className="font-display text-2xl font-bold">Two-step verification</h1>
+        <p className="text-sm text-muted">
+          {useRecovery
+            ? "Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works once."
+            : "Open your authenticator app and enter the 6-digit code for AutoLuxe."}
+        </p>
+        <div>
+          <label className="label" htmlFor="code">{useRecovery ? "Recovery code" : "Authentication code"}</label>
+          <input
+            id="code"
+            className="input tabular-nums"
+            inputMode={useRecovery ? "text" : "numeric"}
+            autoComplete="one-time-code"
+            autoFocus
+            required
+            maxLength={useRecovery ? 11 : 6}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            aria-invalid={!!errs.code}
+          />
+          {errs.code && <p className="mt-1 text-xs text-red-600">{errs.code[0]}</p>}
+        </div>
+        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Checking…" : "Verify and sign in"}</button>
+        <button
+          type="button"
+          className="w-full text-center text-sm text-accent"
+          onClick={() => { setUseRecovery(!useRecovery); setCode(""); setErrs({}); setError(""); }}
+        >
+          {useRecovery ? "Use an authenticator code instead" : "Lost your phone? Use a recovery code"}
+        </button>
+        <button
+          type="button"
+          className="w-full text-center text-xs text-muted"
+          onClick={() => { setChallenge(null); setCode(""); setUseRecovery(false); setErrs({}); setError(""); }}
+        >
+          Start over
+        </button>
+      </motion.form>
+    );
+  }
 
   return (
     <motion.form initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="card mx-auto w-full max-w-md space-y-4 p-8">

@@ -1,13 +1,16 @@
 # Testing
 
 ## Backend: PHPUnit (`php artisan test`)
-29 tests, in-memory SQLite.
+53 tests, in-memory SQLite (29 feature, 18 two-factor feature, 6 TOTP unit).
 - **Auth**: registration, weak password, mass assignment, login throttle, equal errors for unknown user, admin guards, admin car create/edit/delete.
+- **Two-factor**: RFC 4226/6238 test vectors, enrolment, wrong code, replayed code, recovery code used once, challenge expiry and tampering, five-attempt lock, disable rules (password plus code), customers excluded, `SHOP_REQUIRE_ADMIN_2FA` enforcement, secret encrypted at rest.
 - **Catalog**: filters and sorting, hidden unpublished/sold cars, validation of filters and page size, wildcard and SQL-injection input, finance maths, view counter, facets cache.
 - **Checkout**: full purchase flow, second buyer blocked, idempotency, IDOR, declined card then success, double pay, expiry command, price snapshot, Luhn, cancel rules, illegal admin transition, test-drive double booking and hours, inquiry honeypot.
 
 ## Browser end-to-end (`./scripts_e2e.sh`)
 Resets and seeds the DB, starts API and production build of the web app, drives Chrome with puppeteer-core (`e2e/run.js`, `e2e/run2.js`), prints PASS/FAIL, writes screenshots to `docs/screens`. Covers browsing and filters (UI and URL), invalid filter handling, pagination, registration validation, open-redirect guard, login, reserve, decline then pay, order page, favourites, test-drive booking, inquiry, admin create car and deliver order, admin guard for customers, proxy hardening, mobile screenshots. It also fails on any uncaught page error or unexpected console error.
+
+`e2e/twofa.sh` (`e2e/twofa.js`) drives admin two-factor in a real browser: enrol with a code computed from the setup key, confirm the QR renders, sign in with a code, refuse a wrong code without creating a session, turn two-factor off with password plus code, and confirm password-only sign-in works again. 15 checks.
 
 ## Static checks
 `npm run lint`, `npx tsc --noEmit`, `npm run build` in `frontend/`.
@@ -17,21 +20,21 @@ Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. Th
 
 ## MySQL-compatible verification
 `scripts_mysql_check.sh` runs the PHPUnit suite on MariaDB 11.4 (MySQL-compatible) and fires 12 parallel
-`POST /orders` requests for the same car. Result: 29 tests pass; 1 request gets 201, 11 get 409, and exactly one order exists.
+`POST /orders` requests for the same car. Result: 53 tests pass; 1 request gets 201, 11 get 409, and exactly one order exists.
 
 ## Oracle MySQL 8.4.6 verification (distribution target)
 `scripts_mysql8_check.sh [tests|race|e2e]` against MySQL 8.4.6 (official generic Linux tarball): migrations and seed OK,
-29 PHPUnit tests pass (97 assertions), 12 parallel reservations of one car gave 1x 201 and 11x 409 with exactly 1 order,
+53 PHPUnit tests pass (243 assertions), 12 parallel reservations of one car gave 1x 201 and 11x 409 with exactly 1 order,
 and the browser E2E (checkout, declined card, payment, favorites, admin, test drive, inquiry) passed. The only console error
 is the intentional 402 from the declined-card step.
 
 Re-run on Dec 5 on the final commit (09420af, light palette) with `scripts_mysql8_check.sh` and `e2e/mysql_e2e.sh`:
-29 PHPUnit tests pass (97 assertions), the 12-parallel race gave 1x 201 and 11x 409 with exactly one order,
+53 PHPUnit tests pass (243 assertions), the 12-parallel race gave 1x 201 and 11x 409 with exactly one order,
 `run.js` passed (only the intentional 402), and `run2.js` passed 17 of 17 checks with no console errors.
 
 ## Clean-install check
 The archive (`git archive`) was unpacked in an empty folder and installed using only README Option B: composer install,
-migrate and seed, 29 tests pass, npm install, lint, tsc and production build clean, both servers answer 200.
+migrate and seed, 53 tests pass, npm install, lint, tsc and production build clean, both servers answer 200.
 This found and fixed two gaps (missing `frontend/.env.example`, missing `tests/Unit`).
 
 ## Load smoke test (`e2e/load_run.sh`, `e2e/load.js`)

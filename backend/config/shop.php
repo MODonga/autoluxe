@@ -7,4 +7,9 @@ return [
     'min_deposit_cents' => (int) env('SHOP_MIN_DEPOSIT_CENTS', 50000),
     'hold_minutes' => (int) env('SHOP_HOLD_MINUTES', 30),         // unpaid reservation hold
     'frontend_url' => env('FRONTEND_URL', 'http://localhost:3000'),
+
+    // Two-factor authentication for admin accounts.
+    'two_factor_issuer' => env('SHOP_2FA_ISSUER', 'AutoLuxe'),   // name shown in the authenticator app
+    'two_factor_window' => (int) env('SHOP_2FA_WINDOW', 1),      // steps of clock drift allowed either way
+    'require_admin_2fa' => (bool) env('SHOP_REQUIRE_ADMIN_2FA', false), // true: admins cannot sign in until enrolled
 ];

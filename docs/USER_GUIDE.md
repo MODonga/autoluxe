@@ -13,5 +13,8 @@ Sandbox test cards: `4242 4242 4242 4242` succeeds; declines use the decline car
 ## Admin
 Log in as admin and open Admin: dashboard, inventory (add car, edit price, remove), orders (mark delivered or refund), inquiries. ![admin](screens/08-admin.png) ![orders](screens/09-admin-orders.png) ![inventory](screens/10-admin-cars.png)
 
+### Two-factor authentication
+Admin → Security turns on a second step at sign-in: scan the QR with any authenticator app (Google Authenticator, Authy, 1Password), confirm one code, and save the ten recovery codes shown once. From then on the password is followed by a 6-digit code, and each code works once. Turning it off needs the password plus a current code or a recovery code. ![setup](screens/13-admin-2fa-setup.png) ![recovery codes](screens/14-admin-2fa-recovery.png) ![on](screens/15-admin-2fa-on.png)
+
 ## Mobile
 The layout is responsive, with a filter toggle on the car list. ![mobile](screens/12-mobile-listing.png)

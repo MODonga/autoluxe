@@ -4,7 +4,7 @@ MySQL 8 (InnoDB). Migrations live in `backend/database/migrations`.
 
 | Table | Purpose | Notable constraints |
 |---|---|---|
-| `users` | Accounts. `role` = customer/admin | unique email; `role` not mass-assignable |
+| `users` | Accounts. `role` = customer/admin. Two-factor columns: `two_factor_secret` (encrypted), `two_factor_confirmed_at`, `two_factor_last_step` (replay guard), `two_factor_recovery_codes` (encrypted, hashed codes) | unique email; `role` not mass-assignable; 2FA columns written only through `User` methods |
 | `brands` | Make | unique name and slug |
 | `cars` | Listings. `price_cents` bigint, `status` available/reserved/sold | unique `vin`, unique `slug`, indexes on status+price, brand+model, body_type, fuel_type, featured, published_at; soft deletes |
 | `favorites` | User saved cars | unique (user_id, car_id) |
