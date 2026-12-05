@@ -13,7 +13,7 @@ Resets and seeds the DB, starts API and production build of the web app, drives 
 `npm run lint`, `npx tsc --noEmit`, `npm run build` in `frontend/`.
 
 ## Known test gap
-Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. The PHPUnit suite runs on SQLite, which serialises writes, so it checks the sequential outcome (second buyer rejected) but cannot reproduce a true parallel race. The parallel race is checked separately on MySQL 8.4.6 (below). No load or throughput testing has been done.
+Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. The PHPUnit suite runs on SQLite, which serialises writes, so it checks the sequential outcome (second buyer rejected) but cannot reproduce a true parallel race. The parallel race is checked separately on MySQL 8.4.6 (below), and a smoke load test is described there too; capacity against a production web server is untested.
 
 ## MySQL-compatible verification
 `scripts_mysql_check.sh` runs the PHPUnit suite on MariaDB 11.4 (MySQL-compatible) and fires 12 parallel
