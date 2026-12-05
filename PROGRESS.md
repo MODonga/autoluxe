@@ -41,3 +41,11 @@ Tools: static PHP at ~/bin/php (+ ~/bin/composer.phar). Run: export PATH=~/bin:$
 ## Dec 4: Palette change (Bone + Forest, light)
 User chose Bone + Forest from 3 rendered options. 60-30-10: bone canvas #f4f3ef (60), white surfaces (30), forest green #1e6b52 accent on the primary action only (10). Prices ink, badges and logo neutral, header button outlined. Placeholder contrast fixed, test-drive heading level fixed, text widths capped.
 Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race on MySQL 12 parallel = 1x201 + 11x409; browser suites run.js and run2.js green on SQLite and MySQL; Impeccable detect: 0 on home and listing, 1 advisory (line length) on detail; designlang tokens regenerated.
+
+## Dec 5: full MySQL re-verification on the final commit, one delivery date
+- User set one delivery date for everything: Dec 12 (car project, learning platform, portfolio).
+- Re-ran the whole MySQL 8.4.6 suite on the final commit 09420af (light palette), because the last MySQL browser run predated the CSS and markup fixes: 29 PHPUnit tests pass (97 assertions); 12-parallel reservation race = 1x 201 + 11x 409 with exactly one order; run.js PASS with only the intentional 402 from the declined-card step; run2.js 17/17 PASS, no console errors.
+- Refreshed docs/screens from the light-theme build (the E2E run rewrites them).
+- LIMITATIONS.md and TESTING.md: replaced the stale "concurrency tested on SQLite only" caveat with the MySQL 8.4.6 race result. The remaining honest gap is load/throughput testing, which was never done.
+- One flaky run during this pass: a leftover next-server from an interrupted run held port 3000, so the checkout page could not reach the API and run.js failed on a missing #billing_address. Not an app bug: after killing the stale server the same suite passed twice. Worth knowing if the E2E is ever re-run on a machine with a stray server.
+- Next: rebuild the archive, clean-install from that archive using only the README, final reseed, final zip.

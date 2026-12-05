@@ -13,7 +13,7 @@ Resets and seeds the DB, starts API and production build of the web app, drives 
 `npm run lint`, `npx tsc --noEmit`, `npm run build` in `frontend/`.
 
 ## Known test gap
-Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. The test suite runs on SQLite, which serialises writes, so it checks the sequential outcome (second buyer rejected) but cannot reproduce a true parallel race. Run a load test against MySQL before launch.
+Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. The PHPUnit suite runs on SQLite, which serialises writes, so it checks the sequential outcome (second buyer rejected) but cannot reproduce a true parallel race. The parallel race is checked separately on MySQL 8.4.6 (below). No load or throughput testing has been done.
 
 ## MySQL-compatible verification
 `scripts_mysql_check.sh` runs the PHPUnit suite on MariaDB 11.4 (MySQL-compatible) and fires 12 parallel
@@ -24,6 +24,10 @@ Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. Th
 29 PHPUnit tests pass (97 assertions), 12 parallel reservations of one car gave 1x 201 and 11x 409 with exactly 1 order,
 and the browser E2E (checkout, declined card, payment, favorites, admin, test drive, inquiry) passed. The only console error
 is the intentional 402 from the declined-card step.
+
+Re-run on Dec 5 on the final commit (09420af, light palette) with `scripts_mysql8_check.sh` and `e2e/mysql_e2e.sh`:
+29 PHPUnit tests pass (97 assertions), the 12-parallel race gave 1x 201 and 11x 409 with exactly one order,
+`run.js` passed (only the intentional 402), and `run2.js` passed 17 of 17 checks with no console errors.
 
 ## Clean-install check
 The archive (`git archive`) was unpacked in an empty folder and installed using only README Option B: composer install,
