@@ -15,6 +15,7 @@ Scope: the API and the web app in this repository, as of Dec 5, 2026. Method: co
 | 7 | Proxy could be abused to reach other API paths (SSRF-style) | allow-list of prefixes, `..` rejected | `e2e/run2.js` proxy checks |
 | 8 | Admin login had only a password | optional two-factor with single-use codes, recovery codes, replay guard, five-attempt lock | 18 tests in `TwoFactorTest`, `e2e/twofa.sh` |
 | 9 | One low-severity advisory in a dev dependency | `npm audit fix`; both audits now clean | `npm audit`, `composer audit` |
+| 10 | An unauthenticated API call with no `Accept` header returned 500 (Laravel tried to redirect to a named `login` route that does not exist in an API-only app) | `redirectGuestsTo(fn () => null)` plus a JSON 401 renderer | `ApiErrorsTest` (4 endpoints, 401 JSON) |
 
 ## Verified protections (with evidence)
 

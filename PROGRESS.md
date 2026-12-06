@@ -65,3 +65,8 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - Fixed for the audit: OutputEncodingTest (script payloads as data), docs/SECURITY-REPORT.md, docs/REQUIREMENTS.md, backups and rollback section in docs/DEPLOYMENT.md, npm audit fix (one dev-only low advisory), LIMITATIONS updated with every Partial (no PHPStan, no coverage number, no OpenAPI, two roles, OrderService size, no metrics, no webhooks, no PRs).
 - Audits: composer audit clean; npm audit 0 vulnerabilities.
 - 55 tests, 249 assertions, green on SQLite.
+
+## Dec 6: clean-install re-check from the final archive, and a real bug found by it
+- Clean install from the c50ff73 archive: composer install, key generate, SQLite migrate --seed (160 cars), 58 tests pass, `npm ci` (lock in sync, 398 packages), lint, tsc, production build, all pages 200, API serving cars, admin login OK. `/admin/security` and `/api/auth/two-factor` are in the build.
+- Bug found: an unauthenticated call to any protected API route with no `Accept` header returned 500 "Server Error" and wrote an error log, because Laravel's default guest redirect calls `route('login')`, which does not exist in an API-only app. The Next app always sends `Accept: application/json`, so the UI never hit it, and no test covered it.
+- Fix: `redirectGuestsTo(fn () => null)` in `bootstrap/app.php` plus a JSON 401 renderer for AuthenticationException. New `ApiErrorsTest`: four protected routes answer 401 JSON with no Accept header, unknown API path 404 JSON, customer on an admin route 403 JSON. 58 tests, 265 assertions, green.
