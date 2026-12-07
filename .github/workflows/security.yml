@@ -25,7 +25,9 @@ jobs:
       - name: no tracked secret file and no key material in the tree
         run: |
           if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|id_rsa'; then echo "tracked secret file"; exit 1; fi
-          if git grep -InE 'sk_live_|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}' -- . ':!docs/SECURITY-STANDARD.md'; then echo "secret pattern in the tree"; exit 1; fi
+          # This file quotes the patterns it looks for, so it has to exclude itself or the job
+          # fails on its own text and never checks anything real.
+          if git grep -InE 'sk_live_|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}' -- . ':!docs/SECURITY-STANDARD.md' ':!.github/workflows/security.yml'; then echo "secret pattern in the tree"; exit 1; fi
           echo "no secrets"
 
   backend:
