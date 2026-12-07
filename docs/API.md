@@ -43,8 +43,13 @@ Base URL: `/api/v1`. JSON in and out. Authenticated routes need `Authorization: 
 | PUT/PATCH/DELETE | `/admin/cars/{id}` | Update, soft delete (blocked while reserved) |
 | GET | `/admin/orders`, `/admin/orders/{number}` | |
 | POST | `/admin/orders/{number}/transition` | `status`: `completed` or `refunded` (only from `paid`) |
-| GET/PATCH | `/admin/inquiries` | Change status new/answered/closed |
+| GET | `/admin/inquiries` | List inquiries |
+| PATCH | `/admin/inquiries/{id}` | Change status new/answered/closed |
 | GET | `/admin/audit-logs` | Latest 50 per page |
+| GET | `/admin/2fa` | Two-factor state: `enabled`, `confirmed_at`, `recovery_codes_left`, `required` |
+| POST | `/admin/2fa/setup` | Starts enrolment. Returns `secret` and `otpauth_uri` (409 if already on) |
+| POST | `/admin/2fa/confirm` | `code` (6 digits). Turns it on and returns the ten recovery codes once |
+| DELETE | `/admin/2fa` | `password` plus `code` or `recovery_code`. Turns it off |
 
 ## Rate limits
-login 20/min/IP (+5 failures lock per email+IP), register 10/hour/IP, inquiry 10/hour/IP, checkout and test drive 10/min/user, payment 6/min/user.
+login 20/min/IP (+5 failures lock per email+IP), two-factor challenge 5 wrong codes per attempt then the attempt is dead, register 10/hour/IP, inquiry 10/hour/IP, checkout and test drive 10/min/user, payment 6/min/user, everything else 120/min.
