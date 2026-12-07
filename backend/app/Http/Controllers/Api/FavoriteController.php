@@ -5,11 +5,12 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CarResource;
 use App\Models\Car;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $cars = $request->user()->favorites()->with('car.brand')->latest()->paginate(24);
 

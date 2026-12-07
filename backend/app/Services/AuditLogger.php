@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class AuditLogger
 {
+    /** @param array<string, mixed> $meta */
     public function log(string $action, ?Model $subject = null, array $meta = []): void
     {
         AuditLog::create([
@@ -14,7 +15,7 @@ class AuditLogger
             'subject_type' => $subject ? class_basename($subject) : null,
             'subject_id' => $subject?->getKey(),
             'meta' => $meta ?: null,
-            'ip' => request()?->ip(),
+            'ip' => request()->ip(),
         ]);
     }
 }

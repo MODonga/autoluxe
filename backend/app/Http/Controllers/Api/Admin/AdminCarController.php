@@ -8,11 +8,13 @@ use App\Models\Car;
 use App\Services\AuditLogger;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\Response;
 
 class AdminCarController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         return CarResource::collection(
             Car::with('brand')->withTrashed()->filter($request->only(['q', 'status', 'body_type']))->latest('id')->paginate(25)
@@ -39,7 +41,7 @@ class AdminCarController extends Controller
         return new CarResource($car->load('brand'));
     }
 
-    public function destroy(Car $car, AuditLogger $audit)
+    public function destroy(Car $car, AuditLogger $audit): Response
     {
         // Soft delete: orders keep referencing the car for history and accounting.
         abort_if($car->status->value === 'reserved', 409, 'This car has an active order.');
@@ -50,6 +52,7 @@ class AdminCarController extends Controller
         return response()->noContent();
     }
 
+    /** @return array<string, mixed> */
     private function payload(CarRequest $request): array
     {
         $d = $request->validated();

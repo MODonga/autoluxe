@@ -27,6 +27,7 @@ class OrderService
      * buyers can never reserve the same car (the classic double-sell race).
      * Idempotent: the same key from the same user returns the original order.
      */
+    /** @param array<string, string> $billing */
     public function place(User $user, int $carId, array $billing, ?string $idempotencyKey): Order
     {
         if ($idempotencyKey) {
@@ -70,6 +71,7 @@ class OrderService
     }
 
     /** Charge the deposit. Locks the order so a double click cannot charge twice. */
+    /** @param array<string, string> $card */
     public function pay(Order $order, array $card): Order
     {
         $declined = null;

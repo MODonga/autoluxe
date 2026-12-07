@@ -4,14 +4,48 @@ namespace App\Models;
 use App\Enums\BodyType;
 use App\Enums\CarStatus;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property int $id
+ * @property int $brand_id
+ * @property string $slug
+ * @property string $model
+ * @property string|null $trim
+ * @property int $year
+ * @property BodyType $body_type
+ * @property string $fuel_type
+ * @property string $transmission
+ * @property string|null $drivetrain
+ * @property string $condition
+ * @property int $mileage
+ * @property int $price_cents
+ * @property string $currency
+ * @property string $color
+ * @property string $color_hex
+ * @property int|null $horsepower
+ * @property float|null $engine_liters
+ * @property int|null $range_miles
+ * @property string $vin
+ * @property CarStatus $status
+ * @property bool $featured
+ * @property string $description
+ * @property array<int, string>|null $features
+ * @property int $views
+ * @property \Illuminate\Support\Carbon|null $published_at
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property \Illuminate\Support\Carbon|null $deleted_at
+ * @property-read Brand $brand
+ * @property-read string $title
+ * @property-read int|null $count
+ * @property bool $is_favorite
+ */
 class Car extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
 
     protected $guarded = ['id', 'views'];
 
@@ -27,6 +61,7 @@ class Car extends Model
         ];
     }
 
+    /** @return BelongsTo<Brand, $this> */
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
@@ -37,12 +72,22 @@ class Car extends Model
         return 'slug';
     }
 
+    /**
+     * @param Builder<Car> $q
+     * @return Builder<Car>
+     */
     public function scopePublished(Builder $q): Builder
     {
         return $q->whereNotNull('published_at')->where('published_at', '<=', now());
     }
 
-    /** Whitelisted filters only. Never pass raw request input into where(). */
+    /**
+     * Whitelisted filters only. Never pass raw request input into where().
+     *
+     * @param Builder<Car> $q
+     * @param array<string, mixed> $f
+     * @return Builder<Car>
+     */
     public function scopeFilter(Builder $q, array $f): Builder
     {
         return $q
@@ -68,6 +113,10 @@ class Car extends Model
             ->when(! empty($f['featured']), fn (Builder $q) => $q->where('featured', true));
     }
 
+    /**
+     * @param Builder<Car> $q
+     * @return Builder<Car>
+     */
     public function scopeSortBy(Builder $q, ?string $sort): Builder
     {
         return match ($sort) {

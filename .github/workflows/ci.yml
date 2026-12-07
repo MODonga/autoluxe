@@ -9,6 +9,8 @@ jobs:
         with: { php-version: "8.4", extensions: "pdo_sqlite, mbstring" }
       - run: cp .env.example .env && composer install --no-interaction --prefer-dist && php artisan key:generate
         working-directory: backend
+      - run: composer analyse
+        working-directory: backend
       - run: php artisan test
         working-directory: backend
   frontend:

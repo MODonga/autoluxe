@@ -22,7 +22,9 @@ class TwoFactorController extends Controller
 
         return response()->json([
             'enabled' => $user->hasTwoFactorEnabled(),
-            'confirmed_at' => $user->two_factor_confirmed_at?->toIso8601String(),
+            'confirmed_at' => $user->two_factor_confirmed_at
+                ? \Illuminate\Support\Carbon::parse($user->two_factor_confirmed_at)->toIso8601String()
+                : null,
             'recovery_codes_left' => $user->recoveryCodesLeft(),
             'required' => (bool) config('shop.require_admin_2fa'),
         ]);

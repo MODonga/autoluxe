@@ -17,16 +17,36 @@ use Laravel\Sanctum\HasApiTokens;
 // The two-factor columns are not fillable either; they are written through the methods below.
 #[Fillable(['name', 'email', 'password', 'phone'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
+/**
+ * @property int $id
+ * @property string $name
+ * @property string $email
+ * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property string $password
+ * @property string|null $remember_token
+ * @property string|null $phone
+ * @property string $role
+ * @property string|null $two_factor_secret
+ * @property \Illuminate\Support\Carbon|null $two_factor_confirmed_at
+ * @property int|null $two_factor_last_step
+ * @property array<int, string>|null $two_factor_recovery_codes
+ * @property \Illuminate\Support\Carbon $created_at
+ * @property \Illuminate\Support\Carbon $updated_at
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Order> $orders
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, Favorite> $favorites
+ */
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
 
+    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<Order, $this> */
     public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Order::class);
     }
 
+    /** @return \Illuminate\Database\Eloquent\Relations\HasMany<Favorite, $this> */
     public function favorites(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Favorite::class);
@@ -118,17 +138,24 @@ class User extends Authenticatable
             return false;
         }
 
-        $codes = $this->two_factor_recovery_codes ?? [];
-        foreach ($codes as $index => $hash) {
-            if (Hash::check($normalised, $hash)) {
-                unset($codes[$index]);
-                $this->forceFill(['two_factor_recovery_codes' => array_values($codes)])->save();
-
-                return true;
+        $used = false;
+        $kept = [];
+        foreach ((array) $this->two_factor_recovery_codes as $hash) {
+            // Drop the first code that matches; every other code stays valid.
+            if (! $used && Hash::check($normalised, $hash)) {
+                $used = true;
+                continue;
             }
+            $kept[] = $hash;
         }
 
-        return false;
+        if (! $used) {
+            return false;
+        }
+
+        $this->forceFill(['two_factor_recovery_codes' => $kept])->save();
+
+        return true;
     }
 
     public function disableTwoFactor(): void
@@ -170,7 +197,7 @@ class User extends Authenticatable
     /**
      * Get the attributes that should be cast.
      *
-     * @return array<string, string>
+     * @return array<string, mixed>
      */
     protected function casts(): array
     {

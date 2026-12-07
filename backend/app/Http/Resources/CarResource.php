@@ -4,8 +4,10 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin \App\Models\Car */
 class CarResource extends JsonResource
 {
+    /** @return array<int|string, mixed> */
     public function toArray(Request $request): array
     {
         $isDetail = $request->routeIs('cars.show', 'admin.cars.*');
@@ -14,8 +16,8 @@ class CarResource extends JsonResource
             'id' => $this->id,
             'slug' => $this->slug,
             'title' => $this->title,
-            'brand' => $this->brand?->name,
-            'brand_slug' => $this->brand?->slug,
+            'brand' => $this->brand->name,
+            'brand_slug' => $this->brand->slug,
             'model' => $this->model,
             'trim' => $this->trim,
             'year' => $this->year,

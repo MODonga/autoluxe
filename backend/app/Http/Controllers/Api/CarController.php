@@ -6,15 +6,18 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\CarResource;
 use App\Models\Brand;
 use App\Models\Car;
+use App\Models\User;
 use App\Services\PricingService;
+use Illuminate\Support\Collection;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class CarController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         $f = $request->validate([
             'q' => ['nullable', 'string', 'max:80'],
@@ -57,7 +60,7 @@ class CarController extends Controller
         return new CarResource($car);
     }
 
-    public function related(Car $car)
+    public function related(Car $car): AnonymousResourceCollection
     {
         $related = Car::published()->with('brand')
             ->where('status', 'available')
@@ -79,8 +82,8 @@ class CarController extends Controller
             return [
                 'brands' => Brand::whereHas('cars', fn ($q) => $q->published())->orderBy('name')->get(['name', 'slug'])->toArray(),
                 'body_types' => (clone $base)->select('body_type', DB::raw('count(*) as count'))->groupBy('body_type')->orderBy('body_type')->get()
-                    ->map(fn ($r) => ['value' => $r->body_type->value, 'label' => $r->body_type->label(), 'count' => $r->count])->all(),
-                'fuel_types' => (clone $base)->select('fuel_type', DB::raw('count(*) as count'))->groupBy('fuel_type')->get()->map(fn ($r) => ['fuel_type' => $r->fuel_type, 'count' => $r->count])->all(),
+                    ->map(fn (Car $r) => ['value' => $r->body_type->value, 'label' => $r->body_type->label(), 'count' => $r->count])->all(),
+                'fuel_types' => (clone $base)->select('fuel_type', DB::raw('count(*) as count'))->groupBy('fuel_type')->get()->map(fn (Car $r) => ['fuel_type' => $r->fuel_type, 'count' => $r->count])->all(),
                 'price_range' => [
                     'min' => (int) floor((clone $base)->min('price_cents') / 100),
                     'max' => (int) ceil((clone $base)->max('price_cents') / 100),
@@ -109,8 +112,10 @@ class CarController extends Controller
         ]);
     }
 
-    private function markFavorites(Request $request, $cars): void
+    /** @param Collection<int, Car> $cars */
+    private function markFavorites(Request $request, Collection $cars): void
     {
+        /** @var User|null $user */
         $user = auth('sanctum')->user();
         if (! $user || $cars->isEmpty()) {
             return;

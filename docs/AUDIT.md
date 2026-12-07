@@ -34,9 +34,9 @@ Baseline: the checklist written from the Masar Backend curriculum (`PROJECT-CHEC
 | End-to-end tests | Done | Real Chrome via puppeteer-core: `e2e/run.js`, `e2e/run2.js`, `e2e/twofa.sh`. Playwright is not used; this is the equivalent on the same browser engine. |
 | Database testing | Done | Full suite also run on Oracle MySQL 8.4.6 (not mocks) plus the browser suites. |
 | Concurrency test | Done | 12 parallel reservations of one car on MySQL 8.4.6: 1x 201, 11x 409, exactly one order. |
-| Static analysis | Partial | `eslint` and `tsc --noEmit` clean. No PHP static analyser (PHPStan/Larastan) is configured; PHP is covered by `php -l` and the tests. Adding Larastan is listed in LIMITATIONS as not done. |
+| Static analysis | Done | PHPStan 2 with Larastan 3.16 at level 6 over `app/` and `routes/`: **0 errors**, no baseline and no inline ignores. `composer analyse` runs it and CI runs it on every push. Frontend: `eslint` and `tsc --noEmit` clean. Level 7-9 are not enabled (see LIMITATIONS). |
 | Regression tests | Partial | Most bugs found during the build have a test (facets cache, double pay, expiry, illegal transition, two-factor replay). Not every fixed bug got a dedicated test. |
-| Code coverage | Partial | No coverage number: no Xdebug or PCOV in the build environment, so `phpunit --coverage` cannot run. Coverage is by scenario (55 backend tests, about 45 browser checks) and stated as such in TESTING.md. |
+| Code coverage | Partial | No coverage percentage: the PHP build used here cannot load extensions at all (dynamic loading is disabled) and has no `phpize`/`pecl`, so no Xdebug or PCOV can be installed. Coverage is by scenario (58 backend tests, about 45 browser checks) and stated as such in TESTING.md. |
 | Tests run in CI | Done | `.github/workflows/ci.yml`: backend tests, frontend lint, type check and production build on every push and pull request. |
 | Test run recorded | Done | `docs/TESTING.md` records counts, dates and results, including the Dec 5 runs. |
 

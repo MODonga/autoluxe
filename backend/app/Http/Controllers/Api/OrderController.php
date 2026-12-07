@@ -10,12 +10,13 @@ use App\Services\OrderService;
 use App\Services\PaymentDeclined;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class OrderController extends Controller
 {
     public function __construct(private OrderService $orders) {}
 
-    public function index(Request $request)
+    public function index(Request $request): AnonymousResourceCollection
     {
         return OrderResource::collection(
             $request->user()->orders()->with('car.brand')->latest()->paginate(20)

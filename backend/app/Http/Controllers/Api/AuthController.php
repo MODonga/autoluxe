@@ -39,7 +39,7 @@ class AuthController extends Controller
 
         $user = User::where('email', strtolower($request->email))->first();
         // Always run a hash check, even for unknown emails, to avoid a timing side-channel for user enumeration.
-        $hash = $user?->password ?? Cache::rememberForever('auth.dummy_hash', fn () => Hash::make(Str::random(32)));
+        $hash = $user !== null ? $user->password : Cache::rememberForever('auth.dummy_hash', fn () => Hash::make(Str::random(32)));
         $ok = Hash::check($request->password, $hash) && $user;
 
         if (! $ok) {
@@ -149,6 +149,7 @@ class AuthController extends Controller
         return response()->json(['token' => $token, 'user' => $this->userPayload($user)], $status);
     }
 
+    /** @return array<string, mixed> */
     private function userPayload(User $u): array
     {
         return [

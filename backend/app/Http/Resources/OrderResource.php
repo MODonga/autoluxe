@@ -4,8 +4,10 @@ namespace App\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
+/** @mixin \App\Models\Order */
 class OrderResource extends JsonResource
 {
+    /** @return array<int|string, mixed> */
     public function toArray(Request $request): array
     {
         return [
@@ -13,7 +15,7 @@ class OrderResource extends JsonResource
             'status' => $this->status->value,
             'car' => new CarResource($this->whenLoaded('car')),
             'customer' => $this->when($request->user()?->isAdmin(), fn () => [
-                'name' => $this->user?->name, 'email' => $this->user?->email,
+                'name' => $this->user->name, 'email' => $this->user->email,
             ]),
             'price_cents' => $this->price_cents,
             'tax_cents' => $this->tax_cents,

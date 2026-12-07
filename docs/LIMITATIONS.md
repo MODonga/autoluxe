@@ -8,8 +8,8 @@ Stated plainly so nothing surprises you:
 - **Admin can create cars but editing cars is API-only** (the admin UI has create, list, order actions, inquiries).
 - **No capacity planning.** Correctness under a concurrent booking is proven (12 parallel reservations of one car on MySQL 8.4.6 gave one order and eleven rejections), and a smoke load test ran clean, but those numbers come from the development servers. Real capacity needs nginx + php-fpm and a load test against it; see TESTING.md.
 - Tax (7%), documentation fee ($495) and deposit (10%, min $500) are placeholders in `config/shop.php`.
-- **No PHP static analyser** (PHPStan/Larastan) is configured. Frontend lint and type check are clean; PHP is covered by `php -l` and the tests.
-- **No code coverage number**: the build environment has no Xdebug or PCOV, so `phpunit --coverage` cannot run. Coverage is by scenario.
+- **PHP static analysis stops at level 6.** PHPStan 2 + Larastan 3.16 report 0 errors at level 6 with no baseline and no ignores (`composer analyse`, also run in CI). Levels 7-9 are stricter about union types and `mixed`; they are not enabled, so the code is not proven clean at those levels.
+- **No code coverage number**: the PHP build used here disables dynamic loading entirely (a prebuilt extension cannot be loaded) and ships no `phpize`/`pecl` to compile one, so neither Xdebug nor PCOV can be installed and `phpunit --coverage` cannot run. Coverage is by scenario.
 - **The API is documented as a table** in `docs/API.md`, not as an OpenAPI specification.
 - **Two roles only** (customer, admin). No support or sales role.
 - **`OrderService` is one class** for reservation, payment, expiry and transitions (about 200 lines). It works and is tested; splitting it is the next refactor.

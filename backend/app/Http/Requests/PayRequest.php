@@ -5,6 +5,7 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class PayRequest extends FormRequest
 {
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
@@ -15,6 +16,7 @@ class PayRequest extends FormRequest
         ];
     }
 
+    /** @return array<int, callable> */
     public function after(): array
     {
         return [function ($v) {

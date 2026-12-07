@@ -7,6 +7,7 @@ use Illuminate\Validation\Rule;
 
 class CarRequest extends FormRequest
 {
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         $id = $this->route('car')?->id;

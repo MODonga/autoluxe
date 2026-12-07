@@ -1,0 +1,11 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+        - routes
+    # Report problems in the code we own; vendor and generated code are not analysed.
+    excludePaths:
+        - vendor

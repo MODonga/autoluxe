@@ -14,6 +14,13 @@ Resets and seeds the DB, starts API and production build of the web app, drives 
 `e2e/twofa.sh` (`e2e/twofa.js`) drives admin two-factor in a real browser: enrol with a code computed from the setup key, confirm the QR renders, sign in with a code, refuse a wrong code without creating a session, turn two-factor off with password plus code, and confirm password-only sign-in works again. 15 checks.
 
 ## Static checks
+`composer analyse` in `backend/` runs PHPStan 2 with Larastan 3.16 at level 6 over `app/` and `routes/`.
+Result on this commit: **0 errors**, with no baseline file and no inline `@phpstan-ignore`.
+The code carries real type information instead of suppressions: `@property` docblocks on every model
+(so `status` is `OrderStatus`, `published_at` is a date, relations are typed), `BelongsTo<Car, $this>`-style
+relation generics, and return types on every controller, request and service method.
+CI runs the same command before the test suite.
+
 `npm run lint`, `npx tsc --noEmit`, `npm run build` in `frontend/`.
 
 ## Known test gap
@@ -47,6 +54,8 @@ Run on Dec 5 against MySQL 8.4.6, PHP's built-in development server with 8 worke
 - The runs stay under the 120-per-minute API limit; above it the limiter answers 429 by design.
 
 ## Honest coverage statement
-Coverage is by scenario, not a measured percentage (no line-coverage tool was run). 29 backend tests plus about 30 browser checks
+Coverage is by scenario, not a measured percentage. No coverage driver can run here: this PHP build disables
+dynamic loading, so a prebuilt Xdebug/PCOV cannot be loaded, and it has no `phpize`/`pecl` to compile one.
+58 backend tests plus about 45 browser checks
 cover the main flows. Not covered: real payment provider, email, cross-browser (Chrome only), automated accessibility audit, and capacity or throughput testing against a production web server.
 No bug is known, but absence of bugs cannot be proven. Bugs found and fixed during testing are listed in PROGRESS.md.
