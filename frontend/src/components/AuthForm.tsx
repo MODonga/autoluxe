@@ -7,6 +7,9 @@ import { call, ClientApiError } from "@/lib/client-api";
 
 type LoginResult = { two_factor_required?: boolean; challenge?: string };
 
+// No credential lives in the code: a local developer can set this to show the seeded demo login.
+const DEMO_LOGIN = process.env.NEXT_PUBLIC_DEMO_LOGIN ?? "";
+
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const sp = useSearchParams();
@@ -109,7 +112,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       <p className="text-center text-sm text-muted">
         {mode === "login" ? <>New here? <Link className="text-accent" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link></> : <>Have an account? <Link className="text-accent" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></>}
       </p>
-      {mode === "login" && <p className="text-center text-xs text-muted">Demo: customer@autoluxe.test / Customer#Pass2026</p>}
+      {DEMO_LOGIN !== "" && mode === "login" && <p className="text-center text-xs text-muted">Demo: {DEMO_LOGIN}</p>}
     </motion.form>
   );
 }
