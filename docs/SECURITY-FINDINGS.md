@@ -13,7 +13,7 @@ N/A with the reason recorded at the end.
 ### [CRITICAL] AUTH-08 — the seeder shipped an admin account with a documented password in every environment
 - Where: `backend/database/seeders/DatabaseSeeder.php:20`
 - Repro: `APP_ENV=production php artisan db:seed --force`, then
-  `POST /api/v1/auth/login {"email":"admin@autoluxe.test","password":"Admin#Pass2026"}` → 200 with an admin token.
+  then log in as `admin@autoluxe.test` with the password the seeder documented → 200 and an admin token.
 - Impact: account takeover of the admin panel on any deployment that ran the documented seed step.
 - Fix: the demo accounts are created only when `app()->environment(['local','testing'])`; the catalog still seeds everywhere.
 - Test: `tests/Feature/SecurityStandardTest.php::test_demo_accounts_are_not_seeded_in_production`

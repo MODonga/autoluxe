@@ -1,6 +1,6 @@
 # User Guide
 
-Demo accounts: customer `customer@autoluxe.test` / `Customer#Pass2026`, admin `admin@autoluxe.test` / `Admin#Pass2026`.
+Local demo accounts exist only when `APP_ENV` is `local` or `testing`; they are listed in the README under *Run it → Option B*. A deployed instance has no demo account: create your own admin with `php artisan admin:create you@example.com`, then `php artisan admin:2fa you@example.com` to add the authenticator app.
 Sandbox test cards: `4242 4242 4242 4242` succeeds; declines use the decline cards listed in docs/TESTING.md.
 
 ## Customer

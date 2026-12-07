@@ -2,7 +2,7 @@
 
 1. Provision MySQL 8. Copy `backend/.env.mysql.example` to `.env`, run `php artisan key:generate`, fill DB credentials and `FRONTEND_URL`.
 2. `composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache route:cache`.
-3. `php artisan db:seed --force` seeds the catalog. The demo accounts it used to create exist only when `APP_ENV` is `local` or `testing` (AUTH-08); in production create the admin account by registering it and running `php artisan admin:2fa <email>`.
+3. `php artisan db:seed --force` seeds the catalog only: the demo accounts exist only when `APP_ENV` is `local` or `testing` (AUTH-08), so a deployment starts with no privileged account. Create yours with `php artisan admin:create owner@yourdomain.com` (prompts for the password, promotes an existing account instead of duplicating it), then `php artisan admin:2fa owner@yourdomain.com` to enrol the authenticator app.
 4. Run the scheduler (cron `* * * * * php artisan schedule:run`, or the `scheduler` service in `docker-compose.yml`). It runs `orders:expire` every minute, which releases unpaid reservations.
 5. Web: `API_URL` must point to the API (server-side only). `npm ci && npm run build && npm start` behind HTTPS (nginx, Vercel, etc.).
 6. Put nginx + php-fpm in front of Laravel for production (the Dockerfile uses `artisan serve` to keep the demo to one command).

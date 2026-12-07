@@ -53,7 +53,7 @@ cd ../frontend && npm install && cp .env.example .env.local && npm run dev   # h
 | Customer | customer@autoluxe.test | Customer#Pass2026 |
 | Admin | admin@autoluxe.test | Admin#Pass2026 |
 
-Override with `SEED_ADMIN_PASSWORD` / `SEED_CUSTOMER_PASSWORD`. **Change them before any real deployment.**
+Override with `SEED_ADMIN_PASSWORD` / `SEED_CUSTOMER_PASSWORD`. These accounts exist **only** when `APP_ENV` is `local` or `testing`; a deployment creates none. On a real install, create your own admin: `php artisan admin:create you@example.com` (it prompts for the password and validates it), then `php artisan admin:2fa you@example.com`.
 
 Admin two-factor is **off by default** so the demo admin signs in with the password alone. Turn it on from Admin → Security, or from the console: `php artisan admin:2fa admin@autoluxe.test` (use `--disable` to turn it off).
 
