@@ -107,3 +107,10 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - New test in `AuthTest`: a valid edit (21500.5 -> 2150050 cents) and three refused values (499.99, 5000001, 'free') that leave the stored price untouched. Suite is 70 tests / 638 assertions.
 - `e2e/run2.js` drives the inline field and now fails if a prompt or alert dialog appears; `confirm()` stays for destructive actions (deliver an order, remove a car).
 - Verified on the commit: run.js (only the intentional 402), run2.js 17/17 with an empty problem list, ui-audit 36/36, 266 of 266 Tailwind classes, suite 70/638 on SQLite and MySQL 8.4.6, PHPStan clean. Screenshots 17-19 in `docs/screens`.
+
+## Dec 7 (night): AutoLuxe gets its own direction, the dark one he approved
+- The rejected unified paper/pine spec is gone; branch `design/warm-paper-wip` deleted. The app now uses the direction Mohamed picked from the preview: background #0A0A0C, surface #141418, text #F5F3F0, secondary #A9A6B2, one loud accent #FF4B1F.
+- Type: Noto Kufi Arabic for headings, IBM Plex Sans Arabic for body, both self-hosted through `next/font`, tabular figures on every number, uppercase and letter-spacing dropped.
+- Live motion: the hero photo scales and lifts as you scroll (motion values driven by `useScroll`), the brand strip is an infinite marquee that pauses on hover, car photos zoom on hover and further on touch, the primary button carries a sweeping light circle, and the stat numbers still count up when they scroll into view.
+- Contrast, measured: text 17.9:1 on the background, secondary 8.3:1, accent 5.9:1, dark-on-accent 5.9:1. Everything is at or above 4.5:1. `prefers-reduced-motion` kills the marquee, the sweep, the parallax and the card zoom.
+- Fixed on the way: component classes (`.btn`, `.card`, `.glass`, `.input`) were unlayered, so Tailwind utilities could not override them and the mobile Filters toggle stayed visible on desktop. They now live in `@layer components`, and the toggle hides at `lg` as intended. Mobile also gained a nav row, since the header links were desktop-only.

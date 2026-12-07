@@ -19,6 +19,12 @@ export async function Header() {
         </nav>
         <UserMenu user={user} />
       </div>
+      <nav className="flex gap-5 overflow-x-auto border-t border-line px-4 py-2 text-sm text-muted md:hidden">
+        <Link href="/cars" className="whitespace-nowrap transition-colors hover:text-fg">Browse cars</Link>
+        <Link href="/cars?condition=new" className="whitespace-nowrap transition-colors hover:text-fg">New arrivals</Link>
+        <Link href="/cars?fuel_type=electric" className="whitespace-nowrap transition-colors hover:text-fg">Electric</Link>
+        <Link href="/contact" className="whitespace-nowrap transition-colors hover:text-fg">Contact</Link>
+      </nav>
     </header>
   );
 }
