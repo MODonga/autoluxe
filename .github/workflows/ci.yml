@@ -21,3 +21,20 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci && npx tsc --noEmit && npm run lint && npm run build
         working-directory: frontend
+  e2e:
+    # One job, all four browser suites, each against a database migrated and seeded from scratch.
+    # Any suite that exits non-zero or prints a FAIL line fails the job.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_sqlite, mbstring" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cp .env.example .env && composer install --no-interaction --prefer-dist && php artisan key:generate && touch database/database.sqlite
+        working-directory: backend
+      - run: npm ci && npm run build
+        working-directory: frontend
+      - run: npm ci
+        working-directory: e2e
+      - run: ./e2e/all.sh
