@@ -80,7 +80,7 @@ Every line below was run on this code, not assumed.
 
 | Check | Result |
 | --- | --- |
-| Backend test suite (`php artisan test`) | 69 tests, 625 assertions, all passing on SQLite |
+| Backend test suite (`php artisan test`) | 70 tests, 638 assertions, all passing on SQLite |
 | Same suite on Oracle MySQL 8.4.6 | passing |
 | Concurrency: 12 parallel reservations of one car | 1 success, 11 rejections, exactly one order in the database |
 | Static analysis (`composer analyse`) | PHPStan 2 + Larastan, level 6, 0 errors, no baseline and no inline ignores |

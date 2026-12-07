@@ -101,3 +101,9 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - `scripts/check-classes.mjs` from `frontend/`: 264 classes used, 264 resolved.
 - Note for whoever runs these: `check-classes.mjs` resolves `src` from the current directory, so run it from `frontend/`, as CI does.
 - This is the pre-handover verification; it gets re-run on the final commit before Dec 12.
+
+## Dec 7 (evening, after the parent's ask): inline price editor
+- `AdminCarActions` no longer opens a browser `prompt()`: Edit price turns the row into an input with Save and Cancel, focused and pre-selected, Enter saves, Escape cancels, and the message renders under the field instead of an `alert()`. Bounds mirror the API rule (numeric, 500 to 5,000,000) and the API's own field error is shown if they ever disagree.
+- New test in `AuthTest`: a valid edit (21500.5 -> 2150050 cents) and three refused values (499.99, 5000001, 'free') that leave the stored price untouched. Suite is 70 tests / 638 assertions.
+- `e2e/run2.js` drives the inline field and now fails if a prompt or alert dialog appears; `confirm()` stays for destructive actions (deliver an order, remove a car).
+- Verified on the commit: run.js (only the intentional 402), run2.js 17/17 with an empty problem list, ui-audit 36/36, 266 of 266 Tailwind classes, suite 70/638 on SQLite and MySQL 8.4.6, PHPStan clean. Screenshots 17-19 in `docs/screens`.

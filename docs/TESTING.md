@@ -1,11 +1,12 @@
 # Testing
 
 ## Backend: PHPUnit (`php artisan test`)
-69 tests, 625 assertions, in-memory SQLite (63 feature: 18 two-factor, 13 checkout, 8 catalog, 8 auth, 8 security-standard, 3 admin-command, 3 API-errors, 2 output-encoding; plus 6 TOTP unit).
+70 tests, 638 assertions, in-memory SQLite (64 feature: 18 two-factor, 13 checkout, 9 auth, 8 catalog, 8 security-standard, 3 admin-command, 3 API-errors, 2 output-encoding; plus 6 TOTP unit).
 - **Auth**: registration, weak password, mass assignment, login throttle, equal errors for unknown user, admin guards, admin car create/edit/delete.
 - **API error shape**: unauthenticated calls with no `Accept` header answer 401 JSON (never a redirect or a 500), unknown API paths answer 404 JSON, customers on admin routes answer 403 JSON.
 - **Two-factor**: RFC 4226/6238 test vectors, enrolment, wrong code, replayed code, recovery code used once, challenge expiry and tampering, five-attempt lock, disable rules (password plus code), customers excluded, `SHOP_REQUIRE_ADMIN_2FA` enforcement, secret encrypted at rest.
 - **Catalog**: filters and sorting, hidden unpublished/sold cars, validation of filters and page size, wildcard and SQL-injection input, finance maths, view counter, facets cache.
+- **Admin price edit**: a valid price is stored in integer cents and the API refuses one below $500, above $5,000,000 or not a number, leaving the stored price untouched; the browser suite drives the inline field in the admin table.
 - **Admin handover**: `php artisan admin:create` creates the first admin, promotes an existing account instead of duplicating it, and refuses a password that breaks the app's own rule.
 - **Checkout**: full purchase flow, second buyer blocked, idempotency, IDOR, declined card then success, double pay, expiry command, price snapshot, Luhn, cancel rules, illegal admin transition, test-drive double booking and hours, inquiry honeypot.
 
@@ -68,6 +69,6 @@ Run on Dec 5 against MySQL 8.4.6, PHP's built-in development server with 8 worke
 ## Honest coverage statement
 Coverage is by scenario, not a measured percentage. No coverage driver can run here: this PHP build disables
 dynamic loading, so a prebuilt Xdebug/PCOV cannot be loaded, and it has no `phpize`/`pecl` to compile one.
-69 backend tests plus about 45 browser checks
+70 backend tests plus about 45 browser checks
 cover the main flows. Not covered: real payment provider, email, cross-browser (Chrome only), automated accessibility audit, and capacity or throughput testing against a production web server.
 No bug is known, but absence of bugs cannot be proven. Bugs found and fixed during testing are listed in PROGRESS.md.
