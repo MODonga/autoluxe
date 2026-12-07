@@ -1,11 +1,12 @@
 # Testing
 
 ## Backend: PHPUnit (`php artisan test`)
-66 tests, 616 assertions, in-memory SQLite (42 feature, 18 two-factor feature, 6 TOTP unit).
+69 tests, 625 assertions, in-memory SQLite (63 feature: 18 two-factor, 13 checkout, 8 catalog, 8 auth, 8 security-standard, 3 admin-command, 3 API-errors, 2 output-encoding; plus 6 TOTP unit).
 - **Auth**: registration, weak password, mass assignment, login throttle, equal errors for unknown user, admin guards, admin car create/edit/delete.
 - **API error shape**: unauthenticated calls with no `Accept` header answer 401 JSON (never a redirect or a 500), unknown API paths answer 404 JSON, customers on admin routes answer 403 JSON.
 - **Two-factor**: RFC 4226/6238 test vectors, enrolment, wrong code, replayed code, recovery code used once, challenge expiry and tampering, five-attempt lock, disable rules (password plus code), customers excluded, `SHOP_REQUIRE_ADMIN_2FA` enforcement, secret encrypted at rest.
 - **Catalog**: filters and sorting, hidden unpublished/sold cars, validation of filters and page size, wildcard and SQL-injection input, finance maths, view counter, facets cache.
+- **Admin handover**: `php artisan admin:create` creates the first admin, promotes an existing account instead of duplicating it, and refuses a password that breaks the app's own rule.
 - **Checkout**: full purchase flow, second buyer blocked, idempotency, IDOR, declined card then success, double pay, expiry command, price snapshot, Luhn, cancel rules, illegal admin transition, test-drive double booking and hours, inquiry honeypot.
 
 ## Browser end-to-end (`./scripts_e2e.sh`)
@@ -39,21 +40,21 @@ Concurrency (two simultaneous reservations) relies on MySQL/InnoDB row locks. Th
 
 ## MySQL-compatible verification
 `scripts_mysql_check.sh` runs the PHPUnit suite on MariaDB 11.4 (MySQL-compatible) and fires 12 parallel
-`POST /orders` requests for the same car. Result: 58 tests pass; 1 request gets 201, 11 get 409, and exactly one order exists.
+`POST /orders` requests for the same car. Result: 58 tests pass (the suite was 58 tests at that time); 1 request gets 201, 11 get 409, and exactly one order exists.
 
 ## Oracle MySQL 8.4.6 verification (distribution target)
 `scripts_mysql8_check.sh [tests|race|e2e]` against MySQL 8.4.6 (official generic Linux tarball): migrations and seed OK,
-58 PHPUnit tests pass (265 assertions), 12 parallel reservations of one car gave 1x 201 and 11x 409 with exactly 1 order,
+58 PHPUnit tests pass (265 assertions; the suite was 58 tests at that time), 12 parallel reservations of one car gave 1x 201 and 11x 409 with exactly 1 order,
 and the browser E2E (checkout, declined card, payment, favorites, admin, test drive, inquiry) passed. The only console error
 is the intentional 402 from the declined-card step.
 
 Re-run on Dec 5 on the final commit (09420af, light palette) with `scripts_mysql8_check.sh` and `e2e/mysql_e2e.sh`:
-58 PHPUnit tests pass (265 assertions), the 12-parallel race gave 1x 201 and 11x 409 with exactly one order,
+58 PHPUnit tests pass (265 assertions; the suite was 58 tests at that time), the 12-parallel race gave 1x 201 and 11x 409 with exactly one order,
 `run.js` passed (only the intentional 402), and `run2.js` passed 17 of 17 checks with no console errors.
 
 ## Clean-install check
 The archive (`git archive`) was unpacked in an empty folder and installed using only README Option B: composer install,
-migrate and seed, 58 tests pass, npm install, lint, tsc and production build clean, both servers answer 200.
+migrate and seed, 58 tests pass (the suite was 58 tests then), npm install, lint, tsc and production build clean, both servers answer 200.
 This found and fixed two gaps (missing `frontend/.env.example`, missing `tests/Unit`).
 
 ## Load smoke test (`e2e/load_run.sh`, `e2e/load.js`)
@@ -67,6 +68,6 @@ Run on Dec 5 against MySQL 8.4.6, PHP's built-in development server with 8 worke
 ## Honest coverage statement
 Coverage is by scenario, not a measured percentage. No coverage driver can run here: this PHP build disables
 dynamic loading, so a prebuilt Xdebug/PCOV cannot be loaded, and it has no `phpize`/`pecl` to compile one.
-58 backend tests plus about 45 browser checks
+69 backend tests plus about 45 browser checks
 cover the main flows. Not covered: real payment provider, email, cross-browser (Chrome only), automated accessibility audit, and capacity or throughput testing against a production web server.
 No bug is known, but absence of bugs cannot be proven. Bugs found and fixed during testing are listed in PROGRESS.md.
