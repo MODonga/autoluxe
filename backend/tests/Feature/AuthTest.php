@@ -69,6 +69,24 @@ class AuthTest extends TestCase
         $this->getJson('/api/v1/cars/'.$slug)->assertNotFound();
     }
 
+    public function test_admin_price_edit_accepts_a_valid_price_and_refuses_the_rest(): void
+    {
+        $brand = \App\Models\Brand::create(['name' => 'Audi', 'slug' => 'audi']);
+        $this->actingAs($this->admin(), 'sanctum');
+        $id = $this->postJson('/api/v1/admin/cars', ['brand_id' => $brand->id, 'model' => 'A4', 'year' => 2024, 'body_type' => 'sedan',
+            'fuel_type' => 'petrol', 'transmission' => 'automatic', 'condition' => 'new', 'mileage' => 0, 'price' => 45000, 'color' => 'Blue',
+            'vin' => '1HGCM82633A004352', 'description' => 'x'])->assertCreated()->json('data.id');
+
+        // Dollars in, integer cents stored: the half dollar survives the round trip.
+        $this->putJson("/api/v1/admin/cars/{$id}", ['price' => 21500.5])->assertOk()->assertJsonPath('data.price_cents', 2150050);
+
+        // Below the floor, above the ceiling and not a number are all refused, and the price does not move.
+        foreach ([499.99, 5000001, 'free'] as $bad) {
+            $this->putJson("/api/v1/admin/cars/{$id}", ['price' => $bad])->assertStatus(422)->assertJsonValidationErrors('price');
+        }
+        $this->assertSame(2150050, (int) \App\Models\Car::withTrashed()->find($id)->price_cents);
+    }
+
     public function test_customer_cannot_create_cars(): void
     {
         $this->actingAs(User::factory()->create(), 'sanctum')->postJson('/api/v1/admin/cars', [])->assertForbidden();

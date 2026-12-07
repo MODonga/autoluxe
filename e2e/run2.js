@@ -11,7 +11,9 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   const problems = [];
   page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/status of (4\d\d)/.test(m.text())) problems.push('console.error: ' + m.text()); });
-  page.on('dialog', (d) => (d.type() === 'prompt' ? d.accept('50000') : d.accept()));
+  // Data entry never uses a browser dialog: a prompt or alert showing up is a regression, not a step.
+  // confirm() is still used for destructive actions (deliver an order, remove a car) and is accepted.
+  page.on('dialog', (d) => { if (d.type() === 'prompt' || d.type() === 'alert') problems.push('dialog:' + d.type() + ':' + d.message()); d.accept(); });
   const go = async (u) => { for (let i = 0; ; i++) { try { return await page.goto(BASE + u, { waitUntil: 'networkidle0' }); } catch (e) { if (i >= 2 || !/detached|Navigating/.test(String(e))) throw e; await new Promise((r) => setTimeout(r, 700)); } } };
   const text = () => page.$eval('body', (b) => b.innerText);
   const login = async (email, pw, next = '/') => {
@@ -86,6 +88,14 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   await sleep(1800); await go('/admin/cars?q=E2E');
   check('admin-created car appears', /E2E Roadster/.test(await text()));
   await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => /Edit price/.test(b.textContent))?.click());
+  await sleep(500);
+  const priceField = await page.$('input[aria-label="Price in US dollars"]');
+  check('price edit opens an inline field, not a prompt', !!priceField);
+  await priceField.click();
+  await priceField.evaluate((el) => { el.focus(); el.setSelectionRange(0, el.value.length); });
+  await page.keyboard.press('Backspace');
+  await page.keyboard.type('50000');
+  await page.evaluate(() => [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Save')?.click());
   await sleep(1500); await go('/admin/cars?q=E2E'); check('admin edit price works', /\$50,000/.test(await text()));
   await go('/cars?q=E2E'); check('admin-created car visible to public', /E2E Roadster/.test(await text()));
   await go('/admin/orders');
