@@ -1,0 +1,23 @@
+### SEC-04 / HDR-06 clean error bodies
+api 404 body: {"message":"Not found.","code":"http_404"}
+api 405 body: {"message":"Method not allowed.","code":"http_405"}
+internals present? 0
+0
+### INPUT-07 oversized body
+20MB POST /inquiries: 200
+<br />
+<b>Warning</b>:  PHP Request Startup: POST Content-Length of 20000009 bytes exceeds the limit of 8388608 bytes in <b>Unknown</b> on line <b>0</b><br />
+
+### API-01 rate limit on a public route (320 requests)
+    300 200      20 429 
+429 carries Retry-After: HTTP/1.1 429 Too Many Requests Retry-After: 29 
+### AUTH-02 per-account counter (rotating X-Forwarded-For is ignored; use distinct emails)
+(covered by the PHPUnit test: test_login_is_rate_limited_per_account_across_ips)
+### HDR-02 web CSP
+content-security-policy: default-src 'self'; script-src 'self' 'nonce-OWEwYzNhYjMtMzUzZS00NGZmLTg5MjgtZDdmMGM0YTY1M2Mw' 'strict-dynamic'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+script-src has unsafe-inline: 0
+### HDR-01 header set on the web app
+/: 6
+/cars: 6
+/login: 6
+/does-not-exist: 6

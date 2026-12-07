@@ -1,0 +1,118 @@
+### A. WEB HEADERS (HDR-01..05)
+-- /
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cross-Origin-Opener-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+-- /cars
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cross-Origin-Opener-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+-- /login
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cross-Origin-Opener-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+-- /does-not-exist
+HTTP/1.1 404 Not Found
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cross-Origin-Opener-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+-- /admin
+HTTP/1.1 200 OK
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+Strict-Transport-Security: max-age=31536000; includeSubDomains
+Cross-Origin-Opener-Policy: same-origin
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+### B. API HEADERS
+-- /cars?per_page=1
+HTTP/1.1 200 OK
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+Access-Control-Allow-Origin: http://localhost:3000
+-- /orders
+HTTP/1.1 401 Unauthorized
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+Access-Control-Allow-Origin: http://localhost:3000
+-- /nope
+HTTP/1.0 404 Not Found
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(), microphone=(), geolocation=()
+Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+Access-Control-Allow-Origin: http://localhost:3000
+### C. ERROR BODIES (HDR-06 / SEC-04)
+web 404: <!DOCTYPE html><html lang="en" class="pn3Nta_variable hZibvG_variable"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="/_
+api 404: {
+    "message": "The route api/v1/nope could not be found.",
+    "exception": "Symfony\\Component\\HttpKernel\\Exception\\NotFoundHttpException",
+    "file": "/downloads/carshop/backend/vendor/larave
+api 500 probe (bad filter): {"message":"The per page field must be an integer.","errors":{"per_page":["The per page field must be an integer."]}}
+internals leaked? 71
+### D. CORS (WEB-02)
+-- preflight evil origin
+HTTP/1.0 204 No Content
+Access-Control-Allow-Origin: http://localhost:3000
+Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS
+Access-Control-Allow-Headers: content-type, accept, authorization, idempotency-key
+Access-Control-Max-Age: 600
+Vary: Access-Control-Request-Method
+-- actual GET evil origin
+Access-Control-Allow-Origin: http://localhost:3000
+-- actual GET allowed origin
+Access-Control-Allow-Origin: http://localhost:3000
+### E. AUTH-02 login throttle (same IP)
+422 422 422 422 422 429 429 
+correct password after failures: 429
+### F. AUTH-04 logout revokes
+token acquired: ...
+me before: 401
+me after logout: 401
+### G. API-04 method and content-type
+PUT /orders: 405
+POST /orders text/plain: 401
+### H. API-02 pagination cap
+per_page=100000: 422
+### I. INPUT-07 body size (20MB)
+20MB POST /inquiries: 200
+### J. AUTH-03 cookie flags (Next login)
+### K. WEB-05 open redirect
+//evil.example -> 200 
+https://evil.example -> 200 
+/\\evil.example -> 200 
+### L. OPS-05 debug tooling
+/telescope 404
+/_debugbar 404
+/phpinfo.php 404
+/_next/static/chunks 404
+### M. API-01 burst (80 requests)
+     80 200 
+retry-after present on 429: 

@@ -1,0 +1,81 @@
+# The verification suite from docs/SECURITY-STANDARD.md, phase 14.
+# Five checks, all blocking: dependencies, committed secrets, static analysis + tests,
+# the UI integrity pass (classes, four states, overflow, focus) and the live header set.
+name: security
+on: [push, pull_request]
+
+jobs:
+  deps:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_sqlite, mbstring" }
+      - run: composer install --no-interaction --prefer-dist && composer audit
+        working-directory: backend
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && npm audit --omit=dev --audit-level=high
+        working-directory: frontend
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: no tracked secret file and no key material in the tree
+        run: |
+          if git ls-files | grep -E '(^|/)\.env$|\.pem$|\.key$|id_rsa'; then echo "tracked secret file"; exit 1; fi
+          if git grep -InE 'sk_live_|AKIA[0-9A-Z]{16}|BEGIN [A-Z ]*PRIVATE KEY|ghp_[A-Za-z0-9]{36}' -- . ':!docs/SECURITY-STANDARD.md'; then echo "secret pattern in the tree"; exit 1; fi
+          echo "no secrets"
+
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_sqlite, mbstring" }
+      - run: cp .env.example .env && composer install --no-interaction --prefer-dist && php artisan key:generate
+        working-directory: backend
+      - run: composer analyse
+        working-directory: backend
+      # The whole suite, not only the authorization filter: AUTHZ-07 lives in CheckoutTest and
+      # SecurityStandardTest, and the rest of the suite is what proves a fix broke nothing.
+      - run: php artisan test
+        working-directory: backend
+
+  ui:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with: { php-version: "8.4", extensions: "pdo_sqlite, mbstring" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: boot the app (API on :8000, production build on :3000)
+        run: |
+          cd backend && cp .env.example .env && composer install --no-interaction --prefer-dist \
+            && php artisan key:generate && touch database/database.sqlite \
+            && php artisan migrate:fresh --seed --force
+          (cd backend && php -S 127.0.0.1:8000 -t public public/index.php >/tmp/api.log 2>&1 &)
+          cd frontend && npm ci && npm run build && (npx next start -p 3000 >/tmp/next.log 2>&1 &)
+          sleep 10
+      - name: every Tailwind class resolves (UI-04)
+        run: node ../scripts/check-classes.mjs
+        working-directory: frontend
+      - name: every route renders, no overflow, visible focus (UI-01, UI-05, UI-03)
+        run: node e2e/ui-audit.js
+      - name: the live header set (HDR-01..05)
+        run: |
+          fail=0
+          for p in / /cars /login /does-not-exist; do
+            h=$(curl -sI "http://127.0.0.1:3000$p")
+            for want in content-security-policy strict-transport-security x-content-type-options referrer-policy permissions-policy x-frame-options; do
+              echo "$h" | grep -qi "^$want:" || { echo "missing $want on $p"; fail=1; }
+            done
+          done
+          # HDR-02: the policy must not fall back to 'unsafe-inline' for scripts.
+          curl -sI http://127.0.0.1:3000/ | grep -i '^content-security-policy' | grep -q "script-src[^;]*'unsafe-inline'" && { echo "script-src has unsafe-inline"; fail=1; }
+          curl -sI http://127.0.0.1:3000/ | grep -i '^content-security-policy' | grep -q "script-src[^;]*'nonce-" || { echo "script-src has no nonce"; fail=1; }
+          # HDR-06: no framework banner.
+          curl -sI http://127.0.0.1:3000/ | grep -qi '^x-powered-by' && { echo "x-powered-by present"; fail=1; }
+          exit $fail

@@ -2,7 +2,7 @@
 
 1. Provision MySQL 8. Copy `backend/.env.mysql.example` to `.env`, run `php artisan key:generate`, fill DB credentials and `FRONTEND_URL`.
 2. `composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache route:cache`.
-3. Seed demo data only on staging: `php artisan db:seed --force` (set `SEED_ADMIN_PASSWORD` first). In production create the admin by tinker and do not run the demo seeder.
+3. `php artisan db:seed --force` seeds the catalog. The demo accounts it used to create exist only when `APP_ENV` is `local` or `testing` (AUTH-08); in production create the admin account by registering it and running `php artisan admin:2fa <email>`.
 4. Run the scheduler (cron `* * * * * php artisan schedule:run`, or the `scheduler` service in `docker-compose.yml`). It runs `orders:expire` every minute, which releases unpaid reservations.
 5. Web: `API_URL` must point to the API (server-side only). `npm ci && npm run build && npm start` behind HTTPS (nginx, Vercel, etc.).
 6. Put nginx + php-fpm in front of Laravel for production (the Dockerfile uses `artisan serve` to keep the demo to one command).
@@ -43,3 +43,19 @@ find /var/backups -name 'autoluxe-*.sql.gz' -mtime +14 -delete
 4. Keep the last two releases on disk; the rollback is a symlink change, so it takes seconds.
 
 **What is not covered:** no automated failover, no read replica, no off-site log shipping. For a single-store deployment on one host, nightly dumps plus a two-release rollback is the level of protection described here.
+
+## PHP settings that the security standard depends on
+
+`backend/public/.user.ini` carries these for a php-fpm/CGI deployment. The built-in
+development server (`php -S`) ignores it, so on a dev box set them in php.ini instead.
+
+| Setting | Value | Why |
+| --- | --- | --- |
+| `display_errors` | `Off` | a PHP warning must never be printed into a response body (SEC-04, HDR-06) |
+| `log_errors` | `On` | the warning still reaches the server log |
+| `post_max_size` | `16M` | larger than `SHOP_MAX_REQUEST_BYTES` (1 MB) so the app answers 413 JSON instead of PHP dropping the body at startup (INPUT-07) |
+| `upload_max_filesize` | `2M` | the app has no upload feature; kept small |
+| `expose_php` | `Off` | no `X-Powered-By` banner |
+
+The proxy in front of the app should also cap the body (`client_max_body_size 2m`), so an
+oversized request is refused before it reaches PHP at all.

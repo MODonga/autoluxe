@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Order::class, OrderPolicy::class);
 
         $by = fn (Request $r) => $r->user()?->id ?: $r->ip();
-        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by($by($r)));
+        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(300)->by($by($r)));
         RateLimiter::for('login', fn (Request $r) => Limit::perMinute(20)->by($r->ip()));
         RateLimiter::for('register', fn (Request $r) => Limit::perHour(10)->by($r->ip()));
         RateLimiter::for('inquiry', fn (Request $r) => Limit::perHour(10)->by($r->ip()));

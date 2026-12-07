@@ -1,7 +1,7 @@
 # Testing
 
 ## Backend: PHPUnit (`php artisan test`)
-58 tests, in-memory SQLite (34 feature, 18 two-factor feature, 6 TOTP unit).
+66 tests, 616 assertions, in-memory SQLite (42 feature, 18 two-factor feature, 6 TOTP unit).
 - **Auth**: registration, weak password, mass assignment, login throttle, equal errors for unknown user, admin guards, admin car create/edit/delete.
 - **API error shape**: unauthenticated calls with no `Accept` header answer 401 JSON (never a redirect or a 500), unknown API paths answer 404 JSON, customers on admin routes answer 403 JSON.
 - **Two-factor**: RFC 4226/6238 test vectors, enrolment, wrong code, replayed code, recovery code used once, challenge expiry and tampering, five-attempt lock, disable rules (password plus code), customers excluded, `SHOP_REQUIRE_ADMIN_2FA` enforcement, secret encrypted at rest.
@@ -12,6 +12,17 @@
 Resets and seeds the DB, starts API and production build of the web app, drives Chrome with puppeteer-core (`e2e/run.js`, `e2e/run2.js`), prints PASS/FAIL, writes screenshots to `docs/screens`. Covers browsing and filters (UI and URL), invalid filter handling, pagination, registration validation, open-redirect guard, login, reserve, decline then pay, order page, favourites, test-drive booking, inquiry, admin create car and deliver order, admin guard for customers, proxy hardening, mobile screenshots. It also fails on any uncaught page error or unexpected console error.
 
 `e2e/twofa.sh` (`e2e/twofa.js`) drives admin two-factor in a real browser: enrol with a code computed from the setup key, confirm the QR renders, sign in with a code, refuse a wrong code without creating a session, turn two-factor off with password plus code, and confirm password-only sign-in works again. 15 checks.
+
+## Security-standard suite (`tests/Feature/SecurityStandardTest.php`)
+One test per item of docs/SECURITY-STANDARD.md that needed a code change, and each one fails on the
+code before the fix: API errors carry no internals even with `APP_DEBUG=true`, a 20 MB body answers
+413, one account is locked across rotating IPs, the public API answers 429 with `Retry-After`, a
+token dies after `SANCTUM_EXPIRATION`, the seeder creates no demo account in production, a failed
+login and a 403 each write a log line without the email.
+
+`e2e/ui-audit.js` drives Chrome over 16 routes: every route renders with no console error, no
+horizontal overflow at 320/390/768/1280, and a visible focus ring on the first controls.
+`scripts/check-classes.mjs` proves every Tailwind class used in `frontend/src` resolves in the built CSS.
 
 ## Static checks
 `composer analyse` in `backend/` runs PHPStan 2 with Larastan 3.16 at level 6 over `app/` and `routes/`.

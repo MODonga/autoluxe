@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -30,11 +31,23 @@ class AuthController extends Controller
 
     public function login(LoginRequest $request, AuditLogger $audit): JsonResponse
     {
-        // Throttle per email+IP so one attacker cannot lock out a victim from everywhere.
-        $key = 'login:'.strtolower($request->email).'|'.$request->ip();
+        // Two counters, because either one alone is bypassable: per email+IP stops one host
+        // hammering one account, per account stops a botnet spraying the same account from many IPs.
+        $account = strtolower((string) $request->email);
+        $key = 'login:'.$account.'|'.$request->ip();
+        $accountKey = 'login-account:'.$account;
+
         if (RateLimiter::tooManyAttempts($key, 5)) {
             $seconds = RateLimiter::availableIn($key);
+            Log::warning('auth.login.locked', ['route' => 'auth/login', 'reason' => 'email_ip', 'ip' => $request->ip(), 'retry_after' => $seconds]);
+
             throw ValidationException::withMessages(['email' => "Too many attempts. Try again in {$seconds} seconds."])->status(429);
+        }
+        if (RateLimiter::tooManyAttempts($accountKey, 25)) {
+            $seconds = RateLimiter::availableIn($accountKey);
+            Log::warning('auth.login.locked', ['route' => 'auth/login', 'reason' => 'account', 'ip' => $request->ip(), 'retry_after' => $seconds]);
+
+            throw ValidationException::withMessages(['email' => "Too many attempts on this account. Try again in {$seconds} seconds."])->status(429);
         }
 
         $user = User::where('email', strtolower($request->email))->first();
@@ -44,10 +57,20 @@ class AuthController extends Controller
 
         if (! $ok) {
             RateLimiter::hit($key, 300);
+            RateLimiter::hit($accountKey, 900);
+            // No email in the log: an identifier that is not needed to trace a lockout is personal data.
+            Log::warning('auth.login.failed', [
+                'route' => 'auth/login',
+                'user_id' => $user?->id,
+                'email_sha256' => substr(hash('sha256', $account), 0, 16),
+                'ip' => $request->ip(),
+            ]);
+
             throw ValidationException::withMessages(['email' => 'These credentials do not match our records.']);
         }
 
         RateLimiter::clear($key);
+        RateLimiter::clear($accountKey);
 
         // A deployment can require every admin to carry a second factor. Until it is enrolled,
         // the password alone is not enough; the artisan command below is how an admin enrols.
@@ -110,6 +133,7 @@ class AuthController extends Controller
 
         if (! $ok) {
             RateLimiter::hit($attempts, 600);
+            Log::warning('auth.2fa.failed', ['route' => 'auth/two-factor', 'user_id' => $user->id, 'ip' => $request->ip()]);
             $audit->log('auth.2fa_failed', $user);
             throw ValidationException::withMessages(['code' => 'That code is not valid.']);
         }

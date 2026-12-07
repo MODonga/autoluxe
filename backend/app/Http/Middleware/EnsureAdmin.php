@@ -3,13 +3,24 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdmin
 {
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->isAdmin(), 403, 'Admin access required.');
+        if (! $request->user()?->isAdmin()) {
+            Log::warning('authz.denied', [
+                'route' => $request->path(),
+                'method' => $request->method(),
+                'user_id' => $request->user()?->id,
+                'ip' => $request->ip(),
+                'reason' => 'not_admin',
+            ]);
+
+            abort(403, 'Admin access required.');
+        }
 
         return $next($request);
     }

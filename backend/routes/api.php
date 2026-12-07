@@ -11,7 +11,9 @@ use App\Http\Controllers\Api\TwoFactorController;
 use App\Http\Middleware\EnsureAdmin;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+// Every route carries the shared 'api' budget (300/min per user or IP); auth, checkout and
+// payment add their own tighter limiters on top. Without this the public catalog was unthrottled.
+Route::prefix('v1')->middleware('throttle:api')->group(function () {
     // Public
     Route::post('auth/register', [AuthController::class, 'register'])->middleware('throttle:register');
     Route::post('auth/login', [AuthController::class, 'login'])->middleware('throttle:login');

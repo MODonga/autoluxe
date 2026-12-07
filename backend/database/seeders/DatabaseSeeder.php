@@ -14,17 +14,21 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Demo accounts. Passwords come from env so they are never hard-coded for production.
-        User::unguarded(function () {
-            User::updateOrCreate(['email' => 'admin@autoluxe.test'], [
-                'name' => 'Store Admin', 'role' => 'admin',
-                'password' => Hash::make(env('SEED_ADMIN_PASSWORD', 'Admin#Pass2026')),
-            ]);
-            User::updateOrCreate(['email' => 'customer@autoluxe.test'], [
-                'name' => 'Demo Customer', 'role' => 'customer', 'phone' => '+1 555 010 2030',
-                'password' => Hash::make(env('SEED_CUSTOMER_PASSWORD', 'Customer#Pass2026')),
-            ]);
-        });
+        // Demo accounts exist for local use, the browser suites and the screenshots. They are never
+        // created in production: a shipped account with a documented password is an account takeover.
+        // A production admin is created with `php artisan admin:2fa <email>` after registering normally.
+        if (app()->environment(['local', 'testing'])) {
+            User::unguarded(function () {
+                User::updateOrCreate(['email' => 'admin@autoluxe.test'], [
+                    'name' => 'Store Admin', 'role' => 'admin',
+                    'password' => Hash::make(env('SEED_ADMIN_PASSWORD', 'Admin#Pass2026')),
+                ]);
+                User::updateOrCreate(['email' => 'customer@autoluxe.test'], [
+                    'name' => 'Demo Customer', 'role' => 'customer', 'phone' => '+1 555 010 2030',
+                    'password' => Hash::make(env('SEED_CUSTOMER_PASSWORD', 'Customer#Pass2026')),
+                ]);
+            });
+        }
 
         mt_srand(2026); // deterministic data so docs/screenshots/tests are reproducible
         $colors = CatalogData::COLORS;

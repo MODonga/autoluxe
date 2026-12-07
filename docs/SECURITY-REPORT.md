@@ -36,3 +36,33 @@ Scope: the API and the web app in this repository, as of Dec 5, 2026. Method: co
 - No WAF, no IDS, no external penetration test, no load test against a production web server.
 - HTTPS must be terminated in front of the app; HSTS is sent by the app itself.
 - The sandbox payment gateway must be replaced before real money is involved.
+
+---
+
+## Sign-off against docs/SECURITY-STANDARD.md v1.0
+
+| | |
+| --- | --- |
+| Project / repo | autoluxe (Laravel 13 + Next 16 + MySQL) |
+| Commit audited | `293e3f2` |
+| Date | 7 December 2026 |
+| Auditor | Instinct, running every item against the code and the running app |
+| Items PASS / FAIL / N/A | 89 items: **56 PASS, 14 FAIL (all fixed), 19 N/A** with the reason in SECURITY-FINDINGS.md |
+| Critical open | 0 (AUTH-08 fixed) |
+| High open | 0 (SEC-04, HDR-06, AUTH-02, API-01, HDR-02 fixed) |
+| Medium open | 0 (INPUT-07, AUTH-05, LOG-01, LOG-02, SEC-03, MAP-02, MAP-03 fixed) |
+| Low open | 0 (DEP-06 fixed by docs/audit/dependencies.md) |
+| Test that proves each fix | `tests/Feature/SecurityStandardTest.php` — one test per item that changed code |
+| Evidence | `docs/audit/2026-12-07/` (route inventory, probes before, probes after) |
+| Re-run after the fixes | 7 December 2026, same day: 66 PHPUnit tests / 616 assertions on SQLite and on MySQL 8.4.6, PHPStan level 6 clean, browser suites green |
+
+Residuals, stated rather than hidden:
+
+- `style-src` keeps `'unsafe-inline'` in the web CSP: Next injects critical CSS inline and the app
+  has no user-controlled CSS. `script-src` is nonce-based.
+- Deployment items (TLS, environments, backups/restore, least-privilege DB user, rollback,
+  webhook signatures) are N/A because nothing is deployed: delivery is the repo plus a local run.
+  DEPLOYMENT.md documents each one; no restore has been performed because there is no production
+  database to restore.
+- There is no password-reset flow and no email channel, so AUTH-06 and AUTH-09 are N/A. That is a
+  product gap, not a security pass.
