@@ -92,3 +92,12 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - Admin handover: `php artisan admin:create {email}` creates the first admin or promotes an existing account, prompts for the password with the app's own rule, and prints the `admin:2fa` next step. 3 tests. The demo password was removed from USER_GUIDE, DEPLOYMENT and SECURITY-FINDINGS; it lives only in the README local-development section. The seeder creates no account outside local/testing.
 - Clean install re-run from the final archive (`7d2c58a`): composer install, key:generate, migrate --seed (160 cars), 69 tests / 625 assertions, PHPStan 0 errors, `admin:create` exercised on the fresh install, npm ci 0 vulnerabilities, eslint, tsc, production build. All green.
 - HEAD `7d2c58a`, pushed to GitHub, 353 tracked files.
+
+## Dec 7 (late): full verification on the final commit 33a75b6
+- SQLite: 69 tests / 625 assertions pass. Oracle MySQL 8.4.6: 69 tests / 625 assertions pass.
+- MySQL 8.4.6, 12 parallel reservations of one car: 1x 201, 11x 409, exactly one order.
+- Browser end-to-end on MySQL 8.4.6: `run.js` passed with only the intentional 402 from the declined-card step; `run2.js` printed E2E2 ALL GOOD (17 checks, empty problem list).
+- `e2e/twofa.js`: 15 checks, TWOFA ALL GOOD. `e2e/ui-audit.js`: 36 checks (16 routes, four widths, focus rings), UI AUDIT ALL GOOD.
+- `scripts/check-classes.mjs` from `frontend/`: 264 classes used, 264 resolved.
+- Note for whoever runs these: `check-classes.mjs` resolves `src` from the current directory, so run it from `frontend/`, as CI does.
+- This is the pre-handover verification; it gets re-run on the final commit before Dec 12.
