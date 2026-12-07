@@ -84,6 +84,27 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   await inputs[0].type('Sam'); await inputs[1].type('sam@example.com'); await page.type('textarea', 'Do you ship to Canada?');
   await page.click('form button'); await sleep(1200); check('inquiry sent', /Thanks/.test(await text()));
 
+  // Pay an order as this customer so the admin step has something real to deliver. This suite
+  // must not depend on run.js having run first against the same database.
+  const paidOrder = await page.evaluate(async () => {
+    const list = await fetch('/api/proxy/cars?per_page=1&status=available').then((r) => r.json());
+    const car = list && list.data && list.data[0];
+    if (!car) return { ok: false, why: 'no available car' };
+    const res = await fetch('/api/proxy/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ car_id: car.id, billing_name: 'E2E Buyer', billing_address: '1 Test St', billing_city: 'Austin', billing_postal: '73301', billing_country: 'US' }),
+    });
+    const order = await res.json();
+    if (!res.ok) return { ok: false, why: 'order ' + res.status + ' ' + JSON.stringify(order).slice(0, 160) };
+    const number = (order.data && order.data.number) || order.number;
+    const pay = await fetch('/api/proxy/orders/' + number + '/pay', {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ card_number: '4242424242424242', exp_month: 12, exp_year: 2030, cvc: '123' }),
+    });
+    return { ok: pay.ok, why: 'pay ' + pay.status };
+  });
+  check('customer paid an order for the admin step', paidOrder.ok, JSON.stringify(paidOrder).slice(0, 180));
+
   // admin
   await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST' }));
   await login('admin@autoluxe.test', 'Admin#Pass2026', '/admin/cars');
