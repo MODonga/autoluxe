@@ -38,6 +38,15 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   check('price filter + ascending sort', prices.length > 0 && prices.every((p) => p >= 60000 && p <= 80000) && prices.every((p, i) => i === 0 || prices[i - 1] <= p));
   await go('/cars?page=2'); check('pagination page 2 renders', (await page.$$eval('h3', (h) => h.length)) > 0);
 
+  // Price boxes commit on blur, so they must follow the URL in both directions.
+  await go('/cars?min_price=60000&max_price=80000&brand=toyota');
+  const boxes = await page.$$eval('aside input[inputmode="numeric"]', (i) => i.map((x) => x.value));
+  check('price boxes show the filters in the URL', boxes[0] === '60000' && boxes[1] === '80000');
+  await page.evaluate(() => [...document.querySelectorAll('aside button')].find((b) => /^Clear all/.test(b.textContent))?.click());
+  await sleep(1600);
+  const cleared = await page.$$eval('aside input[inputmode="numeric"]', (i) => i.map((x) => x.value));
+  check('clear all empties the price boxes', cleared[0] === '' && cleared[1] === '' && !page.url().includes('min_price'));
+
   // register validation + success
   await go('/register');
   await page.type('#name', 'New Buyer'); await page.type('#email', 'new.buyer@example.com'); await page.type('#password', 'weakpass'); await page.type('#password_confirmation', 'weakpass');

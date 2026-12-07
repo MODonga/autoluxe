@@ -11,6 +11,8 @@ export function Filters({ facets }: { facets: Facets }) {
   const sp = useSearchParams();
   const [pending, start] = useTransition();
   const [q, setQ] = useState(sp.get("q") ?? "");
+  const minParam = sp.get("min_price") ?? "";
+  const maxParam = sp.get("max_price") ?? "";
   const [open, setOpen] = useState(false); // mobile only
 
   function set(patch: Record<string, string | null>) {
@@ -57,8 +59,8 @@ export function Filters({ facets }: { facets: Facets }) {
           <select className={sel} value={sp.get("condition") ?? ""} onChange={(e) => set({ condition: e.target.value || null })}><option value="">Any</option><option value="new">New</option><option value="used">Used</option></select></div>
       </div>
       <div className="grid grid-cols-2 gap-3">
-        <div><label className="label">Min price ($)</label><input className="input" inputMode="numeric" defaultValue={sp.get("min_price") ?? ""} placeholder={String(facets.price_range.min)} onBlur={(e) => set({ min_price: e.target.value.replace(/\D/g, "") || null })} /></div>
-        <div><label className="label">Max price ($)</label><input className="input" inputMode="numeric" defaultValue={sp.get("max_price") ?? ""} placeholder={String(facets.price_range.max)} onBlur={(e) => set({ max_price: e.target.value.replace(/\D/g, "") || null })} /></div>
+        <div><label className="label">Min price ($)</label><input key={`min-${minParam}`} className="input" inputMode="numeric" defaultValue={minParam} placeholder={String(facets.price_range.min)} onBlur={(e) => set({ min_price: e.target.value.replace(/\D/g, "") || null })} /></div>
+        <div><label className="label">Max price ($)</label><input key={`max-${maxParam}`} className="input" inputMode="numeric" defaultValue={maxParam} placeholder={String(facets.price_range.max)} onBlur={(e) => set({ max_price: e.target.value.replace(/\D/g, "") || null })} /></div>
       </div>
       <div><label className="label">Max mileage</label>
         <select className={sel} value={sp.get("max_mileage") ?? ""} onChange={(e) => set({ max_mileage: e.target.value || null })}><option value="">Any</option>{[10000, 30000, 50000, 80000].map((m) => <option key={m} value={m}>{m.toLocaleString()} mi</option>)}</select></div>
