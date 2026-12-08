@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Runs every browser suite, each one against a database migrated and seeded from scratch, so no
 # suite depends on another having run first. Any non-zero exit or any FAIL line fails the run.
-# Usage: ./e2e/all.sh [suite ...]   (default: run run2 twofa ui-audit)
+# Usage: ./e2e/all.sh [suite ...]   (default: run run2 twofa ui-audit ui-quality)
 set -u
 export PATH=$HOME/bin:$PATH
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SUITES=("$@"); [ ${#SUITES[@]} -eq 0 ] && SUITES=(run run2 twofa ui-audit)
+SUITES=("$@"); [ ${#SUITES[@]} -eq 0 ] && SUITES=(run run2 twofa ui-audit ui-quality)
 fails=0
 for s in "${SUITES[@]}"; do
   echo "== $s on a fresh database"

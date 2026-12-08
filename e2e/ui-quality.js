@@ -180,5 +180,7 @@ async function measure(page) {
   }
   console.log('pages:', new Set(verdicts.map((r) => r.page)).size, 'checks:', verdicts.length * 9, 'failed checks:', verdicts.reduce((n, r) => n + r.failed.length, 0));
   console.log('browser problems:', problems.length ? problems.slice(0, 5).join(' | ') : 'none');
+  const failed = verdicts.reduce((n, r) => n + r.failed.length, 0);
+  if (failed > 0 || problems.length > 0) process.exitCode = 1;
   await browser.close();
 })();
