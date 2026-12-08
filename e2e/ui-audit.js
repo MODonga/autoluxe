@@ -28,11 +28,28 @@ const check = (name, ok, extra = '') => { console.log(ok ? 'PASS' : 'FAIL', name
     if (r === '/does-not-exist') check('404 page is a real page, not a blank', res.status() === 404 && body.length > 40);
   }
 
-  // sign in as admin so the private routes render their real states
-  await go('/login?next=/admin');
-  await page.type('#email', 'admin@autoluxe.test');
-  await page.type('#password', 'Admin#Pass2026');
-  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
+  // sign in as admin so the private routes render their real states.
+  // A slow runner can click before hydration finishes, so the click is retried and the page text is
+  // printed when it does not navigate: a real login failure stays visible, a slow start does not fail the run.
+  const login = async (email, password, next) => {
+    for (let attempt = 1; ; attempt++) {
+      await go('/login?next=' + next);
+      await page.waitForFunction(() => !!document.querySelector('button.btn-primary'), { timeout: 20000 });
+      await sleep(600);
+      await page.type('#email', email);
+      await page.type('#password', password);
+      try {
+        await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }), page.click('button.btn-primary')]);
+        return;
+      } catch (e) {
+        const text = await page.evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 200)).catch(() => '');
+        console.log(`login attempt ${attempt} did not navigate: ${String(e).split('\n')[0]} | page says: ${text}`);
+        if (attempt >= 3) throw e;
+        await sleep(1500);
+      }
+    }
+  };
+  await login('admin@autoluxe.test', 'Admin#Pass2026', '/admin');
   await sleep(1200);
 
   for (const r of ['/admin', '/admin/cars', '/admin/orders', '/admin/inquiries', '/admin/security', '/favorites', '/orders', '/test-drives']) {
