@@ -623,9 +623,17 @@
     letter-spacing: 0.13em;
     text-transform: uppercase;
   }
-  /* outlined: the default status chip, a state still in flight */
-  .badge-line,
+  /* outlined: the default status chip, a state still in flight. On a photograph
+     this is ink straight on the image; that is what `solid` is for. */
   .badge-outlined {
+    background: transparent;
+    border: 1px solid var(--color-line-control);
+  }
+  /* What the removed `line` prop used to emit. The rules are unchanged and the
+     class stays, so a branch that merges a stale Badge.tsx renders exactly as
+     it did instead of losing its edge with no error. The prop itself is gone, so
+     a caller has to choose `solid` (on a photo) or `outlined`. */
+  .badge-line {
     background: transparent;
     border: 1px solid var(--color-line-control);
   }
