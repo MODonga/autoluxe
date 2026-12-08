@@ -106,7 +106,7 @@ export default async function Home() {
 
       {week && (
         <div className="relative">
-          <figure className="m-0 h-[min(60vh,600px)] overflow-hidden bg-ink">
+          <figure className="m-0 h-[64vw] overflow-hidden bg-ink sm:h-[min(60vh,600px)]">
             <CarPhoto
               brand={week.brand}
               model={week.model}
@@ -115,7 +115,7 @@ export default async function Home() {
               className="h-full object-[58%_52%]"
             />
           </figure>
-          <Container className="relative -mt-14 pb-pad">
+          <Container className="relative -mt-10 pb-pad sm:-mt-14">
             <div className="grid max-w-[880px] grid-cols-1 items-start gap-gutter border-t border-line-strong bg-bone px-pad py-block sm:grid-cols-[minmax(0,1fr)_auto]">
               <div>
                 <p className="label">Car of the week</p>
