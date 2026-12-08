@@ -11,6 +11,8 @@
 - **Checkout**: full purchase flow, second buyer blocked, idempotency, IDOR, declined card then success, double pay, expiry command, price snapshot, Luhn, cancel rules, illegal admin transition, test-drive double booking and hours, inquiry honeypot.
 
 ## Browser end-to-end (`./scripts_e2e.sh`)
+
+The script installs `e2e/node_modules` with `npm ci` if it is missing, so it works from a fresh clone, and it exits non-zero when either suite fails.
 Resets and seeds the DB, starts API and production build of the web app, drives Chrome with puppeteer-core (`e2e/run.js`, `e2e/run2.js`), prints PASS/FAIL, writes screenshots to `docs/screens`. Covers browsing and filters (UI and URL), invalid filter handling, pagination, registration validation, open-redirect guard, login, reserve, decline then pay, order page, favourites, test-drive booking, inquiry, admin create car and deliver order, admin guard for customers, proxy hardening, mobile screenshots. It also fails on any uncaught page error or unexpected console error.
 
 `e2e/twofa.sh` (`e2e/twofa.js`) drives admin two-factor in a real browser: enrol with a code computed from the setup key, confirm the QR renders, sign in with a code, refuse a wrong code without creating a session, turn two-factor off with password plus code, and confirm password-only sign-in works again. 15 checks.

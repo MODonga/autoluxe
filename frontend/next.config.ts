@@ -6,6 +6,10 @@ const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The dev server refuses cross-origin dev requests by default. Opened at 127.0.0.1 instead of
+  // localhost, the page renders but never hydrates: nothing is interactive and a form submits
+  // natively, which would put a typed password in the URL. Production is unaffected.
+  allowedDevOrigins: ["127.0.0.1"],
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

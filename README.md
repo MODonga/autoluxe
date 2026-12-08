@@ -66,7 +66,7 @@ Sandbox cards: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined
 ```bash
 cd backend && php artisan test      # 70 tests: auth, two-factor, catalog, checkout, payments, admin, security rules, admin:create
 cd backend && composer analyse      # PHPStan 2 + Larastan, level 7: 0 errors
-./scripts_e2e.sh                    # real-browser end-to-end (Chrome + puppeteer-core), about 30 checks
+./scripts_e2e.sh                    # real-browser end-to-end (Chrome + puppeteer-core); installs the driver, exits non-zero on failure
 cd frontend && npm run lint && npx tsc --noEmit && npm run build
 ```
 See [docs/TESTING.md](docs/TESTING.md).

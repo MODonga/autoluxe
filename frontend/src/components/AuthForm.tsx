@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Button, Card, ErrorState, Field, Input } from "@/components/ui";
 import { call, ClientApiError } from "@/lib/client-api";
+import { useMounted } from "@/lib/use-mounted";
 
 type LoginResult = { two_factor_required?: boolean; challenge?: string };
 
@@ -16,6 +17,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [f, setF] = useState({ name: "", email: "", phone: "", password: "", password_confirmation: "" });
   const [errs, setErrs] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const mounted = useMounted();
   const [error, setError] = useState("");
   // Second step for admins: the password was accepted, now the authenticator code.
   const [challenge, setChallenge] = useState<string | null>(null);
@@ -97,7 +99,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
                 />
               </Field>
               {error && <ErrorState title={error} />}
-              <Button type="submit" variant="primary" block loading={busy}>
+              <Button type="submit" variant="primary" block loading={busy} disabled={!mounted || busy}>
                 {busy ? "Checking…" : "Verify and sign in"}
               </Button>
               <div className="grid justify-items-start gap-4">
@@ -131,7 +133,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               )}
               {mode === "register" && field("password_confirmation", "Confirm password", "password", "new-password")}
               {error && <ErrorState title={error} />}
-              <Button type="submit" variant="primary" block loading={busy}>
+              <Button type="submit" variant="primary" block loading={busy} disabled={!mounted || busy}>
                 {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
               </Button>
             </form>

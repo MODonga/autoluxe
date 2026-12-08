@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { call, ClientApiError } from "@/lib/client-api";
+import { useMounted } from "@/lib/use-mounted";
 import type { Order } from "@/lib/types";
 import { Button, ErrorState, Field, Input } from "@/components/ui";
 
@@ -10,6 +11,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
   const [f, setF] = useState({ billing_name: defaultName, billing_address: "", billing_city: "", billing_postal: "", billing_country: "US", notes: "" });
   const [errs, setErrs] = useState<Record<string, string[]>>({});
   const [busy, setBusy] = useState(false);
+  const mounted = useMounted();
   const [error, setError] = useState("");
   // One key per form instance: a double click or retry can never create two orders.
   const idem = useRef(crypto.randomUUID());
@@ -56,7 +58,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
       {error && <ErrorState title={error} />}
 
       <div className="flex flex-col gap-snug">
-        <Button type="submit" variant="secondary" block loading={busy}>
+        <Button type="submit" variant="secondary" block loading={busy} disabled={!mounted || busy}>
           {busy ? "Reserving…" : "Reserve and continue to payment"}
         </Button>
         <p className="text-small text-ink-3">The car is held for 30 minutes while you pay the deposit.</p>

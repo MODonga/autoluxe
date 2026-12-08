@@ -1,11 +1,13 @@
 "use client";
 import { useState } from "react";
 import { call, ClientApiError } from "@/lib/client-api";
+import { useMounted } from "@/lib/use-mounted";
 import { Button, Card, Field, Input, Textarea } from "@/components/ui";
 
 export function InquiryForm({ carId }: { carId?: number }) {
   const [f, setF] = useState({ name: "", email: "", message: "" });
   const [hp, setHp] = useState(""); // honeypot, hidden from humans
+  const mounted = useMounted();
   const [state, setState] = useState<"idle" | "busy" | "ok">("idle");
   const [errs, setErrs] = useState<Record<string, string[]>>({});
 
@@ -35,7 +37,7 @@ export function InquiryForm({ carId }: { carId?: number }) {
           <Textarea name="message" minLength={10} maxLength={2000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
         </Field>
         <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
-        <Button type="submit" variant="secondary" loading={state === "busy"}>
+        <Button type="submit" variant="secondary" loading={state === "busy"} disabled={!mounted || state === "busy"}>
           {state === "busy" ? "Sending…" : "Send message"}
         </Button>
       </form>
