@@ -152,7 +152,7 @@ Import everything from `@/components/ui`.
 | `Band` | `tone`: `warm` \| `dark` \| `bone`; `innerClassName` | a full-width band, content already in the gutter |
 | `SectionHeading` | `title`, `eyebrow`, `aside`, `as` (default `h2`), `size`: `page` \| `section` \| `column` | the heading furniture of a section. `page` is the display-3 page head, `section` steps down for a heading under it, `column` is a panel or column head. Do not reach for a plain `h2` with a size utility instead. |
 | `Price` | `cents`, `precision`: `whole` \| `cents`, `size`: `lg` \| `md` \| `sm` \| `xs` | any money on the page. `xs` is a ledger line, not a headline. |
-| `Badge` | `variant`: `solid` (on a photo) \| `outlined` (default status chip) \| `filled` (settled) \| `muted` (expired, cancelled); `line` is the old name for `outlined` | condition, reservation, order status. The chip sets its own on-fill colour, so never pass a colour to a badge: `filled` is bone on ink at 15.62:1, `muted` is ink-3 at 5.41:1 on bone. A state that is finished should not be the same outline as one still in flight. |
+| `Badge` | `variant`: `solid` (on a photo) \| `outlined` (default status chip) \| `filled` (settled) \| `muted` (expired, cancelled) | condition, reservation, order status. The chip sets its own on-fill colour, so never pass a colour to a badge: `filled` is bone on ink at 15.62:1, `muted` is ink-3 at 5.41:1 on bone. A state that is finished should not be the same outline as one still in flight. `line` is **removed, not renamed**: it was the outlined chip, and a chip over a photograph used it and rendered ink on an image. The build now makes the caller choose `solid` or `outlined`. |
 | `Chevron` | `direction`: `right` \| `down`; `bare` | the arrow that closes a card or row. Bordered by default; `bare` for a pager's Next or a disclosure toggle, so you never strip the box with `border-0`. Decorative, inside the link. |
 | `EmptyState` | `title`, `copy`, `action` | nothing to show. Always says what to do next. |
 | `ErrorState` | `title`, `copy`, `action` | a failed load or a rejected form. `role="alert"`. |
@@ -235,6 +235,9 @@ The pages that have not been restyled yet still use `.btn-primary`, `.btn-ghost`
 unstyled page still looks right and still passes contrast. Replace them with the primitives as you
 touch a page; do not copy them into new work. `text-muted`, `text-accent`, `bg-surface2`,
 `text-danger` are aliases of `ink-2`, `forest`, `band`, `ink`.
+
+`<Badge variant="line">` no longer compiles. Use `solid` on a photograph and `outlined` on paper or
+band; `filled` for a settled state and `muted` for a dead one.
 
 ## 10. Before you push
 
