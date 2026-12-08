@@ -55,15 +55,19 @@ jobs:
         with: { node-version: 22 }
       - name: boot the app (API on :8000, production build on :3000)
         run: |
-          cd backend && cp .env.example .env && composer install --no-interaction --prefer-dist \
-            && php artisan key:generate && touch database/database.sqlite \
-            && php artisan migrate:fresh --seed --force
-          (cd backend && php -S 127.0.0.1:8000 -t public public/index.php >/tmp/api.log 2>&1 &)
-          cd frontend && npm ci && npm run build && (npx next start -p 3000 >/tmp/next.log 2>&1 &)
+          ( cd backend && cp .env.example .env && composer install --no-interaction --prefer-dist \
+              && php artisan key:generate && touch database/database.sqlite \
+              && php artisan migrate:fresh --seed --force )
+          ( cd backend && php -S 127.0.0.1:8000 -t public public/index.php >/tmp/api.log 2>&1 & )
+          ( cd frontend && npm ci && npm run build )
+          ( cd frontend && npx next start -p 3000 >/tmp/next.log 2>&1 & )
           sleep 10
       - name: every Tailwind class resolves (UI-04)
         run: node ../scripts/check-classes.mjs
         working-directory: frontend
+      - name: install the browser driver
+        run: npm ci
+        working-directory: e2e
       - name: every route renders, no overflow, visible focus (UI-01, UI-05, UI-03)
         run: node e2e/ui-audit.js
       - name: the live header set (HDR-01..05)
