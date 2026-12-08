@@ -39,7 +39,7 @@ export function UserMenu({ user }: { user: User | null }) {
             <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/favorites">Saved cars</Link>
             <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/test-drives">Test drives</Link>
             {user.role === "admin" && <Link className="block rounded-lg px-3 py-2 text-accent hover:bg-surface2" href="/admin">Admin panel</Link>}
-            <button onClick={logout} className="block w-full rounded-lg px-3 py-2 text-left text-[#ff7a5c] hover:bg-surface2">Sign out</button>
+            <button onClick={logout} className="block w-full rounded-lg px-3 py-2 text-left text-danger hover:bg-surface2">Sign out</button>
           </motion.div>
         )}
       </AnimatePresence>

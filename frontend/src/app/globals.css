@@ -10,6 +10,9 @@
   --accent: #ff4b1f;
   --accent-2: #e33b12;
   --on-accent: #0a0a0c;
+  /* Secondary semantic colours, kept as tokens so no component carries a raw hex. */
+  --star: #e0a63a;
+  --danger: #ff7a5c;
 }
 
 @theme inline {
@@ -21,6 +24,8 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent2: var(--accent-2);
+  --color-star: var(--star);
+  --color-danger: var(--danger);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-display-face), var(--font-body), sans-serif;
 }

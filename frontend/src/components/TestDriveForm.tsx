@@ -33,10 +33,10 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
   return (
     <div className="card p-6">
       <h2 className="font-display text-lg font-semibold">Book a test drive</h2>
-      <div className="mt-4"><label className="label">Date</label><input type="date" min={today} className="input" value={date} onChange={(e) => pickDate(e.target.value)} /></div>
+      <div className="mt-4"><label className="label" htmlFor="td-date">Date</label><input id="td-date" type="date" min={today} className="input" value={date} onChange={(e) => pickDate(e.target.value)} /></div>
       {date && (
         <div className="mt-4">
-          <label className="label">Available times (Mon-Sat, 9:00-18:00)</label>
+          <p className="label" id="td-times">Available times (Mon-Sat, 9:00-18:00)</p>
           {slots.length === 0 ? <p className="text-sm text-muted">No slots left on this day.</p> : (
             <div className="grid grid-cols-4 gap-2">{slots.map((s) => (
               <button key={s} onClick={() => setSlot(s)} className={`rounded-lg border py-2 text-xs transition-colors ${slot === s ? "border-fg bg-fg text-bg" : "border-line hover:border-muted"}`}>{fmt(s)}</button>

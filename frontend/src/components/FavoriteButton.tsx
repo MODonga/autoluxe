@@ -35,7 +35,7 @@ export function FavoriteButton({ carId, slug, initial }: { carId: number; slug: 
       className="glass grid h-9 w-9 place-items-center rounded-full"
       data-car={carId}
     >
-      <motion.svg key={String(on)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }} width="18" height="18" viewBox="0 0 24 24" fill={on ? "#e0a63a" : "none"} stroke={on ? "#e0a63a" : "currentColor"} strokeWidth="2">
+      <motion.svg key={String(on)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }} width="18" height="18" viewBox="0 0 24 24" fill={on ? "var(--star)" : "none"} stroke={on ? "var(--star)" : "currentColor"} strokeWidth="2">
         <path d="M12 21s-7-4.6-9.3-9.1C1 8.6 3 5 6.5 5c2 0 3.5 1.1 5.5 3 2-1.9 3.5-3 5.5-3C21 5 23 8.6 21.3 11.9 19 16.4 12 21 12 21z" />
       </motion.svg>
     </motion.button>

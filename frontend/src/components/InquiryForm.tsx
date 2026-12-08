@@ -21,7 +21,7 @@ export function InquiryForm({ carId }: { carId?: number }) {
   if (state === "ok") return <div className="card p-6 text-emerald-700">Thanks! We will reply within one business day.</div>;
   return (
     <form onSubmit={submit} className="card space-y-4 p-6">
-      <h3 className="font-display text-lg font-semibold">Ask a question</h3>
+      <h2 className="font-display text-lg font-semibold">Ask a question</h2>
       <div className="grid gap-4 sm:grid-cols-2">{field("name")}{field("email")}</div>
       <div><label className="label" htmlFor="iq-msg">Message</label><textarea id="iq-msg" name="message" className="input min-h-28" required minLength={10} maxLength={2000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />{errs.message && <p className="mt-1 text-xs text-red-600">{errs.message[0]}</p>}</div>
       <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />

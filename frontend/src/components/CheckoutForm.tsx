@@ -29,6 +29,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
   );
   return (
     <form onSubmit={submit} className="card space-y-4 p-6">
+      <h1 className="font-display text-2xl font-bold">Checkout</h1>
       <h2 className="font-display text-lg font-semibold">Billing details</h2>
       {inp("billing_name", "Full name")}{inp("billing_address", "Street address")}
       <div className="grid grid-cols-2 gap-4">{inp("billing_city", "City")}{inp("billing_postal", "ZIP / postal code")}</div>
