@@ -3,6 +3,7 @@
 // to the reviewer; everything here is measured, not guessed.
 // Usage: node e2e/ui-quality.js [--shots DIR]
 const puppeteer = require('puppeteer-core');
+const { signIn } = require('./lib/signin');
 const fs = require('fs');
 
 const BASE = 'http://127.0.0.1:3000';
@@ -107,10 +108,8 @@ async function measure(page) {
 
   const go = async (u) => { for (let i = 0; ; i++) { try { return await page.goto(BASE + u, { waitUntil: 'networkidle0' }); } catch (e) { if (i >= 2) throw e; await sleep(500); } } };
   const login = async (who, next = '/') => {
-    await go('/login?next=' + next);
-    await page.type('#email', who.email);
-    await page.type('#password', who.password);
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
+    const ok = await signIn(page, BASE, { email: who.email, password: who.password, next });
+    if (!ok) throw new Error('could not sign in as ' + who.email);
     await sleep(800);
   };
 

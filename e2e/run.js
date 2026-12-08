@@ -8,7 +8,9 @@ const BASE = 'http://127.0.0.1:3000';
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) problems.push('console.' + m.type() + ': ' + m.text()); });
   page.on('pageerror', e => problems.push('pageerror: ' + e.message));
   page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.url()}`); });
-  const shot = async n => page.screenshot({ path: `/downloads/carshop/docs/screens/${n}.png` });
+  const shotDir = require('node:path').join(__dirname, '..', 'docs', 'screens');
+  require('node:fs').mkdirSync(shotDir, { recursive: true });
+  const shot = async (n) => page.screenshot({ path: require('node:path').join(shotDir, `${n}.png`) });
   const go = async (u) => { await page.goto(BASE + u, { waitUntil: 'networkidle0' }); };
   const log = (...a) => console.log(...a);
 

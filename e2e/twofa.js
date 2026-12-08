@@ -1,6 +1,7 @@
 // Browser check for admin two-factor authentication: enrol, sign in with a code, refuse a
 // wrong code, turn it off with password + code, then sign in with the password alone again.
 const puppeteer = require('puppeteer-core');
+const { signIn: signInAs } = require('./lib/signin');
 const crypto = require('crypto');
 
 const BASE = 'http://127.0.0.1:3000';
@@ -42,7 +43,9 @@ function totp(secret, at = Date.now()) {
   });
   const path = () => new URL(page.url()).pathname;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const shot = (n) => page.screenshot({ path: `/downloads/carshop/docs/screens/${n}.png` });
+  const shotDir = require('node:path').join(__dirname, '..', 'docs', 'screens');
+  require('node:fs').mkdirSync(shotDir, { recursive: true });
+  const shot = async (n) => page.screenshot({ path: require('node:path').join(shotDir, `${n}.png`) });
   const log = (...a) => console.log(...a);
   const check = (ok, msg) => { if (!ok) process.exitCode = 1; log((ok ? 'PASS ' : 'FAIL ') + msg); };
   const clickText = (text) => page.evaluate((t) => {
@@ -51,10 +54,7 @@ function totp(secret, at = Date.now()) {
     b.click();
   }, text);
   const signIn = async () => {
-    await page.goto(BASE + '/login?next=/admin', { waitUntil: 'networkidle0' });
-    await page.type('#email', 'admin@autoluxe.test');
-    await page.type('#password', 'Admin#Pass2026');
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }).catch(() => {}), page.click('button.btn-primary')]);
+    await signInAs(page, BASE, { email: 'admin@autoluxe.test', password: 'Admin#Pass2026', next: '/admin' });
     await sleep(600);
   };
 

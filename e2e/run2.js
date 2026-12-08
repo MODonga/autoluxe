@@ -1,5 +1,6 @@
 // Second E2E pass: filters, register validation, test drive, inquiry, admin create car + deliver order.
 const puppeteer = require('puppeteer-core');
+const { signIn: signInAs } = require('./lib/signin');
 const BASE = 'http://127.0.0.1:3000';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
@@ -59,9 +60,7 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
 
   // open redirect guard
   await page.evaluate(() => fetch('/api/auth/logout', { method: 'POST' }));
-  await go('/login?next=//evil.example.com');
-  await page.type('#email', 'customer@autoluxe.test'); await page.type('#password', 'Customer#Pass2026');
-  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
+  await signInAs(page, BASE, { email: 'customer@autoluxe.test', password: 'Customer#Pass2026', next: '//evil.example.com' });
   await sleep(1500); // let router.push/refresh settle
   check('open redirect blocked', new URL(page.url()).host === '127.0.0.1:3000');
 

@@ -17,4 +17,5 @@ Stated plainly so nothing surprises you:
 - **No metrics, tracing or alerting**; there is an audit log and application logs.
 - **No webhooks**: the payment gateway is a sandbox with no external provider to call back.
 - **Git history has no pull requests**: one developer, one branch, descriptive commits.
+- **Typing before the page is interactive can lose the input.** The forms are React-controlled, so a keystroke that arrives before hydration is replaced when the component takes over: the field ends up empty and the browser-side validation refuses the submit, with no error shown. It only happens on a very slow first load; the browser suites hit it on a cold CI runner and never on a warm machine. The fix is small and client-side only: render the form as not-ready and disable the submit until hydration has finished, or keep the inputs uncontrolled and sync them after hydration. Roughly half a day including re-running the browser suites on the sign-in, checkout and inquiry forms.
 - English and USD only, as requested.
