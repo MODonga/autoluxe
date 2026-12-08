@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { api, currentUser } from "@/lib/session";
 import type { Car, Paginated } from "@/lib/types";
-import { CarCard } from "@/components/CarCard";
+import { ListingCard } from "@/components/cars/ListingCard";
 import { ButtonLink, Container, EmptyState } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Saved cars" };
@@ -26,7 +26,7 @@ export default async function Favorites() {
         </div>
       ) : (
         <div className="mt-block grid gap-gutter sm:grid-cols-2 lg:grid-cols-4">
-          {data.map((c, i) => <CarCard key={c.id} car={c} index={i} />)}
+          {data.map((c) => <ListingCard key={c.id} car={c} />)}
         </div>
       )}
     </Container>

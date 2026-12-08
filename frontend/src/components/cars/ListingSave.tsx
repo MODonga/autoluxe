@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { call, ClientApiError } from "@/lib/client-api";
 
@@ -14,6 +14,7 @@ export function ListingSave({ carId, slug, initial }: { carId: number; slug: str
   const [on, setOn] = useState(initial);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
 
   async function toggle() {
     if (busy) return;
@@ -22,9 +23,13 @@ export function ListingSave({ carId, slug, initial }: { carId: number; slug: str
     try {
       const r = await call<{ is_favorite: boolean }>(`favorites/${slug}`, { method: "POST" });
       setOn(r.is_favorite);
+      // On the saved-cars page the card is the reason the row exists, so re-run the server
+      // component and let the row leave. Elsewhere a refresh would throw away the visitor's
+      // scroll and filters, so it is only done here.
+      if (pathname === "/favorites") router.refresh();
     } catch (err) {
       setOn((v) => !v); // roll back
-      if (err instanceof ClientApiError && err.status === 401) router.push(`/login?next=/cars/${slug}`);
+      if (err instanceof ClientApiError && err.status === 401) router.push(`/login?next=${pathname}`);
     } finally {
       setBusy(false);
     }
