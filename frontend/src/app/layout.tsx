@@ -1,11 +1,27 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, Noto_Kufi_Arabic } from "next/font/google";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
+import localFont from "next/font/local";
+import { SiteHeader } from "@/components/shell/SiteHeader";
+import { SiteFooter } from "@/components/shell/SiteFooter";
 import "./globals.css";
 
-const bodyFont = IBM_Plex_Sans_Arabic({ subsets: ["arabic", "latin"], weight: ["400", "500", "600", "700"], variable: "--font-body", display: "swap" });
-const displayFont = Noto_Kufi_Arabic({ subsets: ["arabic", "latin"], weight: ["500", "700", "800"], variable: "--font-display-face", display: "swap" });
+// Self-hosted, and only the faces the design uses: Instrument Serif 400 in both
+// styles for display, Instrument Sans 400-700 for everything else.
+const serif = localFont({
+  src: [
+    { path: "../fonts/InstrumentSerif-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../fonts/InstrumentSerif-Italic.woff2", weight: "400", style: "italic" },
+  ],
+  variable: "--font-instrument-serif",
+  display: "swap",
+  fallback: ["Georgia", "Times New Roman", "serif"],
+});
+
+const sans = localFont({
+  src: [{ path: "../fonts/InstrumentSans-Variable.woff2", weight: "400 700", style: "normal" }],
+  variable: "--font-instrument-sans",
+  display: "swap",
+  fallback: ["system-ui", "-apple-system", "Segoe UI", "sans-serif"],
+});
 
 export const metadata: Metadata = {
   title: { default: "AutoLuxe | Premium cars, transparent prices", template: "%s | AutoLuxe" },
@@ -14,12 +30,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bodyFont.variable} ${displayFont.variable}`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body className="min-h-screen">
         <a href="#main" className="skip-link">Skip to content</a>
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
+        <SiteHeader />
+        <main id="main" className="page-main">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -2,19 +2,22 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { call } from "@/lib/client-api";
 import type { User } from "@/lib/types";
 
+// Part of the shell: the header's account control. Styling comes from the
+// design tokens; the sign-in, menu and sign-out behaviour is unchanged.
 export function UserMenu({ user }: { user: User | null }) {
   const [open, setOpen] = useState(false);
   const router = useRouter();
 
   if (!user) {
     return (
-      <div className="flex items-center gap-2">
-        <Link href="/login" className="rounded px-2 py-2 text-sm font-medium text-muted transition-colors hover:text-fg">Sign in</Link>
-        <span className="hidden sm:block"><Link href="/register" className="btn btn-primary !py-2">Create account</Link></span>
+      <div className="head-account">
+        <Link href="/login" className="signin">Sign in</Link>
+        <span className="hidden sm:inline">
+          <Link href="/register" className="signin">Create account</Link>
+        </span>
       </div>
     );
   }
@@ -28,21 +31,22 @@ export function UserMenu({ user }: { user: User | null }) {
 
   return (
     <div className="relative">
-      <button onClick={() => setOpen((o) => !o)} aria-expanded={open} className="btn btn-ghost !py-2">
-        <span className="grid h-6 w-6 place-items-center rounded-full bg-accent text-xs font-bold text-[color:var(--on-accent)]">{user.name[0]?.toUpperCase()}</span>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="account-btn">
+        <span className="account-initial" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
         <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.15 }} className="card absolute right-0 mt-2 w-52 p-1.5 text-sm shadow-2xl" onClick={() => setOpen(false)}>
-            <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/orders">My orders</Link>
-            <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/favorites">Saved cars</Link>
-            <Link className="block rounded-lg px-3 py-2 hover:bg-surface2" href="/test-drives">Test drives</Link>
-            {user.role === "admin" && <Link className="block rounded-lg px-3 py-2 text-accent hover:bg-surface2" href="/admin">Admin panel</Link>}
-            <button onClick={logout} className="block w-full rounded-lg px-3 py-2 text-left text-danger hover:bg-surface2">Sign out</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {open && (
+        <div className="menu" role="menu" onClick={() => setOpen(false)}>
+          <Link role="menuitem" href="/orders">My orders</Link>
+          <Link role="menuitem" href="/favorites">Saved cars</Link>
+          <Link role="menuitem" href="/test-drives">Test drives</Link>
+          {user.role === "admin" && (
+            <Link role="menuitem" href="/admin">Admin panel</Link>
+          )}
+          <div className="menu-sep" />
+          <button type="button" role="menuitem" onClick={logout}>Sign out</button>
+        </div>
+      )}
     </div>
   );
 }
