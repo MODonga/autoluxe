@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { api } from "@/lib/session";
 import type { Car, Paginated } from "@/lib/types";
 import { bodyLabel, cap, fuelLabel, miles, money } from "@/lib/format";
 import { Badge, Button, ButtonLink, Container, EmptyState, Price, SectionHeading, Select } from "@/components/ui";
 import { CarPhoto } from "@/components/CarPhoto";
+
+export const metadata: Metadata = {
+  title: "Compare cars",
+  description: "Put up to three AutoLuxe cars side by side: price, mileage, power, drivetrain and the rest of the specification.",
+};
 
 /** Three is the most a phone can hold side by side without a horizontal scroll
  *  that loses the row labels, and it is what the identity's CompareTable is for. */
