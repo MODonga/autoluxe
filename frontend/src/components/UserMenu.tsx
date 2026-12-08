@@ -31,8 +31,8 @@ export function UserMenu({ user }: { user: User | null }) {
 
   return (
     <div className="relative">
-      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="account-btn">
-        <span className="account-initial" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
+      <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" aria-label={`${user.name[0]?.toUpperCase()} ${user.name}`} className="account-btn">
+        <span className="account-initial" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>{" "}
         <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
       </button>
       {open && (

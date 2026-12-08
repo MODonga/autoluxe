@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api, currentUser } from "@/lib/session";
 import type { Car, Paginated } from "@/lib/types";
 import { CarCard } from "@/components/CarCard";
+import { ButtonLink, Container, EmptyState } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Saved cars" };
 
@@ -11,10 +11,23 @@ export default async function Favorites() {
   if (!(await currentUser())) redirect("/login?next=/favorites");
   const { data } = await api<Paginated<Car>>("/favorites");
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
-      <h1 className="font-display text-3xl font-bold">Saved cars</h1>
-      {data.length === 0 ? <p className="card mt-8 p-10 text-center text-muted">Nothing saved yet. Tap the heart on any car. <Link className="text-accent underline underline-offset-2" href="/cars">Browse</Link></p> :
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">{data.map((c, i) => <CarCard key={c.id} car={c} index={i} />)}</div>}
-    </div>
+    <Container className="py-section">
+      <div className="border-b border-line-strong pb-block">
+        <h1 className="font-serif text-display-2">Saved cars</h1>
+      </div>
+      {data.length === 0 ? (
+        <div className="mt-block">
+          <EmptyState
+            title="Nothing saved yet."
+            copy="Tap the heart on any car."
+            action={<ButtonLink href="/cars" variant="primary">Browse</ButtonLink>}
+          />
+        </div>
+      ) : (
+        <div className="mt-block grid gap-gutter sm:grid-cols-2 lg:grid-cols-4">
+          {data.map((c, i) => <CarCard key={c.id} car={c} index={i} />)}
+        </div>
+      )}
+    </Container>
   );
 }

@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { api, ApiError, currentUser } from "@/lib/session";
 import type { Order } from "@/lib/types";
-import { money2 } from "@/lib/format";
-import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { Badge, Card, Container, Price } from "@/components/ui";
 import { PayPanel } from "@/components/PayPanel";
 import { CarPhoto } from "@/components/CarPhoto";
+import { money2 } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -16,35 +16,104 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   try { o = (await api<{ data: Order }>(`/orders/${encodeURIComponent(number)}`)).data; }
   catch (e) { if (e instanceof ApiError && (e.status === 404 || e.status === 403)) notFound(); throw e; }
   const car = o.car!;
-  const row = (l: string, v: string, strong = false) => <div className={`flex justify-between py-2 text-sm ${strong ? "border-t border-line font-semibold" : "text-muted"}`}><span>{l}</span><span className={strong ? "" : "text-fg"}>{v}</span></div>;
+
+  // One summary line. Amounts carry cents here, whole dollars on cards.
+  const line = (label: string, cents: number, strong = false) => (
+    <div className={strong
+      ? "mt-2 flex items-baseline justify-between gap-4 border-t border-line-strong pt-4"
+      : "flex items-baseline justify-between gap-4 border-t border-line py-3"}>
+      <span className={strong ? "text-body-sm font-medium text-ink" : "text-body-sm text-ink-2"}>{label}</span>
+      <Price cents={cents} precision="cents" size={strong ? "md" : "sm"} />
+    </div>
+  );
 
   return (
-    <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2">
-      <div className="space-y-6">
-        <div className="card p-6">
-          <div className="flex items-center justify-between"><div><p className="text-xs text-muted">Order</p><h1 className="font-display text-2xl font-bold">{o.number}</h1></div><OrderStatusBadge status={o.status} /></div>
-          <CarPhoto brand={car.brand} model={car.model} label={car.title} className="mt-4 rounded-md" />
-          <p className="font-display font-semibold">{car.title}</p>
-          <div className="mt-4">
-            {row("Vehicle price", money2(o.price_cents))}{row("Sales tax", money2(o.tax_cents))}{row("Documentation fee", money2(o.fees_cents))}
-            {row("Total", money2(o.total_cents), true)}{row("Deposit", money2(o.deposit_cents))}{row("Balance due at delivery", money2(o.balance_cents))}
+    <>
+      <Container className="pt-section">
+        <div className="flex flex-wrap items-start justify-between gap-x-gutter gap-y-4 border-b border-line-strong pb-block">
+          <div>
+            <p className="eyebrow eyebrow-bare">Order</p>
+            <h1 className="num mt-3 font-serif text-display-2">{o.number}</h1>
+          </div>
+          <Badge variant="line">{o.status.replace("_", " ")}</Badge>
+        </div>
+      </Container>
+
+      <div className="mt-block">
+        <CarPhoto brand={car.brand} model={car.model} label={car.title} priority />
+      </div>
+
+      <Container className="py-block">
+        <div className="grid gap-gutter md:grid-cols-5">
+          <div className="md:col-span-3">
+            <h2 className="font-serif text-display-4">{car.title}</h2>
+            <div className="mt-block">
+              {line("Vehicle price", o.price_cents)}
+              {line("Sales tax", o.tax_cents)}
+              {line("Documentation fee", o.fees_cents)}
+              {line("Total", o.total_cents, true)}
+              {line("Deposit", o.deposit_cents)}
+              {line("Balance due at delivery", o.balance_cents)}
+            </div>
+
+            {o.timeline && o.timeline.length > 0 && (
+              <div className="mt-section">
+                <h2 className="font-serif text-display-5">Timeline</h2>
+                <ol className="mt-block border-l border-line-strong">
+                  {o.timeline.map((t, i) => (
+                    <li key={i} className="relative pb-6 pl-6 last:pb-0">
+                      <span className="absolute left-0 top-2 h-2 w-2 -translate-x-1/2 bg-ink" aria-hidden="true" />
+                      <p className="text-body-sm font-medium capitalize text-ink">{t.status.replace("_", " ")}</p>
+                      {t.note && <p className="mt-1 text-caption text-ink-2">{t.note}</p>}
+                      <p className="mt-1 text-caption text-ink-3">{new Date(t.at).toLocaleString("en-US")}</p>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
+          </div>
+
+          <div className="grid gap-6 md:col-span-2 md:content-start">
+            {o.status === "pending_payment" && <PayPanel number={o.number} deposit={o.deposit_cents} expiresAt={o.expires_at} />}
+
+            {o.status === "paid" && (
+              <Card className="p-pad">
+                <h2 className="font-serif text-display-5">Deposit received</h2>
+                <p className="mt-3 text-body-sm text-ink-2">
+                  Your car is reserved. Our team will contact you to arrange delivery and the remaining balance of <span className="num">{money2(o.balance_cents)}</span>.
+                </p>
+              </Card>
+            )}
+
+            {(o.status === "expired" || o.status === "cancelled") && (
+              <Card className="p-pad">
+                <p className="text-body-sm text-ink-2">This reservation is closed and the car was released.</p>
+              </Card>
+            )}
+
+            {!!o.payments?.length && (
+              <Card className="p-pad">
+                <h2 className="font-serif text-display-5">Payments</h2>
+                <ul className="mt-4">
+                  {o.payments.map((p) => (
+                    <li key={p.reference} className="flex items-baseline justify-between gap-4 border-t border-line py-3 text-body-sm">
+                      <span className="text-ink-2">{p.card ?? "card"} · {p.status}</span>
+                      <Price cents={p.amount_cents} precision="cents" size="sm" />
+                    </li>
+                  ))}
+                </ul>
+              </Card>
+            )}
+
+            <Card className="p-pad">
+              <h2 className="font-serif text-display-5">Billing</h2>
+              <p className="mt-3 text-body-sm text-ink-2">
+                {o.billing.name}<br />{o.billing.address}<br />{o.billing.city} {o.billing.postal}, {o.billing.country}
+              </p>
+            </Card>
           </div>
         </div>
-        {o.timeline && (
-          <div className="card p-6"><h2 className="font-display font-semibold">Timeline</h2>
-            <ol className="mt-4 space-y-3 border-l border-line pl-4">{o.timeline.map((t, i) => <li key={i} className="relative text-sm"><span className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-accent" /><span className="font-medium capitalize">{t.status.replace("_", " ")}</span> <span className="text-muted">{t.note ? `· ${t.note}` : ""}</span><p className="text-xs text-muted">{new Date(t.at).toLocaleString("en-US")}</p></li>)}</ol></div>
-        )}
-      </div>
-      <div className="space-y-6">
-        {o.status === "pending_payment" && <PayPanel number={o.number} deposit={o.deposit_cents} expiresAt={o.expires_at} />}
-        {o.status === "paid" && <div className="card p-6"><h2 className="font-display text-lg font-semibold text-emerald-700">Deposit received</h2><p className="mt-2 text-sm text-muted">Your car is reserved. Our team will contact you to arrange delivery and the remaining balance of {money2(o.balance_cents)}.</p></div>}
-        {(o.status === "expired" || o.status === "cancelled") && <div className="card p-6 text-sm text-muted">This reservation is closed and the car was released.</div>}
-        {!!o.payments?.length && (
-          <div className="card p-6"><h2 className="font-display font-semibold">Payments</h2>
-            <ul className="mt-3 divide-y divide-line text-sm">{o.payments.map((p) => <li key={p.reference} className="flex justify-between py-2"><span className="text-muted">{p.card ?? "card"} · {p.status}</span><span>{money2(p.amount_cents)}</span></li>)}</ul></div>
-        )}
-        <div className="card p-6 text-sm"><h2 className="font-display font-semibold">Billing</h2><p className="mt-2 text-muted">{o.billing.name}<br />{o.billing.address}<br />{o.billing.city} {o.billing.postal}, {o.billing.country}</p></div>
-      </div>
-    </div>
+      </Container>
+    </>
   );
 }

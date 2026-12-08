@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { AuthForm } from "@/components/AuthForm";
+import { Container } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Create account" };
 
 export default function Page() {
-  return <div className="px-4 py-16"><Suspense><AuthForm mode="register" /></Suspense></div>;
+  return (
+    <Container className="py-section">
+      <Suspense><AuthForm mode="register" /></Suspense>
+    </Container>
+  );
 }

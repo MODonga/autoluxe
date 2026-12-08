@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { motion } from "motion/react";
+import { Button, Card, ErrorState, Field, Input } from "@/components/ui";
 import { call, ClientApiError } from "@/lib/client-api";
 
 type LoginResult = { two_factor_required?: boolean; challenge?: string };
@@ -48,71 +48,96 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     } finally { setBusy(false); }
   }
 
-  const input = (k: keyof typeof f, label: string, type = "text", auto?: string) => (
-    <div><label className="label" htmlFor={k}>{label}</label>
-      <input id={k} className="input" type={type} autoComplete={auto} required={k !== "phone"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} aria-invalid={!!errs[k]} />
-      {errs[k] && <p className="mt-1 text-xs text-danger">{errs[k][0]}</p>}</div>
+  // One labelled control. Field carries the id, aria-invalid and the error line.
+  const field = (k: keyof typeof f, label: string, type = "text", auto?: string, hint?: string) => (
+    <Field id={k} label={label} hint={hint} error={errs[k]?.[0]} required={k !== "phone"}>
+      <Input type={type} name={k} autoComplete={auto} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+    </Field>
   );
 
-  if (challenge) {
-    return (
-      <motion.form initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="card mx-auto w-full max-w-md space-y-4 p-8">
-        <h1 className="font-display text-2xl font-bold">Two-step verification</h1>
-        <p className="text-sm text-muted">
-          {useRecovery
-            ? "Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works once."
-            : "Open your authenticator app and enter the 6-digit code for AutoLuxe."}
-        </p>
-        <div>
-          <label className="label" htmlFor="code">{useRecovery ? "Recovery code" : "Authentication code"}</label>
-          <input
-            id="code"
-            className="input tabular-nums"
-            inputMode={useRecovery ? "text" : "numeric"}
-            autoComplete="one-time-code"
-            autoFocus
-            required
-            maxLength={useRecovery ? 11 : 6}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
-            aria-invalid={!!errs.code}
-          />
-          {errs.code && <p className="mt-1 text-xs text-danger">{errs.code[0]}</p>}
-        </div>
-        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-        <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Checking…" : "Verify and sign in"}</button>
-        <button
-          type="button"
-          className="w-full text-center text-sm text-accent"
-          onClick={() => { setUseRecovery(!useRecovery); setCode(""); setErrs({}); setError(""); }}
-        >
-          {useRecovery ? "Use an authenticator code instead" : "Lost your phone? Use a recovery code"}
-        </button>
-        <button
-          type="button"
-          className="w-full text-center text-xs text-muted"
-          onClick={() => { setChallenge(null); setCode(""); setUseRecovery(false); setErrs({}); setError(""); }}
-        >
-          Start over
-        </button>
-      </motion.form>
-    );
-  }
-
   return (
-    <motion.form initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} onSubmit={submit} className="card mx-auto w-full max-w-md space-y-4 p-8">
-      <h1 className="font-display text-2xl font-bold">{mode === "login" ? "Welcome back" : "Create your account"}</h1>
-      {mode === "register" && input("name", "Full name", "text", "name")}
-      {input("email", "Email", "email", "email")}
-      {mode === "register" && input("phone", "Phone (optional)", "tel", "tel")}
-      {input("password", "Password", "password", mode === "login" ? "current-password" : "new-password")}
-      {mode === "register" && <>{input("password_confirmation", "Confirm password", "password", "new-password")}<p className="text-xs text-muted">At least 10 characters with upper and lower case letters and a number.</p></>}
-      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
-      <p className="text-center text-sm text-muted">
-        {mode === "login" ? <>New here? <Link className="text-accent underline underline-offset-2" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link></> : <>Have an account? <Link className="text-accent underline underline-offset-2" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></>}
-      </p>
-      {DEMO_LOGIN !== "" && mode === "login" && <p className="text-center text-xs text-muted">Demo: {DEMO_LOGIN}</p>}
-    </motion.form>
+    <div className="grid gap-gutter md:grid-cols-5">
+      <div className="md:col-span-2">
+        <h1 className="font-serif text-display-2">
+          {challenge ? "Two-step verification" : mode === "login" ? "Welcome back" : "Create your account"}
+        </h1>
+        {challenge ? (
+          <p className="mt-6 max-w-md text-body-sm text-ink-2">
+            {useRecovery
+              ? "Enter one of the recovery codes you saved when you turned on two-factor authentication. Each code works once."
+              : "Open your authenticator app and enter the 6-digit code for AutoLuxe."}
+          </p>
+        ) : (
+          <p className="mt-6 text-body-sm text-ink-2">
+            {mode === "login" ? (
+              <>New here? <Link className="link-quiet" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link></>
+            ) : (
+              <>Have an account? <Link className="link-quiet" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></>
+            )}
+          </p>
+        )}
+        {DEMO_LOGIN !== "" && mode === "login" && !challenge && (
+          <p className="mt-4 text-small text-ink-3">Demo: {DEMO_LOGIN}</p>
+        )}
+      </div>
+
+      <div className="md:col-span-3">
+        <Card className="p-pad">
+          {challenge ? (
+            <form onSubmit={submit} className="grid gap-5">
+              <Field id="code" label={useRecovery ? "Recovery code" : "Authentication code"} error={errs.code?.[0]} required>
+                <Input
+                  className="num"
+                  inputMode={useRecovery ? "text" : "numeric"}
+                  autoComplete="one-time-code"
+                  autoFocus
+                  maxLength={useRecovery ? 11 : 6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value)}
+                />
+              </Field>
+              {error && <ErrorState title={error} />}
+              <Button type="submit" variant="primary" block loading={busy}>
+                {busy ? "Checking…" : "Verify and sign in"}
+              </Button>
+              <div className="grid justify-items-start gap-4">
+                <Button
+                  type="button"
+                  variant="quiet"
+                  onClick={() => { setUseRecovery(!useRecovery); setCode(""); setErrs({}); setError(""); }}
+                >
+                  {useRecovery ? "Use an authenticator code instead" : "Lost your phone? Use a recovery code"}
+                </Button>
+                <Button
+                  type="button"
+                  variant="quiet"
+                  onClick={() => { setChallenge(null); setCode(""); setUseRecovery(false); setErrs({}); setError(""); }}
+                >
+                  Start over
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={submit} className="grid gap-5">
+              {mode === "register" && field("name", "Full name", "text", "name")}
+              {field("email", "Email", "email", "email")}
+              {mode === "register" && field("phone", "Phone (optional)", "tel", "tel")}
+              {field(
+                "password",
+                "Password",
+                "password",
+                mode === "login" ? "current-password" : "new-password",
+                mode === "register" ? "At least 10 characters with upper and lower case letters and a number." : undefined,
+              )}
+              {mode === "register" && field("password_confirmation", "Confirm password", "password", "new-password")}
+              {error && <ErrorState title={error} />}
+              <Button type="submit" variant="primary" block loading={busy}>
+                {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
+              </Button>
+            </form>
+          )}
+        </Card>
+      </div>
+    </div>
   );
 }
