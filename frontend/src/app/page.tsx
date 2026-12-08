@@ -159,10 +159,7 @@ export default async function Home() {
 
         {rows.length > 0 && (
           <div className="mt-section">
-            <div className="flex items-baseline justify-between gap-gutter border-b border-line-strong pb-snug">
-              <h3 className="font-serif text-display-5">Also on the lot</h3>
-              <p className="label mb-0">Updated this morning</p>
-            </div>
+            <SectionHeading as="h3" size="column" title="Also on the lot" aside="Updated this morning" />
             {rows.map((car) => (
               <Link
                 key={car.id}
@@ -231,7 +228,7 @@ export default async function Home() {
                 Sixty months at {FINANCE.apr}% APR with 20% down on the {cheapest.title} at{" "}
                 {money(cheapest.price_cents)}. No arrangement fee, and you can settle early without a penalty.
               </p>
-              <ButtonLink href={`/cars/${cheapest.slug}`} variant="secondary" className="mt-panel border-on-dark text-on-dark">
+              <ButtonLink href={`/cars/${cheapest.slug}`} variant="dark" className="mt-panel">
                 Estimate your payment
               </ButtonLink>
             </div>
