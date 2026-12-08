@@ -107,6 +107,14 @@
   --spacing-gutter: clamp(20px, 2.4vw, 32px); /* grid gap */
   --spacing-section: clamp(40px, 5vw, 68px); /* band padding */
   --spacing-block: clamp(22px, 2.6vw, 34px); /* block rhythm inside a page */
+  /* Below the page level. Six steps, so card internals are a design decision
+     and not a page agent's guess. */
+  --spacing-tight: 6px; /* between items that belong together: icon + text, badge + badge */
+  --spacing-snug: 9px; /* a label and its value, the padding under a rule */
+  --spacing-inner: 13px; /* between rows inside a card or panel */
+  --spacing-card: 18px; /* card padding on a phone */
+  --spacing-panel: 22px; /* panel padding on a desktop */
+  --spacing-roomy: 30px; /* between blocks inside a panel or a column */
   --container-page: 1320px;
 
   /* ---- radius: effectively none ------------------------------------------ */
@@ -616,6 +624,22 @@
     background: var(--color-ink);
     border-color: var(--color-ink);
     color: var(--color-bone);
+  }
+  /* Bare: the same arrow with no box, for a pager's Next or a disclosure toggle.
+     A page never has to neutralise the bordered version with border-0. */
+  .chev.chev-bare {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: currentColor;
+  }
+  a:hover > .chev.chev-bare,
+  .group:hover .chev.chev-bare {
+    background: transparent;
+    border-color: transparent;
+    color: currentColor;
   }
 
   /* ---- empty and error blocks -------------------------------------------- */
