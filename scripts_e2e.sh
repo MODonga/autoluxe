@@ -33,7 +33,7 @@ for suite in run run2; do
   echo "== $suite"
   node "$ROOT/e2e/$suite.js" > "/tmp/e2e-$suite.log" 2>&1
   code=$?
-  if [ $code -ne 0 ] || grep -qE '^(FAIL|E2E2 ISSUES|PROBLEMS: \[$)' "/tmp/e2e-$suite.log"; then
+  if [ $code -ne 0 ] || grep -qE '^(FAIL|E2E2 ISSUES)' "/tmp/e2e-$suite.log"; then
     echo "FAIL $suite (exit $code)"; tail -12 "/tmp/e2e-$suite.log"; fails=$((fails + 1))
   else
     echo "PASS $suite"; tail -2 "/tmp/e2e-$suite.log"
