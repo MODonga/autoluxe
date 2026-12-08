@@ -24,7 +24,9 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
 
   // listing filters via UI
   await go('/cars');
-  await page.evaluate(() => [...document.querySelectorAll('aside button')].find((b) => b.textContent === 'Truck')?.click());
+  // The chip's label now carries a count in a sibling span and the filter panel is no longer an
+  // <aside>, so match the chip class and the label prefix.
+  await page.evaluate(() => [...document.querySelectorAll('button.chip')].find((b) => b.textContent.trim().startsWith('Truck'))?.click());
   await sleep(1500); check('body_type chip updates URL', page.url().includes('body_type=truck'));
   const titles = await page.$$eval('h3', (h) => h.map((x) => x.textContent));
   check('truck results shown', titles.length > 0 && titles.length <= 12);
@@ -79,9 +81,11 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
 
   // inquiry
   await go('/contact');
-  const inputs = await page.$$('form input[type=text], form input[type=email]');
-  await inputs[0].type('Sam'); await inputs[1].type('sam@example.com'); await page.type('textarea', 'Do you ship to Canada?');
-  await page.click('form button'); await sleep(1200); check('inquiry sent', /Thanks/.test(await text()));
+  // Select by name, not by type: the foundation's Input no longer emits type="text" for a plain
+  // text field, so a type selector finds nothing.
+  await page.type('input[name=name]', 'Sam'); await page.type('input[name=email]', 'sam@example.com');
+  await page.type('textarea[name=message]', 'Do you ship to Canada?');
+  await page.click('form button[type=submit]'); await sleep(1200); check('inquiry sent', /Thanks/.test(await text()));
 
   // Pay an order as this customer so the admin step has something real to deliver. This suite
   // must not depend on run.js having run first against the same database.
