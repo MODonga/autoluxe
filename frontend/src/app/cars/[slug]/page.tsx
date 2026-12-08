@@ -153,7 +153,7 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
         <Container className="py-section">
           <SectionHeading title="You might also like" />
           <div className="mt-6 grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-            {related.data.map((c) => <RelatedCarCard key={c.id} car={c} />)}
+            {related.data.slice(0, 3).map((c) => <RelatedCarCard key={c.id} car={c} />)}
           </div>
         </Container>
       )}
