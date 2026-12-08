@@ -26,7 +26,12 @@ login and a 403 each write a log line without the email.
 
 `e2e/ui-audit.js` drives Chrome over 16 routes: every route renders with no console error, no
 horizontal overflow at 320/390/768/1280, and a visible focus ring on the first controls.
-`scripts/check-classes.mjs` proves every Tailwind class used in `frontend/src` resolves in the built CSS.
+`e2e/ui-quality.js` walks 18 pages at 1280 and 390 and reports the machine-checkable items of the UI
+checklist: 10 checks per page and width, 340 in total. It includes an axe-core run against WCAG 2.1 A
+and AA on every page and on the 404, so a contrast, label or landmark regression fails the run.
+Current result: 340 checks, 0 failed. It is a CI gate in the security workflow.
+`scripts/check-classes.mjs` proves every Tailwind class used in `frontend/src` resolves in the built CSS,
+and that every `var(--x)` names a declared token.
 
 ## Static checks
 `composer analyse` in `backend/` runs PHPStan 2 with Larastan 3.16 at level 7 over `app/` and `routes/`.

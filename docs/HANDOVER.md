@@ -4,7 +4,9 @@ Everything you need to take this project over and run it yourself.
 
 ## What you have
 
-- **Repository:** `https://github.com/MODonga/autoluxe` (private, `main` branch).
+- **Repository:** `https://github.com/MODonga/autoluxe` (private, `main` branch). Access is granted by adding
+  your GitHub account as a collaborator: ask the owner, and accept the invitation GitHub emails you.
+  No credential of any kind is stored in this repository or in these documents.
 - **Archive:** `autoluxe.zip` — the same tree, with no `vendor/`, `node_modules/` or build output. Unzip it and follow *Run it* below.
 - **Nothing is hosted.** There is no server, no domain and no running database behind this. You run it on your own machine, or deploy it with `docs/DEPLOYMENT.md` when you want it public.
 
