@@ -43,7 +43,7 @@ export function ListingCard({ car, headingLevel = 3 }: { car: Car; headingLevel?
           <p className="text-eyebrow font-medium uppercase text-ink-2">
             {car.brand} · {bodyLabel(car.body_type)}
           </p>
-          <Heading className="mt-tight font-serif text-display-5">
+          <Heading className="mt-tight min-h-[2.25em] font-serif text-display-5">
             <Link href={href} className="border-b border-transparent transition-colors group-hover:border-line-strong">
               {car.title}
             </Link>

@@ -9,53 +9,66 @@
    ========================================================================== */
 
 @theme {
-  /* ---- colour: ground and surfaces --------------------------------------- */
-  --color-bone: #f3ede2; /* the page ground */
-  --color-paper: #faf6ef; /* card, summary and panel surface */
-  --color-band: #e7ddcb; /* the one warm band per page */
-  --color-ink: #181510; /* text, rules at full strength, the near-black band */
+  /* ---- colour: ground and surfaces ---------------------------------------
+     The identity's four values are Charcoal #17191C, Cream #F5F3EF, Gold
+     #B99A65 and White #FFFFFF. Gold is a light colour: it measures 2.41:1 on
+     cream and 2.67:1 on white, so it never carries text or a control edge on a
+     light ground. It is used on charcoal (6.60:1) and as a fill. Text and
+     boundaries on light grounds use the derived gold-deep below. */
+  --color-cream: #f5f3ef; /* the page ground (identity: Cream) */
+  --color-bone: var(--color-cream); /* legacy name for the same ground */
+  --color-paper: #ffffff; /* card, summary and panel surface (identity: White) */
+  --color-band: #eae7e1; /* the one warm band per page */
+  --color-charcoal: #17191c; /* the near-black band (identity: Charcoal) */
+  --color-ink: #17191c; /* text, rules at full strength, the near-black band */
 
   /* ---- colour: text ------------------------------------------------------
-     ink-3 was #7d7568 in the approved previews: 3.90:1 on bone, 3.38:1 on the
-     warm band, below the 4.5:1 AA floor for small text. Darkened to the
-     nearest value that clears 4.5:1 on bone, band and paper. */
-  --color-ink-2: #4e483e; /* secondary text, 7.77:1 on bone */
-  --color-ink-3: #665f54; /* fine print and meta, 5.41:1 on bone */
+     Secondary and fine print are derived from charcoal, not from the identity,
+     and each clears 4.5:1 on cream, white and the band. */
+  --color-ink-2: #55595f; /* secondary text, 6.36:1 on cream, 7.05:1 on white */
+  --color-ink-3: #62676d; /* fine print and meta, 5.15:1 on cream, 4.62:1 on the band */
+  --color-ink-hover: #2b2f35; /* pressed and hover of a charcoal fill */
 
-  /* ---- colour: accent ---------------------------------------------------- */
-  --color-forest: #16382a; /* the accent: one element per page */
-  --color-forest-deep: #0d2419; /* pressed and hover state of that element */
-  --color-on-forest: #f7f2e7; /* text on forest, 11.52:1 */
+  /* ---- colour: accent ----------------------------------------------------
+     Gold is the identity's accent. `gold` is for charcoal grounds only;
+     `gold-deep` is the light-ground form and the one that may carry text. */
+  --color-gold: #b99a65; /* on charcoal: 6.60:1. Never text on cream or white. */
+  --color-gold-deep: #86693a; /* text and boundaries on light: 4.63:1 on cream */
+  --color-gold-press: #6e5430; /* pressed and hover of a gold-deep element */
+  --color-on-gold: #17191c; /* text on the gold fill, 6.60:1 */
 
   /* ---- colour: rules and boundaries -------------------------------------- */
-  --color-line: rgb(24 21 16 / 0.15); /* decorative dividers */
-  --color-line-strong: rgb(24 21 16 / 0.34); /* structural rules, card edges */
-  --color-line-control: rgb(24 21 16 / 0.55); /* control boundary, 3.8:1 (1.4.11) */
-  --color-line-on-dark: rgb(243 237 226 / 0.55); /* the same boundary on the ink band */
+  --color-line: rgb(23 25 28 / 0.15); /* decorative dividers */
+  --color-line-strong: rgb(23 25 28 / 0.34); /* structural rules, card edges */
+  --color-line-control: rgb(23 25 28 / 0.55); /* control boundary, 3.8:1 (1.4.11) */
+  --color-line-on-dark: rgb(245 243 239 / 0.55); /* the same boundary on charcoal */
 
-  /* ---- colour: the near-black band --------------------------------------- */
-  --color-on-dark: #f3ede2;
-  --color-on-dark-muted: #c9c1b2; /* 10.19:1 on ink */
-  --color-on-dark-label: #b9b0a0; /* 8.48:1 on ink */
+  /* ---- colour: the charcoal band ----------------------------------------- */
+  --color-on-dark: #f5f3ef;
+  --color-on-dark-muted: #a8a9ae; /* 7.51:1 on charcoal */
+  --color-on-dark-label: #b0b1b6; /* 8.23:1 on charcoal */
 
   /* ---- legacy aliases ----------------------------------------------------
-     Names the pre-foundation pages still use. They resolve onto the palette
+     Names the pre-identity pages still use. They resolve onto the palette
      above so an unstyled page keeps contrast. Retire them as pages are
      restyled; new work uses the names above. */
-  --color-bg: var(--color-bone);
+  --color-bg: var(--color-cream);
   --color-surface: var(--color-paper);
   --color-surface2: var(--color-band);
   --color-fg: var(--color-ink);
   --color-muted: var(--color-ink-2);
-  --color-accent: var(--color-forest);
-  --color-accent2: var(--color-forest-deep);
-  --color-on-accent: var(--color-on-forest);
+  --color-accent: var(--color-gold-deep);
+  --color-accent2: var(--color-gold-press);
+  --color-on-accent: #ffffff;
+  --color-forest: var(--color-gold-deep); /* pre-identity accent name */
+  --color-forest-deep: var(--color-gold-press);
+  --color-on-forest: #ffffff;
   --color-star: var(--color-ink);
   --color-danger: var(--color-ink); /* errors carry structure, not a new hue */
 
   /* ---- type families ----------------------------------------------------- */
-  --font-sans: var(--font-instrument-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-serif: var(--font-instrument-serif), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-serif: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--font-serif); /* legacy alias */
   --font-body: var(--font-sans); /* legacy alias */
 
@@ -174,8 +187,12 @@
   h2,
   h3,
   h4 {
-    font-weight: 400;
+    font-weight: 650;
     text-wrap: balance;
+  }
+  h3,
+  h4 {
+    font-weight: 600;
   }
   p {
     text-wrap: pretty;
@@ -321,25 +338,71 @@
     }
   }
 
+  /* ---- compare table ------------------------------------------------------
+     Two to three cars side by side. The first column carries the row label and
+     stays put while the rest scrolls sideways on a phone. */
+  .compare-table {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+    text-align: left;
+  }
+  .compare-table th,
+  .compare-table td {
+    border-bottom: 1px solid var(--color-line);
+    padding: 12px var(--spacing-inner) 12px 0;
+    vertical-align: top;
+    font-weight: 400;
+  }
+  .compare-table thead th {
+    border-bottom: 1px solid var(--color-line-strong);
+    padding-top: 0;
+  }
+  .compare-table thead th:first-child,
+  .compare-table tbody th {
+    width: 22%;
+    min-width: 120px;
+    font-size: var(--text-caption);
+    color: var(--color-ink-3);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  .compare-table tbody th {
+    color: var(--color-ink-2);
+  }
+  .compare-table tbody td {
+    font-size: var(--text-body-sm);
+    color: var(--color-ink);
+  }
+  .compare-table tbody tr:hover {
+    background: var(--color-paper);
+  }
+  .compare-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   /* ---- bands ------------------------------------------------------------- */
   .band {
     background: var(--color-band);
     padding-block: var(--spacing-section);
   }
   .band-dark {
-    background: var(--color-ink);
+    background: var(--color-charcoal);
+    border-top: 1px solid var(--color-gold);
     color: var(--color-on-dark);
     padding-block: var(--spacing-section);
   }
+  /* Gold is legible on charcoal (6.60:1) and nowhere on cream. This is the one
+     place the identity's own gold appears as type. */
   .band-dark .label,
-  .band-dark .section-aside {
-    color: var(--color-on-dark-label);
-  }
+  .band-dark .section-aside,
   .band-dark .eyebrow {
-    color: var(--color-on-dark-label);
+    color: var(--color-gold);
   }
   .band-dark .eyebrow::before {
-    background: rgb(243 237 226 / 0.4);
+    background: var(--color-gold);
   }
   .band-dark .link-quiet {
     color: var(--color-on-dark);
@@ -376,14 +439,16 @@
     transform: translateY(1px);
   }
 
+  /* The page's one action is charcoal on cream. Gold is an accent in this
+     identity, not a large fill: it stays on rules, labels and the charcoal band. */
   .btn-primary {
-    background: var(--color-forest);
-    border-color: var(--color-forest);
-    color: var(--color-on-forest);
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-cream);
   }
   .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) {
-    background: var(--color-forest-deep);
-    border-color: var(--color-forest-deep);
+    background: var(--color-ink-hover);
+    border-color: var(--color-ink-hover);
   }
 
   .btn-secondary {
@@ -756,7 +821,7 @@
     white-space: nowrap;
   }
   .wordmark span {
-    color: var(--color-ink-3);
+    color: var(--color-gold-deep); /* the identity's one gold mark in the header */
   }
   .nav {
     display: flex;
@@ -882,10 +947,20 @@
   }
 
   /* ---- shell: footer ----------------------------------------------------- */
+  /* The footer is the page's one charcoal band: cream type on charcoal, gold
+     hairlines, and the big wordmark as a quiet watermark. */
   .site-foot {
     margin-top: var(--spacing-section);
-    padding-top: var(--spacing-section);
-    border-top: 1px solid var(--color-line);
+    padding-top: clamp(30px, 4vw, 56px);
+    border-top: 1px solid var(--color-gold);
+    background: var(--color-charcoal);
+    color: var(--color-on-dark);
+  }
+  .site-foot .wordmark {
+    color: var(--color-on-dark);
+  }
+  .site-foot .wordmark span {
+    color: var(--color-gold);
   }
   .foot-cols {
     display: grid;
@@ -897,7 +972,7 @@
     max-width: 26ch;
     margin-top: 12px;
     font-size: 14px;
-    color: var(--color-ink-2);
+    color: var(--color-on-dark-muted);
   }
   .foot-col-title {
     margin-bottom: 12px;
@@ -905,26 +980,27 @@
     font-weight: 500;
     letter-spacing: 0.15em;
     text-transform: uppercase;
-    color: var(--color-ink-3);
+    color: var(--color-gold);
   }
   .foot-col li {
     margin-bottom: 9px;
   }
   .foot-col a {
     font-size: 14px;
-    color: var(--color-ink-2);
+    color: var(--color-on-dark-muted);
     transition: color 0.16s var(--ease-quick);
   }
   .foot-col a:hover {
-    color: var(--color-ink);
+    color: var(--color-on-dark);
   }
   .foot-big {
     font-family: var(--font-serif);
     font-size: clamp(52px, 13vw, 180px);
     line-height: 0.82;
     letter-spacing: -0.03em;
+    color: rgb(245 243 239 / 0.36); /* 3.16:1 on charcoal: a watermark that still passes 1.4.3 */
     padding-bottom: clamp(14px, 1.6vw, 22px);
-    border-bottom: 1px solid var(--color-line-strong);
+    border-bottom: 1px solid var(--color-line-on-dark);
   }
   .foot-fine {
     display: flex;
@@ -934,14 +1010,14 @@
     padding-block: 20px 34px;
     font-size: var(--text-small);
     line-height: 1.6;
-    color: var(--color-ink-3);
+    color: var(--color-on-dark-muted);
   }
   .foot-fine .credits {
     max-width: 74ch;
   }
   .foot-fine a {
-    color: var(--color-ink-2);
-    border-bottom: 1px solid var(--color-line);
+    color: var(--color-on-dark);
+    border-bottom: 1px solid var(--color-line-on-dark);
   }
   @media (max-width: 1080px) {
     .foot-cols {

@@ -7,6 +7,7 @@ const NAV = [
   { href: "/cars", label: "Cars" },
   { href: "/cars?condition=new", label: "New arrivals" },
   { href: "/cars?fuel_type=electric", label: "Electric" },
+  { href: "/compare", label: "Compare" },
   { href: "/contact", label: "Contact" },
 ];
 

@@ -58,7 +58,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
       {error && <ErrorState title={error} />}
 
       <div className="flex flex-col gap-snug">
-        <Button type="submit" variant="secondary" block loading={busy} disabled={!mounted || busy}>
+        <Button type="submit" variant="primary" block loading={busy} disabled={!mounted || busy}>
           {busy ? "Reserving…" : "Reserve and continue to payment"}
         </Button>
         <p className="text-small text-ink-3">The car is held for 30 minutes while you pay the deposit.</p>

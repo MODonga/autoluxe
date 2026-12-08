@@ -155,6 +155,9 @@ async function measure(page) {
   await capture('home', '/', null);
   await capture('cars', '/cars', null);
   await capture('car-detail', '/cars/' + slug, null);
+  const slug2 = await fetch(`${API}/cars?per_page=2`).then((r) => r.json()).then((d) => d.data[1].slug);
+  await capture('compare', '/compare?cars=' + slug + ',' + slug2, null);
+  await capture('compare-empty', '/compare', null);
   await capture('login', '/login', null);
   await capture('register', '/register', null);
   await capture('contact', '/contact', null);

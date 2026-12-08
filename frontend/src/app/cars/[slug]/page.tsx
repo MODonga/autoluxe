@@ -84,6 +84,12 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
               ) : (
                 <p className="mt-inner border border-line-strong px-inner py-inner text-center text-body-sm text-ink-2">This car is currently {car.status}.</p>
               )}
+              <Link
+                href={`/compare?cars=${car.slug}`}
+                className="mt-snug block text-center text-small text-ink-2 underline-offset-4 hover:text-ink hover:underline"
+              >
+                Compare with another car
+              </Link>
             </Card>
 
             <div className="max-lg:order-5 max-lg:mt-inner"><TestDriveForm carId={car.id} slug={car.slug} loggedIn={!!user} /></div>

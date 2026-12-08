@@ -4,10 +4,19 @@
 import fs from "node:fs";
 
 const css = fs.readFileSync(new URL("../frontend/src/app/globals.css", import.meta.url), "utf8");
-const token = (name) => {
+const raw = (name) => {
   const m = css.match(new RegExp(`--color-${name}:\\s*([^;]+);`));
   if (!m) throw new Error(`token --color-${name} not found`);
   return m[1].trim();
+};
+// A legacy alias holds a var() reference; follow it so the pair is measured on
+// the colour the browser actually paints.
+const token = (name) => {
+  let v = raw(name);
+  for (let i = 0; i < 4 && v.startsWith("var("); i++) {
+    v = raw(v.replace(/^var\(--color-/, "").replace(/\)$/, ""));
+  }
+  return v;
 };
 
 // rgba(24 21 16 / a) painted over a ground, as the browser would composite it.
@@ -32,25 +41,32 @@ const ratio = (a, b) => {
 
 const pairs = [
   // [foreground token, background token, floor, what it is]
-  ["ink", "bone", 4.5, "body text on the page ground"],
-  ["ink-2", "bone", 4.5, "secondary text on bone"],
-  ["ink-3", "bone", 4.5, "fine print on bone"],
+  ["ink", "cream", 4.5, "body text on the page ground"],
+  ["ink-2", "cream", 4.5, "secondary text on cream"],
+  ["ink-3", "cream", 4.5, "fine print on cream"],
   ["ink-2", "band", 4.5, "secondary text on the warm band"],
   ["ink-3", "band", 4.5, "fine print on the warm band"],
   ["ink-3", "paper", 4.5, "fine print on a card"],
   ["ink-2", "paper", 4.5, "secondary text on a card"],
-  ["forest", "bone", 4.5, "accent text on bone"],
-  ["on-forest", "forest", 4.5, "text on the primary button"],
-  ["on-forest", "forest-deep", 4.5, "text on the primary button, pressed"],
-  ["bone", "ink", 4.5, "text on the near-black band"],
-  ["on-dark-muted", "ink", 4.5, "secondary text on the near-black band"],
-  ["on-dark-label", "ink", 4.5, "labels on the near-black band"],
+  ["gold-deep", "cream", 4.5, "gold accent text on cream (the light-ground form)"],
+  ["gold-deep", "paper", 4.5, "gold accent text on a card"],
+  ["gold", "charcoal", 4.5, "gold on the charcoal band"],
+  ["on-gold", "gold", 4.5, "text on a gold fill"],
+  ["cream", "ink", 4.5, "text on a charcoal fill (primary button, filled badge)"],
+  ["on-dark", "ink-hover", 4.5, "text on a charcoal fill, pressed"],
+  ["cream", "charcoal", 4.5, "text on the charcoal band"],
+  ["on-dark-muted", "charcoal", 4.5, "secondary text on the charcoal band"],
+  ["on-dark-label", "charcoal", 4.5, "labels on the charcoal band"],
   ["ink-3", "band", 4.5, "disabled button text on its surface"],
-  ["line-control", "bone", 3, "control boundary on bone (1.4.11)"],
+  ["line-control", "cream", 3, "control boundary on cream (1.4.11)"],
   ["line-control", "paper", 3, "control boundary on a card (1.4.11)"],
-  ["line-on-dark", "ink", 3, "control boundary on the near-black band (1.4.11)"],
-  ["bone", "ink", 4.5, "filled badge text on its ink fill (badge-filled)"],
-  ["ink-3", "bone", 4.5, "muted badge text and edge on bone (badge-muted)"],
+  ["line-on-dark", "charcoal", 3, "control boundary on the charcoal band (1.4.11)"],
+  ["ink-3", "cream", 4.5, "muted badge text and edge on cream (badge-muted)"],
+  // The identity's gold is a light colour. On a light ground it must never
+  // carry text or a control edge: these pairs assert it stays under 3:1 so the
+  // rule in DESIGN.md stays true if anyone changes a value.
+  ["gold", "cream", 3, "FORBIDDEN: gold on cream"],
+  ["gold", "paper", 3, "FORBIDDEN: gold on white"],
 ];
 
 let failed = 0;
@@ -58,9 +74,11 @@ const rows = pairs.map(([fg, bg, floor, label]) => {
   const b = flatten(token(bg), token(bg));
   const f = flatten(token(fg), b);
   const r = ratio(f, b);
-  const ok = r >= floor;
+  const forbidden = label.startsWith("FORBIDDEN:");
+  const ok = forbidden ? r < floor : r >= floor;
   if (!ok) failed++;
-  return `${(ok ? "PASS" : "FAIL").padEnd(5)} ${r.toFixed(2).padStart(6)}:1  (floor ${floor})  ${fg} on ${bg} — ${label}`;
+  const bound = forbidden ? `ceiling ${floor}` : `floor ${floor}`;
+  return `${(ok ? "PASS" : "FAIL").padEnd(5)} ${r.toFixed(2).padStart(6)}:1  (${bound})  ${fg} on ${bg} — ${label}`;
 });
 
 console.log(rows.join("\n"));

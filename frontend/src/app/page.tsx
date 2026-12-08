@@ -3,10 +3,14 @@ import { api } from "@/lib/session";
 import type { Car, Facets, Paginated } from "@/lib/types";
 import { bodyLabel, cap, miles, money } from "@/lib/format";
 import { CarPhoto } from "@/components/CarPhoto";
-import { Band, ButtonLink, Chevron, Container, Price, SectionHeading } from "@/components/ui";
+import { Band, Button, ButtonLink, Chevron, Container, Input, Label, Price, SectionHeading, Select } from "@/components/ui";
 
 /** Eight featured cars carry the page: one car of the week, three cards, four rows. */
 const FEATURED = 8;
+
+/** The price steps the home search offers, in whole dollars: the API reads
+ *  max_price in dollars and compares it against price_cents. */
+const PRICE_STEPS = [30000, 50000, 80000, 120000, 200000];
 
 /** The twelve checks, in the order the workshop runs them. */
 const CHECKS = [
@@ -71,30 +75,85 @@ export default async function Home() {
 
   return (
     <>
-      <Container className="grid items-end gap-gutter pt-section pb-pad lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div>
-          <p className="eyebrow mb-block">New Cairo · {total} cars · Prices in USD</p>
-          <h1 className="font-serif text-display-1">
-            Buy the car.
-            <br />
-            Not the <em>listing.</em>
-          </h1>
+      <Container className="pt-section">
+        <div className="border-t border-gold-deep pt-snug">
+          <p className="eyebrow">New Cairo · {total} cars · Prices in USD</p>
         </div>
-        <div className="flex flex-col gap-block">
-          <p className="max-w-[38ch] text-lede text-ink-2">
-            Every car here is bought by us, driven, put through twelve checks and photographed where it stands. One
-            price, in dollars, before you pick up the phone.
-          </p>
-          <div className="flex flex-wrap items-center gap-gutter">
-            <ButtonLink variant="primary" href="/cars">
-              Browse {total} cars <Chevron bare />
-            </ButtonLink>
-            <ButtonLink href="/contact" variant="quiet">
-              Book a test drive
-            </ButtonLink>
+        <div className="mt-block grid items-end gap-gutter lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+          <div>
+            <h1 className="text-display-1">Find your next drive.</h1>
           </div>
+          <p className="max-w-[40ch] text-lede text-ink-2">
+            Pick your car with confidence. Every car is bought by us, driven, put through twelve checks and photographed
+            where it stands. One price, in dollars, before you pick up the phone.
+          </p>
+        </div>
+
+        {/* The identity's search block: brand, model, price, one action. A plain
+            GET form, so it filters the listing with no client state of its own. */}
+        <form action="/cars" method="get" className="mt-section border border-line-strong bg-paper">
+          <div className="grid grid-cols-1 gap-gutter p-card sm:grid-cols-2 md:p-panel lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)_auto] lg:items-end">
+            <div>
+              <Label htmlFor="home-brand">Brand</Label>
+              <Select id="home-brand" name="brand" defaultValue="" className="mt-snug">
+                <option value="">Any brand</option>
+                {facets.brands.map((b) => (
+                  <option key={b.slug} value={b.slug}>
+                    {b.name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="home-model">Model</Label>
+              <Input id="home-model" name="q" type="search" placeholder="Any model" className="mt-snug" />
+            </div>
+            <div>
+              <Label htmlFor="home-price">Price</Label>
+              <Select id="home-price" name="max_price" defaultValue="" className="mt-snug">
+                <option value="">Any price</option>
+                {PRICE_STEPS.map((step) => (
+                  <option key={step} value={step}>
+                    Up to {money(step * 100)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Button type="submit" variant="primary" className="lg:mb-0">
+              Search cars <Chevron bare />
+            </Button>
+          </div>
+        </form>
+
+        <div className="mt-block flex flex-wrap items-center gap-x-gutter gap-y-snug">
+          <ButtonLink href="/cars" variant="quiet">
+            Browse all {total} cars
+          </ButtonLink>
+          <ButtonLink href="/contact" variant="quiet">
+            Book a test drive
+          </ButtonLink>
         </div>
       </Container>
+
+      {facets.brands.length > 0 && (
+        <Container className="mt-section">
+          <div className="flex flex-wrap items-baseline gap-x-gutter gap-y-snug border-y border-line py-inner">
+            <p className="label">Brands on the lot</p>
+            {facets.brands.slice(0, 11).map((b) => (
+              <Link
+                key={b.slug}
+                href={`/cars?brand=${b.slug}`}
+                className="text-body-sm text-ink-2 transition-colors hover:text-ink"
+              >
+                {b.name}
+              </Link>
+            ))}
+            <Link href="/cars" className="text-body-sm text-ink transition-colors hover:text-gold-deep">
+              All {facets.brands.length} brands
+            </Link>
+          </div>
+        </Container>
+      )}
 
       {week && (
         <div className="relative">
