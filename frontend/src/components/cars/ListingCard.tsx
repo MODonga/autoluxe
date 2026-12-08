@@ -29,7 +29,7 @@ export function ListingCard({ car }: { car: Car }) {
           </Link>
           <div className="absolute left-snug top-snug flex flex-wrap gap-tight">
             <Badge>{car.condition}</Badge>
-            {car.status === "reserved" && <Badge variant="line">Reserved</Badge>}
+            {car.status === "reserved" && <Badge className="border border-line-control">Reserved</Badge>}
           </div>
           <div className="absolute right-snug top-snug">
             <ListingSave carId={car.id} slug={car.slug} initial={car.is_favorite} />
