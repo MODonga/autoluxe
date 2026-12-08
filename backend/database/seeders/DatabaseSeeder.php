@@ -21,11 +21,13 @@ class DatabaseSeeder extends Seeder
             User::unguarded(function () {
                 User::updateOrCreate(['email' => 'admin@autoluxe.test'], [
                     'name' => 'Store Admin', 'role' => 'admin',
-                    'password' => Hash::make(env('SEED_ADMIN_PASSWORD', 'Admin#Pass2026')),
+                    // env() only uses its default when the key is absent, and `KEY=` in .env (the shape
+                    // .env.example ships) counts as present and empty. Fall back on empty too.
+                    'password' => Hash::make(env('SEED_ADMIN_PASSWORD') ?: 'Admin#Pass2026'),
                 ]);
                 User::updateOrCreate(['email' => 'customer@autoluxe.test'], [
                     'name' => 'Demo Customer', 'role' => 'customer', 'phone' => '+1 555 010 2030',
-                    'password' => Hash::make(env('SEED_CUSTOMER_PASSWORD', 'Customer#Pass2026')),
+                    'password' => Hash::make(env('SEED_CUSTOMER_PASSWORD') ?: 'Customer#Pass2026'),
                 ]);
             });
         }
