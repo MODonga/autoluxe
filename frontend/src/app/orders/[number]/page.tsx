@@ -4,8 +4,8 @@ import { api, ApiError, currentUser } from "@/lib/session";
 import type { Order } from "@/lib/types";
 import { money2 } from "@/lib/format";
 import type { Quote } from "@/lib/quote";
-import { Container, SectionHeading } from "@/components/ui";
-import { OrderStatusBadge } from "@/components/OrderStatusBadge";
+import { Badge, Container, SectionHeading } from "@/components/ui";
+import { orderStatusLabel, orderStatusVariant } from "@/lib/order-status";
 import { OrderSummary } from "@/components/OrderSummary";
 import { PayPanel } from "@/components/PayPanel";
 
@@ -35,7 +35,7 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
         <p className="eyebrow">Order</p>
         <div className="mt-snug flex flex-wrap items-center gap-inner">
           <h1 className="num font-serif text-display-2">{o.number}</h1>
-          <OrderStatusBadge status={o.status} />
+          <Badge variant={orderStatusVariant(o.status)}>{orderStatusLabel(o.status)}</Badge>
         </div>
       </div>
 
