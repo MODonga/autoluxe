@@ -3,7 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { api, currentUser } from "@/lib/session";
 import type { Order, Paginated } from "@/lib/types";
-import { Badge, ButtonLink, Chevron, Container, EmptyState, Price } from "@/components/ui";
+import { ButtonLink, Chevron, Container, EmptyState, Price } from "@/components/ui";
+import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 
 export const metadata: Metadata = { title: "My orders" };
 
@@ -38,7 +39,7 @@ export default async function Orders() {
                   </p>
                 </div>
                 <div className="flex items-center gap-gutter">
-                  <Badge variant="line">{o.status.replace("_", " ")}</Badge>
+                  <OrderStatusBadge status={o.status} />
                   <Price cents={o.total_cents} size="sm" />
                   <Chevron />
                 </div>
