@@ -37,7 +37,7 @@ export function ListingSave({ carId, slug, initial }: { carId: number; slug: str
       aria-label={on ? "Remove from favorites" : "Save to favorites"}
       aria-pressed={on}
       data-car={carId}
-      className="grid h-7 w-7 place-items-center rounded-hairline bg-paper text-ink transition-colors hover:bg-band"
+      className="grid h-7 w-7 place-items-center rounded-hairline border border-line-control bg-paper text-ink transition-colors hover:border-ink"
     >
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true">
         <path d="M8 13.6S1.6 9.9 1.6 5.7A3.3 3.3 0 0 1 8 4.1a3.3 3.3 0 0 1 6.4 1.6c0 4.2-6.4 7.9-6.4 7.9z" fill={on ? "currentColor" : "none"} />

@@ -11,7 +11,8 @@ import { ListingSave } from "./ListingSave";
  * readable measure instead of being pushed into a box.
  *
  * Props stay deliberately small — `{ car }` and nothing else — so a related strip
- * or a favourites grid can drop this in without a wrapper.
+ * or a favourites grid can drop this in without a wrapper. It renders an
+ * `article`, so a list of cars is a list of articles; the grid owns the columns.
  */
 export function ListingCard({ car }: { car: Car }) {
   const href = `/cars/${car.slug}`;
@@ -20,37 +21,39 @@ export function ListingCard({ car }: { car: Car }) {
     .join(" · ");
 
   return (
-    <Card flat className="group flex flex-col">
-      <div className="relative aspect-16/10 overflow-hidden bg-paper">
-        <Link href={href} aria-label={car.title} className="block h-full w-full">
-          <CarPhoto brand={car.brand} model={car.model} label={car.title} className="card-zoom h-full w-full object-cover" />
-        </Link>
-        <div className="absolute left-snug top-snug flex flex-wrap gap-tight">
-          <Badge>{car.condition}</Badge>
-          {car.status === "reserved" && <Badge variant="line">Reserved</Badge>}
+    <article className="group">
+      <Card flat className="flex flex-col">
+        <div className="relative aspect-16/10 overflow-hidden bg-paper">
+          <Link href={href} aria-label={car.title} className="block h-full w-full">
+            <CarPhoto brand={car.brand} model={car.model} label={car.title} className="card-zoom h-full w-full object-cover" />
+          </Link>
+          <div className="absolute left-snug top-snug flex flex-wrap gap-tight">
+            <Badge>{car.condition}</Badge>
+            {car.status === "reserved" && <Badge variant="line">Reserved</Badge>}
+          </div>
+          <div className="absolute right-snug top-snug">
+            <ListingSave carId={car.id} slug={car.slug} initial={car.is_favorite} />
+          </div>
         </div>
-        <div className="absolute right-snug top-snug">
-          <ListingSave carId={car.id} slug={car.slug} initial={car.is_favorite} />
-        </div>
-      </div>
 
-      <div className="pt-inner">
-        <p className="text-eyebrow font-medium uppercase text-ink-2">
-          {car.brand} · {bodyLabel(car.body_type)}
-        </p>
-        <h3 className="mt-tight font-serif text-display-5">
-          <Link href={href} className="border-b border-transparent transition-colors group-hover:border-line-strong">
-            {car.title}
-          </Link>
-        </h3>
-        <p className="mt-tight text-small text-ink-2">{facts}</p>
-        <div className="mt-snug flex items-center justify-between gap-snug border-t border-line pt-snug">
-          <Price cents={car.price_cents} size="sm" />
-          <Link href={href} aria-label={`View ${car.title}`} className="shrink-0">
-            <Chevron />
-          </Link>
+        <div className="pt-inner">
+          <p className="text-eyebrow font-medium uppercase text-ink-2">
+            {car.brand} · {bodyLabel(car.body_type)}
+          </p>
+          <h3 className="mt-tight font-serif text-display-5">
+            <Link href={href} className="border-b border-transparent transition-colors group-hover:border-line-strong">
+              {car.title}
+            </Link>
+          </h3>
+          <p className="mt-tight text-small text-ink-2">{facts}</p>
+          <div className="mt-snug flex items-center justify-between gap-snug border-t border-line pt-snug">
+            <Price cents={car.price_cents} size="sm" />
+            <Link href={href} aria-label={`View ${car.title}`} className="shrink-0">
+              <Chevron />
+            </Link>
+          </div>
         </div>
-      </div>
-    </Card>
+      </Card>
+    </article>
   );
 }
