@@ -239,6 +239,10 @@ touch a page; do not copy them into new work. `text-muted`, `text-accent`, `bg-s
 `<Badge variant="line">` no longer compiles. Use `solid` on a photograph and `outlined` on paper or
 band; `filled` for a settled state and `muted` for a dead one.
 
+The `.badge-line` class is still in `globals.css` on purpose. A branch that merges a stale
+`Badge.tsx` emits it, and a chip losing its edge with no error is worse than a rule nothing can
+reach. Do not delete it until every branch carrying the old primitive has merged.
+
 ## 10. Before you push
 
 ```bash
