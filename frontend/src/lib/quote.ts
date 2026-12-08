@@ -1,16 +1,17 @@
 /**
  * The money rules of a reservation, in integer cents.
  *
- * These four numbers are the server's, copied from `backend/config/shop.php`,
- * which `App\Services\PricingService` turns into the quote an order is created
- * with. The API publishes no quote endpoint, so the order summary on the billing
- * step repeats the same arithmetic here: price + tax + the flat documentation
- * fee, then a deposit percentage with a floor. Rounding is half up, exactly like
- * `App\Support\Money::percent`.
+ * SOURCE OF TRUTH: `backend/config/shop.php` (SHOP_TAX_BPS, SHOP_DOC_FEE_CENTS,
+ * SHOP_DEPOSIT_BPS, SHOP_MIN_DEPOSIT_CENTS), applied by
+ * `App\Services\PricingService::quote()` with the half-up rounding of
+ * `App\Support\Money::percent()`. This file repeats that arithmetic only
+ * because the API publishes no quote.
  *
- * If SHOP_TAX_BPS, SHOP_DOC_FEE_CENTS, SHOP_DEPOSIT_BPS or
- * SHOP_MIN_DEPOSIT_CENTS change in a deployment, change them here too, or the
- * summary will disagree with the order the server creates on submit.
+ * DELETE THIS FILE as soon as the API grows a quote endpoint (recorded as
+ * `GET /cars/{slug}/quote`, returning `PricingService::quote($car)`). Until
+ * then, if any SHOP_* value changes in a deployment, change it here too, or the
+ * summary on the billing step will disagree with the order the server creates
+ * on submit.
  */
 export const TAX_BPS = 700; // 7.00%
 export const DOCUMENTATION_FEE_CENTS = 49_500; // $495.00
