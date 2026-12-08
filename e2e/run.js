@@ -19,7 +19,7 @@ const BASE = 'http://127.0.0.1:3000';
     (s) => { const el = document.querySelector(s); return !!el && !el.disabled; }, { timeout: 20000 }, sel);
   const log = (...a) => console.log(...a);
 
-  await go('/'); await new Promise(r => setTimeout(r, 1500)); await shot('01-home'); await page.evaluate(() => window.scrollTo(0, 650)); await new Promise(r => setTimeout(r, 1200)); await shot('01b-home-types'); await page.evaluate(() => window.scrollTo(0, 0)); log('home ok');
+  await go('/'); await new Promise(r => setTimeout(r, 1500)); await shot('01-home'); await page.evaluate(() => { const h = [...document.querySelectorAll('h2,h3')].find((el) => /shapes on the lot/i.test(el.textContent || '')); (h || document.body).scrollIntoView({ block: 'start' }); window.scrollBy(0, -70); }); await new Promise(r => setTimeout(r, 1200)); await shot('01b-home-types'); await page.evaluate(() => window.scrollTo(0, 0)); log('home ok');
   await go('/cars?body_type=suv'); await new Promise(r => setTimeout(r, 800)); await shot('02-listing');
   const cards = await page.$$eval('a[href^="/cars/"]', a => a.length); log('listing cards', cards);
   await page.click('a[href^="/cars/"]'); await page.waitForNavigation({ waitUntil: 'networkidle0' }); await new Promise(r => setTimeout(r, 800)); await shot('03-detail');
