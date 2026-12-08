@@ -12,6 +12,8 @@ const shotArg = process.argv.indexOf('--shots');
 const SHOTS = shotArg > -1 ? process.argv[shotArg + 1] : '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const AXE = require('path').join(__dirname, '..', 'frontend', 'node_modules', 'axe-core', 'axe.min.js');
+
 const CUSTOMER = { email: 'customer@autoluxe.test', password: 'Customer#Pass2026' };
 const ADMIN = { email: 'admin@autoluxe.test', password: 'Admin#Pass2026' };
 
@@ -128,6 +130,14 @@ async function measure(page) {
       await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); await sleep(350);
       await page.evaluate(() => window.scrollTo(0, 0)); await sleep(250);
       const m = await measure(page);
+      // axe: the WCAG 2.1 A and AA rules, on the real rendered page.
+      await page.addScriptTag({ path: AXE });
+      const axe = await page.evaluate(async () => {
+        const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+        return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help }));
+      });
+      m.axe = axe;
+      m.axeNodes = axe.reduce((n, v) => n + v.nodes, 0);
       if (SHOTS) { fs.mkdirSync(SHOTS, { recursive: true }); await page.screenshot({ path: `${SHOTS}/${name}-${width}.png`, fullPage: false }); }
       rows.push({ page: name, path, width, ...m });
     }
@@ -155,6 +165,12 @@ async function measure(page) {
     await page.setViewport({ width, height: width === 390 ? 844 : 900 });
     await go('/does-not-exist');
     const m = await measure(page);
+    await page.addScriptTag({ path: AXE });
+    m.axe = await page.evaluate(async () => {
+      const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] } });
+      return r.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help }));
+    });
+    m.axeNodes = m.axe.reduce((n, v) => n + v.nodes, 0);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/not-found-${width}.png` });
     rows.push({ page: 'not-found', path: '/does-not-exist', width, ...m });
   }
@@ -171,14 +187,17 @@ async function measure(page) {
     v['12 img dims'] = r.imgsNoDims === 0;
     v['13 seo'] = r.h1 === 1 && r.title > 10 && r.metaDescription > 40;
     v['13 headings'] = r.headingSkips.length === 0 && r.lang === 'en';
+    v['11 axe'] = (r.axeNodes ?? 0) === 0;
     return { ...r, verdicts: v, failed: Object.entries(v).filter(([, ok]) => !ok).map(([k]) => k) };
   });
 
   fs.writeFileSync('/tmp/ui-quality.json', JSON.stringify(verdicts, null, 1));
   for (const r of verdicts) {
-    console.log(`${r.failed.length ? 'FAIL' : 'PASS'} ${r.page} @${r.width}${r.failed.length ? ' :: ' + r.failed.join(', ') : ''}`);
+    const axeList = r.axe ?? [];
+    const axeDetail = axeList.length ? ' [' + axeList.map((a) => a.id + 'x' + a.nodes).join(' ') + ']' : '';
+    console.log(`${r.failed.length ? 'FAIL' : 'PASS'} ${r.page} @${r.width}${r.failed.length ? ' :: ' + r.failed.join(', ') : ''}${axeDetail}`);
   }
-  console.log('pages:', new Set(verdicts.map((r) => r.page)).size, 'checks:', verdicts.length * 9, 'failed checks:', verdicts.reduce((n, r) => n + r.failed.length, 0));
+  console.log('pages:', new Set(verdicts.map((r) => r.page)).size, 'checks:', verdicts.length * 10, 'failed checks:', verdicts.reduce((n, r) => n + r.failed.length, 0));
   console.log('browser problems:', problems.length ? problems.slice(0, 5).join(' | ') : 'none');
   const failed = verdicts.reduce((n, r) => n + r.failed.length, 0);
   if (failed > 0 || problems.length > 0) process.exitCode = 1;

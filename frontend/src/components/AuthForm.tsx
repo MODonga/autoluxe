@@ -51,7 +51,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const input = (k: keyof typeof f, label: string, type = "text", auto?: string) => (
     <div><label className="label" htmlFor={k}>{label}</label>
       <input id={k} className="input" type={type} autoComplete={auto} required={k !== "phone"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} aria-invalid={!!errs[k]} />
-      {errs[k] && <p className="mt-1 text-xs text-red-600">{errs[k][0]}</p>}</div>
+      {errs[k] && <p className="mt-1 text-xs text-danger">{errs[k][0]}</p>}</div>
   );
 
   if (challenge) {
@@ -77,9 +77,9 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             onChange={(e) => setCode(e.target.value)}
             aria-invalid={!!errs.code}
           />
-          {errs.code && <p className="mt-1 text-xs text-red-600">{errs.code[0]}</p>}
+          {errs.code && <p className="mt-1 text-xs text-danger">{errs.code[0]}</p>}
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Checking…" : "Verify and sign in"}</button>
         <button
           type="button"
@@ -107,10 +107,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       {mode === "register" && input("phone", "Phone (optional)", "tel", "tel")}
       {input("password", "Password", "password", mode === "login" ? "current-password" : "new-password")}
       {mode === "register" && <>{input("password_confirmation", "Confirm password", "password", "new-password")}<p className="text-xs text-muted">At least 10 characters with upper and lower case letters and a number.</p></>}
-      {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
       <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
       <p className="text-center text-sm text-muted">
-        {mode === "login" ? <>New here? <Link className="text-accent" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link></> : <>Have an account? <Link className="text-accent" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></>}
+        {mode === "login" ? <>New here? <Link className="text-accent underline underline-offset-2" href={`/register?next=${encodeURIComponent(next)}`}>Create an account</Link></> : <>Have an account? <Link className="text-accent underline underline-offset-2" href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link></>}
       </p>
       {DEMO_LOGIN !== "" && mode === "login" && <p className="text-center text-xs text-muted">Demo: {DEMO_LOGIN}</p>}
     </motion.form>

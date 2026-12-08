@@ -105,7 +105,7 @@ export function AdminCarActions({ id, price, deletable }: { id: number; price: n
           Cancel
         </button>
         {error && (
-          <p id={`price-error-${id}`} role="alert" className="w-full text-xs text-red-600">
+          <p id={`price-error-${id}`} role="alert" className="w-full text-xs text-danger">
             {error}
           </p>
         )}
@@ -119,12 +119,12 @@ export function AdminCarActions({ id, price, deletable }: { id: number; price: n
         Edit price
       </button>
       {deletable && (
-        <button type="button" disabled={busy} onClick={remove} className="btn btn-ghost !px-3 !py-1.5 text-xs text-red-600">
+        <button type="button" disabled={busy} onClick={remove} className="btn btn-ghost !px-3 !py-1.5 text-xs text-danger">
           Remove
         </button>
       )}
       {error && (
-        <p role="alert" className="w-full text-xs text-red-600">
+        <p role="alert" className="w-full text-xs text-danger">
           {error}
         </p>
       )}

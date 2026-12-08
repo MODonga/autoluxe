@@ -95,9 +95,9 @@ export function TwoFactorSettings({ initial }: { initial: TwoFactorStatus }) {
         <div>
           <label className="label" htmlFor="code">Enter the 6-digit code the app shows</label>
           <input id="code" className="input tabular-nums" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!errs.code} />
-          {errs.code && <p className="mt-1 text-xs text-red-600">{errs.code[0]}</p>}
+          {errs.code && <p className="mt-1 text-xs text-danger">{errs.code[0]}</p>}
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error && <p role="alert" className="text-sm text-danger">{error}</p>}
         <div className="flex gap-3">
           <button className="btn btn-primary" disabled={busy}>{busy ? "Checking…" : "Turn on two-factor"}</button>
           <button type="button" className="btn" onClick={() => { setSetup(null); setQr(null); setCode(""); reset(); }}>Cancel</button>
@@ -138,15 +138,15 @@ export function TwoFactorSettings({ initial }: { initial: TwoFactorStatus }) {
             <div>
               <label className="label" htmlFor="password">Password</label>
               <input id="password" className="input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={!!errs.password} />
-              {errs.password && <p className="mt-1 text-xs text-red-600">{errs.password[0]}</p>}
+              {errs.password && <p className="mt-1 text-xs text-danger">{errs.password[0]}</p>}
             </div>
             <div>
               <label className="label" htmlFor="code">Code</label>
               <input id="code" className="input tabular-nums" inputMode="numeric" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!errs.code} />
-              {errs.code && <p className="mt-1 text-xs text-red-600">{errs.code[0]}</p>}
+              {errs.code && <p className="mt-1 text-xs text-danger">{errs.code[0]}</p>}
             </div>
           </div>
-          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
           <button className="btn" disabled={busy}>{busy ? "Checking…" : "Turn off two-factor"}</button>
         </form>
       )}

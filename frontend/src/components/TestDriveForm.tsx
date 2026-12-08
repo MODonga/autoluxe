@@ -50,7 +50,7 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
       ) : (
         <Link href={`/login?next=/cars/${slug}`} className="btn btn-ghost mt-5 w-full">Sign in to book a test drive</Link>
       )}
-      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
+      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-danger"}`}>{msg.text}</p>}
     </div>
   );
 }

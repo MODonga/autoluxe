@@ -46,7 +46,7 @@ export function PayPanel({ number, deposit, expiresAt }: { number: string; depos
       </div>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
       <button className="btn btn-primary w-full" disabled={busy || left === 0}>{busy ? "Processing…" : `Pay ${money2(deposit)} deposit`}</button>
-      <button type="button" onClick={cancel} className="w-full text-center text-sm text-muted hover:text-red-600">Cancel reservation</button>
+      <button type="button" onClick={cancel} className="w-full text-center text-sm text-muted hover:text-danger">Cancel reservation</button>
       <p className="text-xs text-muted">Sandbox mode. Use 4242 4242 4242 4242 with any future date. 4000 0000 0000 0002 simulates a decline. No real charge.</p>
     </motion.form>
   );

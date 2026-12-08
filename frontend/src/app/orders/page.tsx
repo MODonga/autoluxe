@@ -14,7 +14,7 @@ export default async function Orders() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
       <h1 className="font-display text-3xl font-bold">My orders</h1>
-      {data.length === 0 ? <p className="card mt-8 p-10 text-center text-muted">No orders yet. <Link className="text-accent" href="/cars">Browse cars</Link></p> : (
+      {data.length === 0 ? <p className="card mt-8 p-10 text-center text-muted">No orders yet. <Link className="text-accent underline underline-offset-2" href="/cars">Browse cars</Link></p> : (
         <ul className="mt-8 space-y-3">{data.map((o) => (
           <li key={o.number}><Link href={`/orders/${o.number}`} className="card flex items-center justify-between gap-4 p-5 transition-colors hover:border-accent/50">
             <div><p className="font-semibold">{o.car?.title}</p><p className="text-xs text-muted">{o.number} · {new Date(o.created_at).toLocaleDateString("en-US")}</p></div>

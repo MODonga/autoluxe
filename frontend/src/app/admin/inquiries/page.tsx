@@ -11,6 +11,6 @@ export default async function AdminInquiries() {
           <p className="text-xs text-muted">{i.email}{i.car ? ` · ${i.car.year} ${i.car.model}` : ""}</p>
           {/* React escapes text: stored XSS in user-submitted messages is neutralised */}
           <p className="mt-2 whitespace-pre-wrap text-sm">{i.message}</p></li>))}
-        {data.length === 0 && <p className="text-muted">No inquiries.</p>}</ul></div>
+        {data.length === 0 && <li className="text-muted">No inquiries.</li>}</ul></div>
   );
 }

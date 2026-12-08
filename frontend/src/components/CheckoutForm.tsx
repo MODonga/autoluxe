@@ -25,7 +25,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
     }
   }
   const inp = (k: keyof typeof f, label: string, extra = "") => (
-    <div className={extra}><label className="label" htmlFor={k}>{label}</label><input id={k} className="input" required={k !== "notes"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} maxLength={k === "billing_country" ? 2 : 255} />{errs[k] && <p className="mt-1 text-xs text-red-600">{errs[k][0]}</p>}</div>
+    <div className={extra}><label className="label" htmlFor={k}>{label}</label><input id={k} className="input" required={k !== "notes"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} maxLength={k === "billing_country" ? 2 : 255} />{errs[k] && <p className="mt-1 text-xs text-danger">{errs[k][0]}</p>}</div>
   );
   return (
     <form onSubmit={submit} className="card space-y-4 p-6">
