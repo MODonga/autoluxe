@@ -33,7 +33,10 @@ export function UserMenu({ user }: { user: User | null }) {
     <div className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="account-btn">
         <span className="account-initial" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
-        <span className="hidden sm:inline">{user.name.split(" ")[0]}</span>
+        <span className="hidden sm:inline" aria-hidden="true">{user.name.split(" ")[0]}</span>
+        {/* The initial and the first name are decoration: at narrow widths the button
+            would otherwise have no accessible name at all. */}
+        <span className="sr-only">{user.name}</span>
       </button>
       {open && (
         <div className="menu" role="menu" onClick={() => setOpen(false)}>

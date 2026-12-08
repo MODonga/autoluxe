@@ -3,6 +3,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { call, ClientApiError } from "@/lib/client-api";
 import type { Order } from "@/lib/types";
+import { Button, ErrorState, Field, Input } from "@/components/ui";
 
 export function CheckoutForm({ carId, defaultName }: { carId: number; defaultName: string }) {
   const router = useRouter();
@@ -24,19 +25,42 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
       setBusy(false);
     }
   }
-  const inp = (k: keyof typeof f, label: string, extra = "") => (
-    <div className={extra}><label className="label" htmlFor={k}>{label}</label><input id={k} className="input" required={k !== "notes"} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} maxLength={k === "billing_country" ? 2 : 255} />{errs[k] && <p className="mt-1 text-xs text-danger">{errs[k][0]}</p>}</div>
-  );
+
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+
   return (
-    <form onSubmit={submit} className="card space-y-4 p-6">
-      <h1 className="font-display text-2xl font-bold">Checkout</h1>
-      <h2 className="font-display text-lg font-semibold">Billing details</h2>
-      {inp("billing_name", "Full name")}{inp("billing_address", "Street address")}
-      <div className="grid grid-cols-2 gap-4">{inp("billing_city", "City")}{inp("billing_postal", "ZIP / postal code")}</div>
-      {inp("billing_country", "Country (2-letter code)")}{inp("notes", "Notes (optional)")}
-      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-600">{error}</p>}
-      <button className="btn btn-primary w-full" disabled={busy}>{busy ? "Reserving…" : "Reserve and continue to payment"}</button>
-      <p className="text-xs text-muted">The car is held for 30 minutes while you pay the deposit.</p>
+    <form onSubmit={submit} className="flex max-w-xl flex-col gap-block">
+      <Field id="billing_name" label="Full name" error={errs.billing_name?.[0]} required>
+        <Input name="billing_name" autoComplete="name" maxLength={255} value={f.billing_name} onChange={set("billing_name")} />
+      </Field>
+      <Field id="billing_address" label="Street address" error={errs.billing_address?.[0]} required>
+        <Input name="billing_address" autoComplete="street-address" maxLength={255} value={f.billing_address} onChange={set("billing_address")} />
+      </Field>
+      <div className="grid gap-gutter sm:grid-cols-2">
+        <Field id="billing_city" label="City" error={errs.billing_city?.[0]} required>
+          <Input name="billing_city" autoComplete="address-level2" maxLength={255} value={f.billing_city} onChange={set("billing_city")} />
+        </Field>
+        <Field id="billing_postal" label="ZIP / postal code" error={errs.billing_postal?.[0]} required>
+          <Input name="billing_postal" autoComplete="postal-code" maxLength={255} value={f.billing_postal} onChange={set("billing_postal")} />
+        </Field>
+      </div>
+      <div className="max-w-64">
+        <Field id="billing_country" label="Country (2-letter code)" error={errs.billing_country?.[0]} required>
+          <Input name="billing_country" autoComplete="country" maxLength={2} value={f.billing_country} onChange={set("billing_country")} />
+        </Field>
+      </div>
+      <Field id="notes" label="Notes (optional)" error={errs.notes?.[0]}>
+        <Input name="notes" maxLength={255} value={f.notes} onChange={set("notes")} />
+      </Field>
+
+      {error && <ErrorState title={error} />}
+
+      <div className="flex flex-col gap-3">
+        <Button type="submit" variant="secondary" block loading={busy}>
+          {busy ? "Reserving…" : "Reserve and continue to payment"}
+        </Button>
+        <p className="text-small text-ink-3">The car is held for 30 minutes while you pay the deposit.</p>
+      </div>
     </form>
   );
 }
