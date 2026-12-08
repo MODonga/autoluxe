@@ -51,4 +51,13 @@ async function signIn(page, base, { email, password, next = '/', attempts = 3, u
   return false;
 }
 
-module.exports = { signIn };
+// A submit button stays disabled until its form has hydrated, so a click has to wait for it.
+async function waitEnabled(page, selector, timeout = 20000) {
+  await page.waitForFunction(
+    (s) => { const el = document.querySelector(s); return !!el && !el.disabled; },
+    { timeout },
+    selector,
+  );
+}
+
+module.exports = { signIn, waitEnabled };

@@ -34,7 +34,8 @@ const check = (name, ok, extra = '') => { console.log(ok ? 'PASS' : 'FAIL', name
   const login = async (email, password, next) => {
     for (let attempt = 1; ; attempt++) {
       await go('/login?next=' + next);
-      await page.waitForFunction(() => !!document.querySelector('button.btn-primary'), { timeout: 20000 });
+      // Enabled, not merely present: the submit stays disabled until the form has hydrated.
+      await page.waitForFunction(() => { const b = document.querySelector('button.btn-primary'); return !!b && !b.disabled; }, { timeout: 20000 });
       await sleep(600);
       await page.type('#email', email);
       await page.type('#password', password);

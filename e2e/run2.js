@@ -1,6 +1,6 @@
 // Second E2E pass: filters, register validation, test drive, inquiry, admin create car + deliver order.
 const puppeteer = require('puppeteer-core');
-const { signIn: signInAs } = require('./lib/signin');
+const { signIn: signInAs, waitEnabled } = require('./lib/signin');
 const BASE = 'http://127.0.0.1:3000';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let fails = 0;
@@ -19,7 +19,9 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   const text = () => page.$eval('body', (b) => b.innerText);
   const login = async (email, pw, next = '/') => {
     await go('/login?next=' + next); await page.type('#email', email); await page.type('#password', pw);
-    await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]); await sleep(1500);
+    await waitEnabled(page, 'button.btn-primary');
+    await waitEnabled(page, 'button.btn-primary');
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]); await sleep(1500);
   };
 
   // listing filters via UI
@@ -53,10 +55,11 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   // register validation + success
   await go('/register');
   await page.type('#name', 'New Buyer'); await page.type('#email', 'new.buyer@example.com'); await page.type('#password', 'weakpass'); await page.type('#password_confirmation', 'weakpass');
-  await page.click('button.btn-primary'); await sleep(1000);
+  await waitEnabled(page, 'button.btn-primary'); await page.click('button.btn-primary'); await sleep(1000);
   check('weak password rejected inline', /at least 10|uppercase|number|mixed/i.test(await text()));
   await page.click('#password', { clickCount: 3 }); await page.keyboard.press('Backspace');
   for (const sel of ['#password', '#password_confirmation']) { await page.focus(sel); await page.keyboard.down('Control'); await page.keyboard.press('KeyA'); await page.keyboard.up('Control'); await page.keyboard.press('Backspace'); await page.type(sel, 'Sup3rSecretPass'); }
+  await waitEnabled(page, 'button.btn-primary');
   await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
   check('register logs the user in', /New/.test(await page.$eval('header', (h) => h.innerText)));
 
@@ -85,6 +88,7 @@ const check = (name, ok) => { console.log(ok ? 'PASS' : 'FAIL', name); if (!ok) 
   // text field, so a type selector finds nothing.
   await page.type('input[name=name]', 'Sam'); await page.type('input[name=email]', 'sam@example.com');
   await page.type('textarea[name=message]', 'Do you ship to Canada?');
+  await waitEnabled(page, 'form button[type=submit]');
   await page.click('form button[type=submit]'); await sleep(1200); check('inquiry sent', /Thanks/.test(await text()));
 
   // Pay an order as this customer so the admin step has something real to deliver. This suite
