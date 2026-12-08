@@ -33,9 +33,11 @@ export function UserMenu({ user }: { user: User | null }) {
     <div className="relative">
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-haspopup="menu" className="account-btn">
         <span className="account-initial" aria-hidden="true">{user.name[0]?.toUpperCase()}</span>
+        {/* Below 640px the initial is all that renders and it is aria-hidden, so
+            without the sr-only name the control has no accessible name at 390 and
+            axe button-name fails on every signed-in page. The visible first name
+            is aria-hidden so a screen reader hears the full name once, not twice. */}
         <span className="hidden sm:inline" aria-hidden="true">{user.name.split(" ")[0]}</span>
-        {/* The initial and the first name are decoration: at narrow widths the button
-            would otherwise have no accessible name at all. */}
         <span className="sr-only">{user.name}</span>
       </button>
       {open && (

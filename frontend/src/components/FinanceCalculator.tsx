@@ -26,7 +26,7 @@ export function FinanceCalculator({ slug, price }: { slug: string; price: number
       <div className="mt-4 grid gap-4 sm:grid-cols-3">
         <div><label className="label" htmlFor="fin-down">Down payment ($)</label><input id="fin-down" className="input" type="number" min={0} step={500} value={down} onChange={(e) => setDown(Number(e.target.value))} /></div>
         <div><label className="label" htmlFor="fin-term">Term</label><select id="fin-term" className="input" value={months} onChange={(e) => setMonths(Number(e.target.value))}>{[24, 36, 48, 60, 72].map((m) => <option key={m} value={m}>{m} months</option>)}</select></div>
-        <div><label className="label" htmlFor="fin-apr">APR: {apr.toFixed(1)}%</label><input id="fin-apr" type="range" min={0} max={15} step={0.1} value={apr} onChange={(e) => setApr(Number(e.target.value))} className="w-full accent-[color:var(--star)]" /></div>
+        <div><label className="label" htmlFor="fin-apr">APR: {apr.toFixed(1)}%</label><input id="fin-apr" type="range" min={0} max={15} step={0.1} value={apr} onChange={(e) => setApr(Number(e.target.value))} className="w-full accent-[color:var(--color-star)]" /></div>
       </div>
       <div className="mt-5 flex items-end justify-between rounded-xl bg-surface2 p-4">
         <div><p className="text-xs text-muted">Estimated monthly</p><p className="font-display text-3xl font-bold price">{res ? money2(res.monthly_cents) : "…"}</p></div>

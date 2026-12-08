@@ -1,9 +1,14 @@
 // Browser check for admin two-factor authentication: enrol, sign in with a code, refuse a
 // wrong code, turn it off with password + code, then sign in with the password alone again.
 const puppeteer = require('puppeteer-core');
+const fs = require('fs');
 const crypto = require('crypto');
 
 const BASE = 'http://127.0.0.1:3000';
+// Screenshots go into the repo, and the directory is created if it is missing: a fresh
+// checkout or a CI runner has no /downloads.
+const SHOTS = `${__dirname}/../docs/screens`;
+fs.mkdirSync(SHOTS, { recursive: true });
 const B32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 function base32Decode(s) {
@@ -42,7 +47,7 @@ function totp(secret, at = Date.now()) {
   });
   const path = () => new URL(page.url()).pathname;
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const shot = (n) => page.screenshot({ path: `/downloads/carshop/docs/screens/${n}.png` });
+  const shot = (n) => page.screenshot({ path: `${SHOTS}/${n}.png` });
   const log = (...a) => console.log(...a);
   const check = (ok, msg) => { if (!ok) process.exitCode = 1; log((ok ? 'PASS ' : 'FAIL ') + msg); };
   const clickText = (text) => page.evaluate((t) => {

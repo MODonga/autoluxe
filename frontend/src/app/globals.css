@@ -31,6 +31,7 @@
   --color-line: rgb(24 21 16 / 0.15); /* decorative dividers */
   --color-line-strong: rgb(24 21 16 / 0.34); /* structural rules, card edges */
   --color-line-control: rgb(24 21 16 / 0.55); /* control boundary, 3.8:1 (1.4.11) */
+  --color-line-on-dark: rgb(243 237 226 / 0.55); /* the same boundary on the ink band */
 
   /* ---- colour: the near-black band --------------------------------------- */
   --color-on-dark: #f3ede2;
@@ -83,6 +84,9 @@
   --text-price-3: clamp(18px, 1.6vw, 22px);
   --text-price-3--line-height: 1;
   --text-price-3--letter-spacing: -0.03em;
+  --text-price-4: 13px;
+  --text-price-4--line-height: 1.45;
+  --text-price-4--letter-spacing: 0;
   --text-lede: clamp(15px, 1.15vw, 17px);
   --text-lede--line-height: 1.6;
   --text-body: 16px;
@@ -107,6 +111,14 @@
   --spacing-gutter: clamp(20px, 2.4vw, 32px); /* grid gap */
   --spacing-section: clamp(40px, 5vw, 68px); /* band padding */
   --spacing-block: clamp(22px, 2.6vw, 34px); /* block rhythm inside a page */
+  /* Below the page level. Six steps, so card internals are a design decision
+     and not a page agent's guess. */
+  --spacing-tight: 6px; /* between items that belong together: icon + text, badge + badge */
+  --spacing-snug: 9px; /* a label and its value, the padding under a rule */
+  --spacing-inner: 13px; /* between rows inside a card or panel */
+  --spacing-card: 18px; /* card padding on a phone */
+  --spacing-panel: 22px; /* panel padding on a desktop */
+  --spacing-roomy: 30px; /* between blocks inside a panel or a column */
   --container-page: 1320px;
 
   /* ---- radius: effectively none ------------------------------------------ */
@@ -250,6 +262,13 @@
   }
   .link-quiet {
     display: inline-block;
+    /* A link label is one line. Without this the box is only as wide as its
+       longest word in a grid cell that sizes to min-content, so the same link
+       wraps to four lines in a cell and stays on one in a div. The label's own
+       width is its min-content width, so the track gets the room for it. */
+    width: fit-content;
+    max-width: 100%;
+    white-space: nowrap;
     font-size: 15px;
     color: var(--color-ink);
     border-bottom: 1px solid var(--color-line-strong);
@@ -388,6 +407,19 @@
   }
   .btn-quiet:hover:not(:disabled):not([aria-disabled="true"]) {
     border-bottom-color: var(--color-ink);
+  }
+
+  /* On the near-black band: secondary is ink-on-ink there, so a dark band gets
+     this instead of a page inventing on-dark borders through className. */
+  .btn-dark {
+    background: transparent;
+    border-color: var(--color-line-on-dark);
+    color: var(--color-on-dark);
+  }
+  .btn-dark:hover:not(:disabled):not([aria-disabled="true"]) {
+    background: var(--color-on-dark);
+    border-color: var(--color-on-dark);
+    color: var(--color-ink);
   }
 
   /* Disabled and loading: quieter by surface, never by opacity, because the
@@ -591,9 +623,25 @@
     letter-spacing: 0.13em;
     text-transform: uppercase;
   }
-  .badge-line {
+  /* outlined: the default status chip, a state still in flight */
+  .badge-line,
+  .badge-outlined {
     background: transparent;
     border: 1px solid var(--color-line-control);
+  }
+  /* filled: settled. Solid ink, so a finished state is not just a longer word
+     in the same outline as a pending one. */
+  .badge-filled {
+    background: var(--color-ink);
+    border: 1px solid var(--color-ink);
+    color: var(--color-bone);
+  }
+  /* muted: expired or cancelled. ink-3 is 4.69:1 on band, so it stays legible
+     while reading visibly quieter than a live state, with no new hue. */
+  .badge-muted {
+    background: transparent;
+    border: 1px solid var(--color-ink-3);
+    color: var(--color-ink-3);
   }
 
   /* ---- chevron affordance ------------------------------------------------ */
@@ -616,6 +664,22 @@
     background: var(--color-ink);
     border-color: var(--color-ink);
     color: var(--color-bone);
+  }
+  /* Bare: the same arrow with no box, for a pager's Next or a disclosure toggle.
+     A page never has to neutralise the bordered version with border-0. */
+  .chev.chev-bare {
+    width: auto;
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: currentColor;
+  }
+  a:hover > .chev.chev-bare,
+  .group:hover .chev.chev-bare {
+    background: transparent;
+    border-color: transparent;
+    color: currentColor;
   }
 
   /* ---- empty and error blocks -------------------------------------------- */
