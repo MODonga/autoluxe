@@ -23,7 +23,7 @@ export function FinanceCalculator({ slug, price }: { slug: string; price: number
 
   return (
     <div className="grid gap-gutter md:grid-cols-2 md:items-start">
-      <div className="flex flex-col gap-3.5">
+      <div className="flex flex-col gap-inner">
         <Field id="fin-down" label="Down payment ($)">
           <Input type="number" min={0} step={500} value={down} onChange={(e) => setDown(Number(e.target.value))} />
         </Field>
@@ -39,19 +39,19 @@ export function FinanceCalculator({ slug, price }: { slug: string; price: number
       </div>
 
       <div className="border-t border-line-strong">
-        <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
+        <div className="flex items-baseline justify-between gap-inner border-b border-line py-snug">
           <span className="text-caption text-ink-2">Monthly payment</span>
           {res ? <Price cents={res.monthly_cents} size="md" /> : <span className="price text-price-2">…</span>}
         </div>
-        <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
+        <div className="flex items-baseline justify-between gap-inner border-b border-line py-snug">
           <span className="text-caption text-ink-2">Amount financed</span>
           <span className="num text-caption text-ink">{res ? money(res.principal_cents) : "…"}</span>
         </div>
-        <div className="flex items-baseline justify-between gap-4 border-b border-line py-2.5">
+        <div className="flex items-baseline justify-between gap-inner border-b border-line py-snug">
           <span className="text-caption text-ink-2">Total interest</span>
           <span className="num text-caption text-ink">{res ? money(res.total_interest_cents) : "…"}</span>
         </div>
-        <p className="mt-3 text-small text-ink-2">Estimate includes sales tax and documentation fee. Final terms depend on lender approval.</p>
+        <p className="mt-inner text-small text-ink-2">Estimate includes sales tax and documentation fee. Final terms depend on lender approval.</p>
       </div>
     </div>
   );

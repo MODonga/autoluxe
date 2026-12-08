@@ -17,13 +17,13 @@ export function InquiryForm({ carId }: { carId?: number }) {
     } catch (err) { setState("idle"); if (err instanceof ClientApiError && err.errors) setErrs(err.errors); }
   }
   if (state === "ok") return (
-    <Card className="px-5 pt-5 pb-6">
+    <Card className="p-card md:p-panel">
       <p role="status" className="text-body-sm text-ink">Thanks! We will reply within one business day.</p>
     </Card>
   );
   return (
-    <Card className="px-5 pt-5 pb-6">
-      <form onSubmit={submit} className="space-y-3.5">
+    <Card className="p-card md:p-panel">
+      <form onSubmit={submit} className="space-y-inner">
         <h2 className="font-serif text-display-5">Ask a question</h2>
         <Field id="iq-name" label="Name" error={errs.name?.[0]} required>
           <Input name="name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />

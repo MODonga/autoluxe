@@ -32,20 +32,20 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
 
   const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   return (
-    <Card className="px-5 pt-5 pb-6">
+    <Card className="p-card md:p-panel">
       <h2 className="font-serif text-display-5">Book a test drive</h2>
-      <div className="mt-3.5">
+      <div className="mt-inner">
         <Field id="td-date" label="Date">
           <Input type="date" min={today} value={date} onChange={(e) => pickDate(e.target.value)} />
         </Field>
       </div>
       {date && (
-        <div className="mt-3.5">
+        <div className="mt-inner">
           <p className="text-eyebrow font-medium uppercase text-ink-2" id="td-times">Available times (Mon-Sat, 9:00-18:00)</p>
           {slots.length === 0 ? (
-            <p className="mt-2 text-caption text-ink-3">No slots left on this day.</p>
+            <p className="mt-snug text-caption text-ink-3">No slots left on this day.</p>
           ) : (
-            <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-labelledby="td-times">
+            <div className="mt-snug grid grid-cols-4 gap-tight" role="group" aria-labelledby="td-times">
               {slots.map((s) => (
                 <Button
                   key={s}
@@ -63,18 +63,18 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
         </div>
       )}
       {loggedIn ? (
-        <Button variant="secondary" block className="mt-4" disabled={!slot} loading={busy} onClick={submit}>
+        <Button variant="secondary" block className="mt-inner" disabled={!slot} loading={busy} onClick={submit}>
           {busy ? "Booking…" : "Request test drive"}
         </Button>
       ) : (
-        <ButtonLink href={`/login?next=/cars/${slug}`} variant="secondary" block className="mt-4">
+        <ButtonLink href={`/login?next=/cars/${slug}`} variant="secondary" block className="mt-inner">
           Sign in to book a test drive
         </ButtonLink>
       )}
       {msg && (
         <p
           role="status"
-          className={msg.ok ? "mt-3 text-caption text-ink-2" : "mt-3 border-l-2 border-ink pl-2.5 text-caption text-ink"}
+          className={msg.ok ? "mt-inner text-caption text-ink-2" : "mt-inner border-l-2 border-ink pl-2.5 text-caption text-ink"}
         >
           {msg.text}
         </p>

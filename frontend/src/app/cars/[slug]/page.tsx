@@ -9,7 +9,7 @@ import { FavoriteButton } from "@/components/FavoriteButton";
 import { FinanceCalculator } from "@/components/FinanceCalculator";
 import { TestDriveForm } from "@/components/TestDriveForm";
 import { InquiryForm } from "@/components/InquiryForm";
-import { RelatedCarCard } from "@/components/RelatedCarCard";
+import { ListingCard } from "@/components/cars/ListingCard";
 import { Band, ButtonLink, Card, Container, Price, SectionHeading } from "@/components/ui";
 
 async function getCar(slug: string) {
@@ -49,7 +49,7 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
 
       <Container>
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 pt-5 text-caption text-ink-3">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-baseline gap-x-snug gap-y-tight pt-panel text-caption text-ink-3">
           <Link href="/cars" className="text-ink-2 border-b border-transparent pb-px transition-colors hover:border-line-strong">Cars</Link>
           <span aria-hidden="true">/</span>
           <Link href={`/cars?body_type=${car.body_type}`} className="text-ink-2 border-b border-transparent pb-px transition-colors hover:border-line-strong">{bodyLabel(car.body_type)}</Link>
@@ -58,23 +58,23 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
         </nav>
       </Container>
 
-      <Container className="pt-3.5 pb-8 lg:pb-11">
+      <Container className="pt-inner pb-roomy lg:pb-roomy">
         <div className="grid gap-x-gutter lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
           {/* The buy box leads the DOM so the page's h1 and its one action come first. On mobile
               both wrappers drop to `display: contents` and `order` lays the blocks out in one
               column with the buy box directly under the photograph. */}
-          <aside className="max-lg:contents lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-3.5 lg:self-start">
-            <Card className="max-lg:order-3 max-lg:mt-5 px-5 pt-5 pb-6">
+          <aside className="max-lg:contents lg:col-start-2 lg:row-start-1 lg:sticky lg:top-4 lg:flex lg:flex-col lg:gap-inner lg:self-start">
+            <Card className="max-lg:order-3 max-lg:mt-inner p-card md:p-panel">
               <p className="text-eyebrow font-medium uppercase text-ink-2">{car.brand} · {car.condition === "new" ? "New" : "Pre-owned"}</p>
-              <h1 className="mt-2 font-serif text-display-4">{car.title}</h1>
-              <Price cents={car.price_cents} size="lg" className="mt-4" />
-              <p className="mt-2 text-small text-ink-3">Plus tax and documentation fee at checkout.</p>
+              <h1 className="mt-snug font-serif text-display-4">{car.title}</h1>
+              <Price cents={car.price_cents} size="lg" className="mt-inner" />
+              <p className="mt-snug text-small text-ink-3">Plus tax and documentation fee at checkout.</p>
               {available ? (
                 <ButtonLink
                   href={user ? `/checkout/${car.slug}` : `/login?next=/checkout/${car.slug}`}
                   variant="primary"
                   block
-                  className="mt-4"
+                  className="mt-inner"
                 >
                   Reserve this car
                   <svg viewBox="0 0 16 16" fill="none" aria-hidden="true" className="size-3.5 shrink-0">
@@ -82,21 +82,21 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
                   </svg>
                 </ButtonLink>
               ) : (
-                <p className="mt-4 border border-line-strong px-3 py-3 text-center text-body-sm text-ink-2">This car is currently {car.status}.</p>
+                <p className="mt-inner border border-line-strong px-inner py-inner text-center text-body-sm text-ink-2">This car is currently {car.status}.</p>
               )}
             </Card>
 
-            <div className="max-lg:order-5 max-lg:mt-3.5"><TestDriveForm carId={car.id} slug={car.slug} loggedIn={!!user} /></div>
-            <div className="max-lg:order-6 max-lg:mt-3.5"><InquiryForm carId={car.id} /></div>
+            <div className="max-lg:order-5 max-lg:mt-inner"><TestDriveForm carId={car.id} slug={car.slug} loggedIn={!!user} /></div>
+            <div className="max-lg:order-6 max-lg:mt-inner"><InquiryForm carId={car.id} /></div>
           </aside>
 
           <div className="max-lg:contents lg:min-w-0">
             <figure className="relative max-lg:order-1 aspect-[3/2] overflow-hidden bg-paper max-md:aspect-[4/3]">
               <CarPhoto brand={car.brand} model={car.model} label={car.title} priority className="h-full" />
-              <div className="absolute right-2 top-2"><FavoriteButton carId={car.id} slug={car.slug} initial={car.is_favorite} /></div>
+              <div className="absolute right-snug top-snug"><FavoriteButton carId={car.id} slug={car.slug} initial={car.is_favorite} /></div>
             </figure>
 
-            <p className="max-lg:order-2 max-lg:mt-3 mt-0 text-micro leading-relaxed text-ink-3 max-w-[82ch]">
+            <p className="max-lg:order-2 max-lg:mt-inner mt-0 text-micro leading-relaxed text-ink-3 max-w-[82ch]">
               Representative photo of the {car.brand} {car.model}; colour, trim and year of the actual car may differ (listed colour: {car.color}).{" "}
               {credit ? <>Photo: {credit.author}, {credit.license}, via Wikimedia Commons. </> : null}
               <Link href="/photo-credits" className="text-ink-2 border-b border-line transition-colors hover:border-ink">All credits</Link>
@@ -104,14 +104,14 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
 
             <div className="max-lg:order-4 pt-block">
               <h2 className="font-serif text-display-4">Overview</h2>
-              <p className="mt-3 max-w-[68ch] text-body text-ink-2">{car.description}</p>
+              <p className="mt-inner max-w-[68ch] text-body text-ink-2">{car.description}</p>
             </div>
 
             <div className="max-lg:order-4 pt-block">
               <h2 className="font-serif text-display-4">Specification</h2>
-              <dl className="mt-4 grid grid-cols-2 gap-x-gutter border-t border-line-strong lg:grid-cols-3">
+              <dl className="mt-inner grid grid-cols-2 gap-x-gutter border-t border-line-strong lg:grid-cols-3">
                 {specs.map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-3 border-b border-line py-2.5">
+                  <div key={k} className="flex items-baseline justify-between gap-snug border-b border-line py-snug">
                     <dt className="text-eyebrow font-medium uppercase text-ink-3">{k}</dt>
                     <dd className="num break-words text-right text-body-sm">{v}</dd>
                   </div>
@@ -122,10 +122,10 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
             {!!car.features?.length && (
               <div className="max-lg:order-4 pt-block">
                 <h2 className="font-serif text-display-4">Features</h2>
-                <ul className="mt-3.5 grid gap-x-gutter border-t border-line-strong md:grid-cols-2">
+                <ul className="mt-inner grid gap-x-gutter border-t border-line-strong md:grid-cols-2">
                   {car.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2.5 border-b border-line py-2.5 text-body-sm">
-                      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="mt-1.5 size-3 shrink-0 text-ink-3">
+                    <li key={f} className="flex items-start gap-snug border-b border-line py-snug text-body-sm">
+                      <svg viewBox="0 0 12 12" fill="none" aria-hidden="true" className="mt-tight size-3 shrink-0 text-ink-3">
                         <path d="M1 6.4l3.2 3.2L11 2.2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="square" />
                       </svg>
                       <span>{f}</span>
@@ -142,8 +142,8 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
         <div className="grid gap-gutter lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:items-start">
           <div>
             <p className="text-eyebrow font-medium uppercase text-ink-2">Finance calculator</p>
-            <h2 className="mt-3 max-w-[20ch] font-serif text-display-4">What it costs a month, worked out in the open.</h2>
-            <p className="mt-3 max-w-[42ch] text-body-sm text-ink-2">A calculator, not a quote. Nothing here reserves the car or changes the price.</p>
+            <h2 className="mt-inner max-w-[20ch] font-serif text-display-4">What it costs a month, worked out in the open.</h2>
+            <p className="mt-inner max-w-[42ch] text-body-sm text-ink-2">A calculator, not a quote. Nothing here reserves the car or changes the price.</p>
           </div>
           <FinanceCalculator slug={car.slug} price={car.price_cents} />
         </div>
@@ -152,8 +152,8 @@ export default async function CarPage({ params }: { params: Promise<{ slug: stri
       {related.data.length > 0 && (
         <Container className="py-section">
           <SectionHeading title="You might also like" />
-          <div className="mt-6 grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
-            {related.data.slice(0, 3).map((c) => <RelatedCarCard key={c.id} car={c} />)}
+          <div className="mt-roomy grid grid-cols-1 gap-gutter md:grid-cols-2 lg:grid-cols-3">
+            {related.data.slice(0, 3).map((c) => <ListingCard key={c.id} car={c} />)}
           </div>
         </Container>
       )}
