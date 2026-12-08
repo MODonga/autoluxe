@@ -139,4 +139,4 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
   URL is shareable. Entry points: the header nav and "Compare with another car" in a car's buy box.
 - Listing card titles get a fixed two-line box so price rows line up across a row; the checkout submit
   is the page's primary action rather than a secondary outline.
-- `e2e/ui-quality.js` now walks 20 pages: 400 checks at 1280 and 390.
+- `e2e/ui-quality.js` now walks 19 pages: 380 checks at 1280 and 390.

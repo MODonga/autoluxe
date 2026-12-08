@@ -60,6 +60,7 @@ export default async function ComparePage({
   return (
     <Container className="py-section">
       <SectionHeading
+        as="h1"
         title="Compare cars"
         eyebrow="Side by side"
         aside={cars.length > 0 ? `${cars.length} of ${MAX} cars` : undefined}

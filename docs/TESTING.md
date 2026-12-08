@@ -26,8 +26,8 @@ login and a 403 each write a log line without the email.
 
 `e2e/ui-audit.js` drives Chrome over 16 routes: every route renders with no console error, no
 horizontal overflow at 320/390/768/1280, and a visible focus ring on the first controls.
-`e2e/ui-quality.js` walks 20 pages at 1280 and 390 and reports the machine-checkable items of the UI
-checklist: 10 checks per page and width, 400 in total. It includes an axe-core run against WCAG 2.1 A
+`e2e/ui-quality.js` walks 19 pages at 1280 and 390 and reports the machine-checkable items of the UI
+checklist: 10 checks per page and width, 380 in total. It includes an axe-core run against WCAG 2.1 A
 and AA on every page and on the 404, so a contrast, label or landmark regression fails the run.
 Current result: see the daily report; the identity pass re-runs the whole set. It is a CI gate in the security workflow.
 `scripts/check-classes.mjs` proves every Tailwind class used in `frontend/src` resolves in the built CSS,
