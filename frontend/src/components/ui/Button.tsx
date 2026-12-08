@@ -2,17 +2,20 @@ import { clsx } from "clsx";
 import Link from "next/link";
 import type { ComponentProps } from "react";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet";
+export type ButtonVariant = "primary" | "secondary" | "dark" | "quiet";
 export type ButtonSize = "md" | "sm";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary: "btn-primary",
   secondary: "btn-secondary",
+  dark: "btn-dark",
   quiet: "btn-quiet",
 };
 
 type BaseProps = {
-  /** primary = the one forest element on the page. secondary = outline. quiet = inline text action. */
+  /** primary = the one forest element on the page. secondary = outline. dark = the
+   *  same outline on the near-black band, where secondary's ink edge disappears.
+   *  quiet = inline text action. */
   variant?: ButtonVariant;
   size?: ButtonSize;
   block?: boolean;
@@ -21,7 +24,8 @@ type BaseProps = {
 /**
  * The action primitive. `primary` may appear once per page: it is the forest
  * element. Anything that is not the page's single most important action is
- * `secondary`, and inline text actions are `quiet`.
+ * `secondary`, or `dark` when it sits on a `Band tone="dark"`, and inline text
+ * actions are `quiet`.
  */
 export function Button({
   variant = "secondary",
@@ -48,7 +52,7 @@ export function Button({
   );
 }
 
-/** The same three looks on a link, for navigation that must not be a button. */
+/** The same four looks on a link, for navigation that must not be a button. */
 export function ButtonLink({
   variant = "secondary",
   size = "md",
