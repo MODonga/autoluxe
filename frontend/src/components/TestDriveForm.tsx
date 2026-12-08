@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { call, ClientApiError } from "@/lib/client-api";
@@ -44,7 +45,11 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
           )}
         </div>
       )}
-      <button className="btn btn-ghost mt-5 w-full" disabled={busy || (loggedIn && !slot)} onClick={submit}>{loggedIn ? (busy ? "Booking…" : "Request test drive") : "Sign in to book"}</button>
+      {loggedIn ? (
+        <button className="btn btn-ghost mt-5 w-full" disabled={busy || !slot} onClick={submit}>{busy ? "Booking…" : "Request test drive"}</button>
+      ) : (
+        <Link href={`/login?next=/cars/${slug}`} className="btn btn-ghost mt-5 w-full">Sign in to book a test drive</Link>
+      )}
       {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
     </div>
   );
