@@ -3,7 +3,7 @@ import { api } from "@/lib/session";
 import type { Car, Facets, Paginated } from "@/lib/types";
 import { bodyLabel, cap, miles, money } from "@/lib/format";
 import { CarPhoto } from "@/components/CarPhoto";
-import { Band, ButtonLink, Container, Price, SectionHeading } from "@/components/ui";
+import { Band, ButtonLink, Chevron, Container, Price, SectionHeading } from "@/components/ui";
 
 /** Eight featured cars carry the page: one car of the week, three cards, four rows. */
 const FEATURED = 8;
@@ -27,20 +27,12 @@ const CHECKS = [
 /** The same terms the detail page's calculator opens on, so the two never disagree. */
 const FINANCE = { months: 60, apr: 5.9, down: 0.2 };
 
-function Arrow() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
-      <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" />
-    </svg>
-  );
-}
-
-/** Mileage, power and gearbox: the three facts a card carries under the name. */
+/** Mileage and power: the facts a card carries under the name. */
 function cardSpecs(car: Car) {
   return [miles(car.mileage), car.horsepower ? `${car.horsepower} hp` : null].filter(Boolean).join(" · ");
 }
 
-/** The same, plus the colour, for the car of the week. */
+/** The same, plus the gearbox and the colour, for the car of the week. */
 function weekSpecs(car: Car) {
   return [miles(car.mileage), car.horsepower ? `${car.horsepower} hp` : null, cap(car.transmission), car.color]
     .filter(Boolean)
@@ -88,14 +80,14 @@ export default async function Home() {
             Not the <em>listing.</em>
           </h1>
         </div>
-        <div className="flex flex-col gap-block pb-1">
+        <div className="flex flex-col gap-block">
           <p className="max-w-[38ch] text-lede text-ink-2">
             Every car here is bought by us, driven, put through twelve checks and photographed where it stands. One
             price, in dollars, before you pick up the phone.
           </p>
           <div className="flex flex-wrap items-center gap-gutter">
             <ButtonLink variant="primary" href="/cars">
-              Browse {total} cars <Arrow />
+              Browse {total} cars <Chevron bare />
             </ButtonLink>
             <ButtonLink href="/contact" variant="quiet">
               Book a test drive
@@ -116,7 +108,7 @@ export default async function Home() {
             />
           </figure>
           <Container className="relative -mt-10 pb-pad sm:-mt-14">
-            <div className="grid max-w-[880px] grid-cols-1 items-start gap-gutter border-t border-line-strong bg-bone px-pad py-block sm:grid-cols-[minmax(0,1fr)_auto]">
+            <div className="grid max-w-[880px] grid-cols-1 items-start gap-gutter border-t border-line-strong bg-bone px-card py-card sm:grid-cols-[minmax(0,1fr)_auto] md:px-panel md:py-panel">
               <div>
                 <p className="label">Car of the week</p>
                 <h2 className="font-serif text-display-4">
@@ -124,11 +116,11 @@ export default async function Home() {
                     {week.title}
                   </Link>
                 </h2>
-                <p className="num mt-2 text-caption text-ink-2">{weekSpecs(week)}</p>
+                <p className="num mt-snug text-caption text-ink-2">{weekSpecs(week)}</p>
               </div>
               <div className="sm:text-right">
                 <Price cents={week.price_cents} size="lg" />
-                <p className="label mt-2">Duty paid</p>
+                <p className="label mt-snug">Duty paid</p>
               </div>
             </div>
           </Container>
@@ -143,18 +135,18 @@ export default async function Home() {
               {cards.map((car) => (
                 <article key={car.id} className="group flex h-full flex-col">
                   <Link href={`/cars/${car.slug}`} className="block overflow-hidden bg-paper">
-                    <CarPhoto brand={car.brand} model={car.model} label={car.title} className="card-zoom aspect-[3/2]" />
+                    <CarPhoto brand={car.brand} model={car.model} label={car.title} className="card-zoom aspect-[16/10]" />
                   </Link>
-                  <div className="flex flex-1 flex-col pt-4">
+                  <div className="flex flex-1 flex-col pt-card">
                     <p className="eyebrow eyebrow-bare">
                       {cap(car.condition)} · {bodyLabel(car.body_type)}
                     </p>
-                    <h3 className="mt-2 font-serif text-display-4">
+                    <h3 className="mt-snug font-serif text-display-4">
                       <Link href={`/cars/${car.slug}`} className="transition-colors hover:text-ink-2">
                         {car.title}
                       </Link>
                     </h3>
-                    <div className="mt-auto flex items-baseline justify-between gap-gutter border-t border-line pt-3">
+                    <div className="mt-auto flex items-baseline justify-between gap-gutter border-t border-line pt-snug">
                       <Price cents={car.price_cents} size="md" />
                       <p className="num text-right text-caption text-ink-2">{cardSpecs(car)}</p>
                     </div>
@@ -167,7 +159,7 @@ export default async function Home() {
 
         {rows.length > 0 && (
           <div className="mt-section">
-            <div className="flex items-baseline justify-between gap-gutter border-b border-line-strong pb-3">
+            <div className="flex items-baseline justify-between gap-gutter border-b border-line-strong pb-snug">
               <h3 className="font-serif text-display-5">Also on the lot</h3>
               <p className="label mb-0">Updated this morning</p>
             </div>
@@ -175,7 +167,7 @@ export default async function Home() {
               <Link
                 key={car.id}
                 href={`/cars/${car.slug}`}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-gutter gap-y-1 border-b border-line py-4 transition-colors hover:bg-paper sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-gutter gap-y-tight border-b border-line py-inner transition-colors hover:bg-paper sm:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
               >
                 <span className="text-body font-medium">{car.title}</span>
                 <span className="text-caption text-ink-2 sm:w-32">{bodyLabel(car.body_type)}</span>
@@ -194,8 +186,10 @@ export default async function Home() {
             {shapes.map((shape) => (
               <li key={shape.value}>
                 <Link href={`/cars?body_type=${shape.value}`} className="group block">
-                  <span className="num block font-serif text-display-3 transition-colors group-hover:text-ink-2">{shape.count}</span>
-                  <span className="label mt-3">{shape.label}</span>
+                  <span className="num block font-serif text-display-3 transition-colors group-hover:text-ink-2">
+                    {shape.count}
+                  </span>
+                  <span className="label mt-snug">{shape.label}</span>
                 </Link>
               </li>
             ))}
@@ -211,13 +205,10 @@ export default async function Home() {
               We do not list a car we have not driven. Each one gets the same twelve checks, a written report you can
               read before you visit, and a price we hold for seven days.
             </p>
-            <ButtonLink href="/contact" variant="quiet" className="mt-6 self-start">
-              Read a sample report
-            </ButtonLink>
           </div>
           <ol className="grid grid-cols-1 border-t border-line-strong sm:grid-flow-col sm:grid-cols-2 sm:grid-rows-6">
             {CHECKS.map((check, i) => (
-              <li key={check} className="flex gap-3 border-b border-line py-3">
+              <li key={check} className="flex gap-3 border-b border-line py-inner">
                 <span className="num pt-1 text-micro text-ink-3">{String(i + 1).padStart(2, "0")}</span>
                 <span className="text-body-sm">{check}</span>
               </li>
@@ -231,7 +222,7 @@ export default async function Home() {
           <div className="grid grid-cols-1 items-center gap-section lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
             <div>
               <p className="label">Finance</p>
-              <p className="mt-3 font-serif text-display-2">
+              <p className="mt-snug font-serif text-display-2">
                 From <em>{money(monthly)}</em> a month.
               </p>
             </div>
@@ -240,11 +231,7 @@ export default async function Home() {
                 Sixty months at {FINANCE.apr}% APR with 20% down on the {cheapest.title} at{" "}
                 {money(cheapest.price_cents)}. No arrangement fee, and you can settle early without a penalty.
               </p>
-              <ButtonLink
-                href={`/cars/${cheapest.slug}`}
-                variant="secondary"
-                className="mt-6 border-on-dark text-on-dark"
-              >
+              <ButtonLink href={`/cars/${cheapest.slug}`} variant="secondary" className="mt-panel border-on-dark text-on-dark">
                 Estimate your payment
               </ButtonLink>
             </div>
