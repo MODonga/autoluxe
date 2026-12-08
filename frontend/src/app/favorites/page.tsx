@@ -26,7 +26,7 @@ export default async function Favorites() {
         </div>
       ) : (
         <div className="mt-block grid gap-gutter sm:grid-cols-2 lg:grid-cols-4">
-          {data.map((c) => <ListingCard key={c.id} car={c} />)}
+          {data.map((c) => <ListingCard key={c.id} car={c} headingLevel={2} />)}
         </div>
       )}
     </Container>

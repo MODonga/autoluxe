@@ -117,6 +117,16 @@ async function measure(page) {
   const rows = [];
   let session = null;
   const only = (() => { const i = process.argv.indexOf('--only'); return i > -1 ? process.argv[i + 1].split(',') : null; })();
+  // /favorites only means something with a saved car in it: on an empty page there is no card under
+  // the h1, so a heading skip or a card-level contrast problem goes unseen. Save one as the customer
+  // through the UI before the walk, and only when that page is in scope.
+  if (!only || only.includes("favorites")) {
+    await login(CUSTOMER, "/favorites");
+    await go("/cars");
+    await page.evaluate(() => { const b = document.querySelector("[data-car]"); if (b) b.click(); });
+    await sleep(1500);
+  }
+
   const capture = async (name, path, auth) => {
     if (only && !only.includes(name)) return;
     for (const width of [1280, 390]) {
