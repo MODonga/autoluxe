@@ -18,6 +18,7 @@ export default async function Orders() {
       {data.length === 0 ? (
         <div className="mt-block">
           <EmptyState
+            className="mx-auto"
             title="No orders yet."
             action={<ButtonLink href="/cars" variant="primary">Browse cars</ButtonLink>}
           />

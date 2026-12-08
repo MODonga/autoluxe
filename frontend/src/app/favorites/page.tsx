@@ -18,6 +18,7 @@ export default async function Favorites() {
       {data.length === 0 ? (
         <div className="mt-block">
           <EmptyState
+            className="mx-auto"
             title="Nothing saved yet."
             copy="Tap the heart on any car."
             action={<ButtonLink href="/cars" variant="primary">Browse</ButtonLink>}
