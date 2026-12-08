@@ -8,7 +8,7 @@ export function Pagination({ page, last, params }: { page: number; last: number;
   const href = (p: number) => `/cars?${new URLSearchParams({ ...params, page: String(p) })}`;
   const pages = Array.from({ length: last }, (_, i) => i + 1).filter((p) => p === 1 || p === last || Math.abs(p - page) <= 1);
   return (
-    <nav className="mt-8 flex items-center gap-1 border-t border-line-strong pt-4" aria-label="Pagination">
+    <nav className="mt-roomy flex items-center gap-tight border-t border-line-strong pt-inner" aria-label="Pagination">
       {page > 1 ? (
         <Link className={`${item} border-transparent hover:border-line-strong`} href={href(page - 1)}>
           Prev
@@ -17,7 +17,7 @@ export function Pagination({ page, last, params }: { page: number; last: number;
         <span className={`${item} border-transparent text-ink-3`}>Prev</span>
       )}
       {pages.map((p, i) => (
-        <span key={p} className="flex items-center gap-1">
+        <span key={p} className="flex items-center gap-tight">
           {i > 0 && pages[i - 1] !== p - 1 && <span className={`${item} border-transparent text-ink-3`}>…</span>}
           <Link
             href={href(p)}
@@ -29,8 +29,8 @@ export function Pagination({ page, last, params }: { page: number; last: number;
         </span>
       ))}
       {page < last && (
-        <Link className="ml-auto inline-flex h-8 items-center gap-2 rounded-hairline border border-line-strong px-3 text-caption hover:bg-ink hover:text-bone" href={href(page + 1)}>
-          Next <Chevron className="h-auto w-auto border-0" />
+        <Link className="ml-auto inline-flex h-8 items-center gap-snug rounded-hairline border border-line-strong px-inner text-caption hover:bg-ink hover:text-bone" href={href(page + 1)}>
+          Next <Chevron bare />
         </Link>
       )}
     </nav>

@@ -10,7 +10,7 @@ const MILEAGE = [10000, 30000, 50000, 80000];
 
 /** One labelled row of the rail. The last one carries no rule of its own. */
 function Group({ children }: { children: React.ReactNode }) {
-  return <div className="border-b border-line py-4 last:border-b-0">{children}</div>;
+  return <div className="border-b border-line py-inner last:border-b-0">{children}</div>;
 }
 
 export function Filters({ facets }: { facets: Facets }) {
@@ -34,13 +34,13 @@ export function Filters({ facets }: { facets: Facets }) {
       <Button
         variant="secondary"
         block
-        className="mb-4 justify-between lg:hidden"
+        className="mb-inner justify-between lg:hidden"
         aria-expanded={open}
         aria-controls="filters"
         onClick={() => setOpen((o) => !o)}
       >
         {open ? "Hide filters" : activeCount ? `Filters (${activeCount})` : "Filters"}
-        <Chevron direction={open ? "right" : "down"} className="border-0" />
+        <Chevron direction={open ? "right" : "down"} bare />
       </Button>
 
       <aside
@@ -49,7 +49,7 @@ export function Filters({ facets }: { facets: Facets }) {
         aria-busy={pending || undefined}
         className={`${open ? "block" : "hidden"} lg:sticky lg:top-4 lg:block lg:self-start`}
       >
-        <div className="flex items-baseline justify-between gap-3 border-b border-line-strong pb-3">
+        <div className="flex items-baseline justify-between gap-snug border-b border-line-strong pb-snug">
           <h2 className="label mb-0">Filters</h2>
           {activeCount > 0 && (
             <Button
@@ -92,7 +92,7 @@ export function Filters({ facets }: { facets: Facets }) {
 
         <Group>
           <Label>Body type</Label>
-          <div role="group" aria-label="Body type" className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Body type" className="flex flex-wrap gap-tight">
             {facets.body_types.map((b) => {
               const on = sp.get("body_type") === b.value;
               return (
@@ -130,7 +130,7 @@ export function Filters({ facets }: { facets: Facets }) {
 
         <Group>
           <Label>Price ($)</Label>
-          <div role="group" aria-label="Price ($)" className="grid grid-cols-2 gap-3">
+          <div role="group" aria-label="Price ($)" className="grid grid-cols-2 gap-inner">
             <Input
               id="f-min"
               key={`min-${minParam}`}

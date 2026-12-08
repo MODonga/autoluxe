@@ -16,7 +16,7 @@ const SORTS: [string, string][] = [
 export function ListingSort() {
   const { sp, set } = useFilterParams();
   return (
-    <label className="ml-auto flex items-baseline gap-2.5 text-eyebrow font-medium uppercase text-ink-2">
+    <label className="ml-auto flex items-baseline gap-snug text-eyebrow font-medium uppercase text-ink-2">
       Sort by
       <Select
         id="sort"

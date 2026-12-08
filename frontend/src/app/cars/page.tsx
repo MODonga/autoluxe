@@ -32,9 +32,9 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
   return (
     <>
       <Container>
-        <div className="flex flex-col items-start gap-1.5 border-b border-line-strong pt-block pb-4 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
+        <div className="flex flex-col items-start gap-tight border-b border-line-strong pt-block pb-inner sm:flex-row sm:items-end sm:justify-between sm:gap-roomy">
           <div>
-            <p className="eyebrow mb-2">New Cairo · Prices in USD</p>
+            <p className="eyebrow mb-tight">New Cairo · Prices in USD</p>
             <h1 className="font-serif text-display-2">Browse cars</h1>
           </div>
           {result && (
@@ -51,7 +51,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
 
           <div>
             {result && (
-              <div className="mb-4 flex items-baseline justify-between gap-4 border-b border-line-strong pb-3">
+              <div className="mb-inner flex items-baseline justify-between gap-inner border-b border-line-strong pb-snug">
                 {result.meta.total > 0 ? (
                   <p className="num hidden text-small text-ink-3 md:block">
                     Showing {from}–{to} of {result.meta.total}
@@ -74,7 +74,7 @@ export default async function CarsPage({ searchParams }: { searchParams: Promise
             )}
 
             {result && result.data.length > 0 && (
-              <div key={JSON.stringify(params)} className="grid grid-cols-1 gap-x-4 gap-y-7 sm:grid-cols-2 xl:grid-cols-3">
+              <div key={JSON.stringify(params)} className="grid grid-cols-1 gap-x-panel gap-y-roomy sm:grid-cols-2 xl:grid-cols-3">
                 {result.data.map((c) => <ListingCard key={c.id} car={c} />)}
               </div>
             )}
