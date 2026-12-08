@@ -1,8 +1,9 @@
 # DESIGN.md — the AutoLuxe design contract
 
 Read this before you touch a page. It is written for the agent doing page work, not for a portfolio.
-The design itself is the four approved previews: Bone ground, one warm band, one forest element,
-Instrument Serif for display, photographs full-bleed.
+The design itself is the AutoLuxe identity: Cream ground, White surfaces, one Charcoal band,
+Charcoal type, Gold used as an accent and never as a light-ground text colour, Manrope for every
+size, photographs full-bleed.
 
 ## 1. Where the design lives
 
@@ -12,68 +13,78 @@ Instrument Serif for display, photographs full-bleed.
 | `frontend/src/components/ui/` | the primitives, imported from `@/components/ui` | yes, use them |
 | `frontend/src/components/shell/` | `SiteHeader`, `SiteFooter` | **no** |
 | `frontend/src/app/layout.tsx` | fonts, skip link, `<main>`, shell mount | **no** |
-| `frontend/src/fonts/` | Instrument Serif 400 (+italic), Instrument Sans 400-700 | **no** |
+| `frontend/src/fonts/` | Manrope, one variable file (400-800) | **no** |
 
 A page never writes a hex colour, a pixel font size, a pixel radius or a box-shadow. If a value you
 need is missing, that is a gap: report it. Do not invent one, and do not add a token yourself.
 
 ## 2. Colour
 
-Six values, nothing else. Every name below is a Tailwind colour: `bg-bone`, `text-ink-2`,
-`border-line-strong`, `bg-forest`, `text-on-forest`.
+The identity names four values: Charcoal `#17191C`, Cream `#F5F3EF`, Gold `#B99A65` and White
+`#FFFFFF`. Everything else on this page is derived from them, and every name below is a Tailwind
+colour: `bg-cream`, `text-ink-2`, `border-line-strong`, `bg-charcoal`, `text-gold-deep`.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| `bone` | `#F3EDE2` | the page ground. The default background of every page. |
-| `paper` | `#FAF6EF` | a card, a summary panel, a buy box. Never a whole page. |
-| `band` | `#E7DDCB` | the one warm band on a page. |
-| `ink` | `#181510` | text, rules at full strength, the near-black band. |
-| `ink-2` | `#4E483E` | secondary text: descriptions, facts, meta. |
-| `ink-3` | `#665F54` | fine print, photo notes, disabled control text. |
-| `forest` | `#16382A` | the accent. One element per page. |
-| `forest-deep` | `#0D2419` | pressed/hover of that one element. |
-| `on-forest` | `#F7F2E7` | text on forest. |
+| `cream` | `#F5F3EF` | the page ground (identity: Cream). `bone` is a legacy alias for it. |
+| `paper` | `#FFFFFF` | a card, a summary panel, a buy box (identity: White). Never a whole page. |
+| `band` | `#EAE7E1` | the one warm band on a page. |
+| `charcoal` | `#17191C` | the footer and any `Band tone="dark"` (identity: Charcoal). |
+| `ink` | `#17191C` | text, rules at full strength, a charcoal fill. |
+| `ink-2` | `#55595F` | secondary text: descriptions, facts, meta. |
+| `ink-3` | `#62676D` | fine print, photo notes, disabled control text. |
+| `ink-hover` | `#2B2F35` | pressed and hover of a charcoal fill. |
+| `gold` | `#B99A65` | the identity's gold. **Charcoal grounds only** (6.60:1). Never text or a control edge on cream or white. |
+| `gold-deep` | `#86693A` | the light-ground form of the accent: gold text, hairlines and boundaries on cream and white. |
+| `gold-press` | `#6E5430` | pressed and hover of a gold-deep element. |
+| `on-gold` | `#17191C` | text on a gold fill. |
+| `on-dark` | `#F5F3EF` | text on the charcoal band. |
+| `on-dark-muted` | `#A8A9AE` | secondary text inside the charcoal band. |
+| `on-dark-label` | `#B0B1B6` | labels inside the charcoal band. |
 | `line` | `ink @ 15%` | decorative dividers. |
 | `line-strong` | `ink @ 34%` | structural rules, card edges, section heads. |
 | `line-control` | `ink @ 55%` | the boundary of an input, chip or button. Do not weaken it. |
-| `line-on-dark` | `bone @ 55%` | the same boundary on the near-black band, where an ink edge disappears. |
-| `on-dark-muted` | `#C9C1B2` | secondary text inside the near-black band. |
-| `on-dark-label` | `#B9B0A0` | labels inside the near-black band. |
+| `line-on-dark` | `cream @ 55%` | the same boundary on the charcoal band, where an ink edge disappears. |
 
-`ink-3` is darker than the preview. The preview value `#7D7568` measured 3.90:1 on bone and 3.38:1 on
-the warm band, under the 4.5:1 floor for small text. It was darkened until it cleared every surface.
+**The gold rule.** Gold is a light colour: 2.41:1 on cream and 2.67:1 on white, so it can never carry
+text or a control boundary on a light ground. On charcoal it is 6.60:1 and may. `scripts/contrast.mjs`
+asserts both directions: every usable pair clears its floor, and the two gold-on-light pairs stay
+under 3:1 so nobody can quietly start using them for type.
 
 Measured contrast (`node scripts/contrast.mjs` runs this table):
 
 | Pair | Ratio | Floor |
 | --- | --- | --- |
-| ink on bone | 15.62:1 | 4.5 |
-| ink-2 on bone | 7.77:1 | 4.5 |
-| ink-3 on bone | 5.41:1 | 4.5 |
-| ink-2 on band | 6.72:1 | 4.5 |
-| ink-3 on band | 4.69:1 | 4.5 |
-| ink-3 on paper | 5.85:1 | 4.5 |
-| ink-2 on paper | 8.40:1 | 4.5 |
-| forest on bone | 11.04:1 | 4.5 |
-| on-forest on forest | 11.52:1 | 4.5 |
-| on-forest on forest-deep | 14.65:1 | 4.5 |
-| bone on ink | 15.62:1 | 4.5 |
-| on-dark-muted on ink | 10.19:1 | 4.5 |
-| on-dark-label on ink | 8.48:1 | 4.5 |
-| ink-3 on band (disabled button) | 4.69:1 | 4.5 |
-| line-control on bone | 3.87:1 | 3 (1.4.11) |
-| line-control on paper | 3.96:1 | 3 (1.4.11) |
-| line-on-dark on ink | 5.44:1 | 3 (1.4.11) |
-| bone on ink (filled badge) | 15.62:1 | 4.5 |
-| ink-3 on bone (muted badge) | 5.41:1 | 4.5 |
+| ink on cream | 15.89:1 | 4.5 |
+| ink-2 on cream | 6.36:1 | 4.5 |
+| ink-3 on cream | 5.15:1 | 4.5 |
+| ink-2 on band | 5.71:1 | 4.5 |
+| ink-3 on band | 4.62:1 | 4.5 |
+| ink-3 on paper | 5.71:1 | 4.5 |
+| ink-2 on paper | 7.05:1 | 4.5 |
+| gold-deep on cream | 4.63:1 | 4.5 |
+| gold-deep on paper | 5.13:1 | 4.5 |
+| gold on charcoal | 6.60:1 | 4.5 |
+| on-gold on gold | 6.60:1 | 4.5 |
+| cream on ink (primary button, filled badge) | 15.89:1 | 4.5 |
+| on-dark on ink-hover | 12.14:1 | 4.5 |
+| cream on charcoal | 15.89:1 | 4.5 |
+| on-dark-muted on charcoal | 7.51:1 | 4.5 |
+| on-dark-label on charcoal | 8.23:1 | 4.5 |
+| line-control on cream | 3.82:1 | 3 (1.4.11) |
+| line-control on paper | 3.91:1 | 3 (1.4.11) |
+| line-on-dark on charcoal | 5.58:1 | 3 (1.4.11) |
+| gold on cream | 2.41:1 | must stay under 3: forbidden for type |
+| gold on white | 2.67:1 | must stay under 3: forbidden for type |
 
 There is **no red**. The palette has no error hue, so an error is carried by structure: the ink rule,
 the label, the message and the icon, never by colour alone.
 
 ## 3. Type
 
-Families: `font-serif` (Instrument Serif, display only) and `font-sans` (Instrument Sans, everything
-else, the default on `body`).
+One family: **Manrope**, self-hosted as a single variable file (400-800). `font-sans` is the body
+default and `font-serif` is kept as an alias onto the same family, so a display heading and body copy
+differ by size, weight and tracking, never by typeface. Headings are weight 650 (`h3`, `h4` 600).
 
 | Token | Size | Use |
 | --- | --- | --- |
@@ -141,7 +152,7 @@ Import everything from `@/components/ui`.
 
 | Name | Props that matter | Use it for |
 | --- | --- | --- |
-| `Button` | `variant`: `primary` \| `secondary` \| `dark` \| `quiet`; `size`: `md` \| `sm`; `block`; `loading`; native button props | every action. `primary` = the forest element. `dark` is the outline for a button that sits on `Band tone="dark"`, where `secondary`'s ink edge vanishes. Renders `type="button"`; pass `type="submit"` in a form. |
+| `Button` | `variant`: `primary` \| `secondary` \| `dark` \| `quiet`; `size`: `md` \| `sm`; `block`; `loading`; native button props | every action. `primary` = the page's one charcoal action. `dark` is the outline for a button that sits on `Band tone="dark"`, where `secondary`'s ink edge vanishes. Renders `type="button"`; pass `type="submit"` in a form. |
 | `ButtonLink` | same look, renders a `next/link` | navigation that must look like a button |
 | `Field` | `id`, `label`, `hint`, `error`, `required`, one child control | one labelled control. Wires `id`, `aria-invalid`, `aria-describedby` into the child for you. |
 | `Label` | `htmlFor` | labelling a group (a row of chips, a slider) that has no single input |
@@ -152,7 +163,7 @@ Import everything from `@/components/ui`.
 | `Band` | `tone`: `warm` \| `dark` \| `bone`; `innerClassName` | a full-width band, content already in the gutter |
 | `SectionHeading` | `title`, `eyebrow`, `aside`, `as` (default `h2`), `size`: `page` \| `section` \| `column` | the heading furniture of a section. `page` is the display-3 page head, `section` steps down for a heading under it, `column` is a panel or column head. Do not reach for a plain `h2` with a size utility instead. |
 | `Price` | `cents`, `precision`: `whole` \| `cents`, `size`: `lg` \| `md` \| `sm` \| `xs` | any money on the page. `xs` is a ledger line, not a headline. |
-| `Badge` | `variant`: `solid` (on a photo) \| `outlined` (default status chip) \| `filled` (settled) \| `muted` (expired, cancelled) | condition, reservation, order status. The chip sets its own on-fill colour, so never pass a colour to a badge: `filled` is bone on ink at 15.62:1, `muted` is ink-3 at 5.41:1 on bone. A state that is finished should not be the same outline as one still in flight. `line` is **removed, not renamed**: it was the outlined chip, and a chip over a photograph used it and rendered ink on an image. The build now makes the caller choose `solid` or `outlined`. |
+| `Badge` | `variant`: `solid` (on a photo) \| `outlined` (default status chip) \| `filled` (settled) \| `muted` (expired, cancelled) | condition, reservation, order status. The chip sets its own on-fill colour, so never pass a colour to a badge: `filled` is cream on ink at 15.89:1, `muted` is ink-3 at 5.15:1 on cream. A state that is finished should not be the same outline as one still in flight. `line` is **removed, not renamed**: it was the outlined chip, and a chip over a photograph used it and rendered ink on an image. The build now makes the caller choose `solid` or `outlined`. |
 | `Chevron` | `direction`: `right` \| `down`; `bare` | the arrow that closes a card or row. Bordered by default; `bare` for a pager's Next or a disclosure toggle, so you never strip the box with `border-0`. Decorative, inside the link. |
 | `EmptyState` | `title`, `copy`, `action` | nothing to show. Always says what to do next. |
 | `ErrorState` | `title`, `copy`, `action` | a failed load or a rejected form. `role="alert"`. |
@@ -186,8 +197,9 @@ top of them.
 
 ## 7. Rules you must not break
 
-1. **One forest element per page.** That is one `Button variant="primary"`, or the pressed filter chip
-   on a listing. Not both. The header and footer never use forest, so it is always the page's.
+1. **One primary action per page.** That is one `Button variant="primary"` (a charcoal fill), or the
+   pressed filter chip on a listing. Not both. Gold is an accent, not an action: hairlines, labels and
+   the charcoal band, never a large fill on a light page.
 2. **Photographs are full-bleed.** Edge to edge, no card around them, no radius, no border, no shadow,
    no gradient overlay. Two inset photos are allowed and only these two: a listing card's `16:10`
    crop, and the car photo in an order summary at 96px, because the buyer is confirming which car
@@ -234,7 +246,9 @@ The pages that have not been restyled yet still use `.btn-primary`, `.btn-ghost`
 `.label`, `.price`, `.glass`, `.skeleton`, `.tnum`. They all resolve onto the palette above, so an
 unstyled page still looks right and still passes contrast. Replace them with the primitives as you
 touch a page; do not copy them into new work. `text-muted`, `text-accent`, `bg-surface2`,
-`text-danger` are aliases of `ink-2`, `forest`, `band`, `ink`.
+`text-danger` are aliases of `ink-2`, `gold-deep`, `band`, `ink`. `bone` is an alias of `cream`, and
+`forest`, `forest-deep`, `on-forest` are the pre-identity accent names: they now resolve onto
+`gold-deep`, `gold-press` and white, so an unrestyled page keeps its contrast.
 
 `<Badge variant="line">` no longer compiles. Use `solid` on a photograph and `outlined` on paper or
 band; `filled` for a settled state and `muted` for a dead one.

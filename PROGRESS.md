@@ -121,3 +121,22 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - `e2e/ui-quality.js`: 18 pages x 2 viewports (1280, 390) x 10 checks = 340 checks, 0 failed on `594873c`, axe-core included. Ran in two halves: home, cars, car-detail, login, register, contact, photo-credits (7 pages, 140 checks); checkout, favorites, orders, test-drives, not-found, admin, admin-cars, admin-orders, admin-inquiries, admin-security (10 pages, 200 checks).
 - Also green on `594873c`: `run`, `run2`, `ui-audit`, `twofa`; 70 PHPUnit tests / 638 assertions; PHPStan level 7, 0 errors; tsc, eslint, production build; `check-classes` 368 of 368.
 - Archive re-cut from `594873c`: 15,718,795 bytes, 481 tracked files, no vendor, `node_modules` or build output.
+
+## Dec 9: the AutoLuxe identity applied
+- Tokens: Cream `#F5F3EF` ground, White surfaces, Charcoal `#17191C`, Gold `#B99A65`, plus one derived
+  `gold-deep` `#86693A` for text and boundaries on light grounds. Gold measures 2.41:1 on cream and
+  2.67:1 on white, so it is charcoal-only; `scripts/contrast.mjs` now asserts both the floors and that
+  gold-on-light stays under 3:1.
+- Type: Manrope, one self-hosted variable file (400-800), replacing Instrument Serif and Instrument
+  Sans. `font-serif` is an alias onto Manrope so display and body differ by size and weight only.
+- Home page rebuilt to the identity: "Find your next drive." with the brand / model / price search as a
+  plain GET form, a brands row, then car of the week, three cards, the also-on-the-lot rows, body
+  types, the twelve checks and the finance band.
+- Shell: charcoal footer with a gold hairline and gold column labels; charcoal bands take gold labels.
+  The footer's watermark wordmark was failing axe at 1.59:1 and is now 3.16:1.
+- New page: `/compare` (identity page 05). Two or three cars side by side on price and twelve spec
+  rows, a lowest-price badge, add and remove by query string, so it works with no client state and the
+  URL is shareable. Entry points: the header nav and "Compare with another car" in a car's buy box.
+- Listing card titles get a fixed two-line box so price rows line up across a row; the checkout submit
+  is the page's primary action rather than a secondary outline.
+- `e2e/ui-quality.js` now walks 20 pages: 400 checks at 1280 and 390.
