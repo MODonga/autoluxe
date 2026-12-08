@@ -1,8 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { call, ClientApiError } from "@/lib/client-api";
+import { Button, ButtonLink, Card, Field, Input } from "@/components/ui";
 
 export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: string; loggedIn: boolean }) {
   const router = useRouter();
@@ -32,25 +32,53 @@ export function TestDriveForm({ carId, slug, loggedIn }: { carId: number; slug: 
 
   const fmt = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   return (
-    <div className="card p-6">
-      <h2 className="font-display text-lg font-semibold">Book a test drive</h2>
-      <div className="mt-4"><label className="label" htmlFor="td-date">Date</label><input id="td-date" type="date" min={today} className="input" value={date} onChange={(e) => pickDate(e.target.value)} /></div>
+    <Card className="px-5 pt-5 pb-6">
+      <h2 className="font-serif text-display-5">Book a test drive</h2>
+      <div className="mt-3.5">
+        <Field id="td-date" label="Date">
+          <Input type="date" min={today} value={date} onChange={(e) => pickDate(e.target.value)} />
+        </Field>
+      </div>
       {date && (
-        <div className="mt-4">
-          <p className="label" id="td-times">Available times (Mon-Sat, 9:00-18:00)</p>
-          {slots.length === 0 ? <p className="text-sm text-muted">No slots left on this day.</p> : (
-            <div className="grid grid-cols-4 gap-2">{slots.map((s) => (
-              <button key={s} onClick={() => setSlot(s)} className={`rounded-lg border py-2 text-xs transition-colors ${slot === s ? "border-fg bg-fg text-bg" : "border-line hover:border-muted"}`}>{fmt(s)}</button>
-            ))}</div>
+        <div className="mt-3.5">
+          <p className="text-eyebrow font-medium uppercase text-ink-2" id="td-times">Available times (Mon-Sat, 9:00-18:00)</p>
+          {slots.length === 0 ? (
+            <p className="mt-2 text-caption text-ink-3">No slots left on this day.</p>
+          ) : (
+            <div className="mt-2 grid grid-cols-4 gap-1.5" role="group" aria-labelledby="td-times">
+              {slots.map((s) => (
+                <Button
+                  key={s}
+                  type="button"
+                  size="sm"
+                  aria-pressed={slot === s}
+                  onClick={() => setSlot(s)}
+                  className="aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-bone"
+                >
+                  {fmt(s)}
+                </Button>
+              ))}
+            </div>
           )}
         </div>
       )}
       {loggedIn ? (
-        <button className="btn btn-ghost mt-5 w-full" disabled={busy || !slot} onClick={submit}>{busy ? "Booking…" : "Request test drive"}</button>
+        <Button variant="secondary" block className="mt-4" disabled={!slot} loading={busy} onClick={submit}>
+          {busy ? "Booking…" : "Request test drive"}
+        </Button>
       ) : (
-        <Link href={`/login?next=/cars/${slug}`} className="btn btn-ghost mt-5 w-full">Sign in to book a test drive</Link>
+        <ButtonLink href={`/login?next=/cars/${slug}`} variant="secondary" block className="mt-4">
+          Sign in to book a test drive
+        </ButtonLink>
       )}
-      {msg && <p role="status" className={`mt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-danger"}`}>{msg.text}</p>}
-    </div>
+      {msg && (
+        <p
+          role="status"
+          className={msg.ok ? "mt-3 text-caption text-ink-2" : "mt-3 border-l-2 border-ink pl-2.5 text-caption text-ink"}
+        >
+          {msg.text}
+        </p>
+      )}
+    </Card>
   );
 }

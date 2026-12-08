@@ -1,5 +1,4 @@
 "use client";
-import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { call, ClientApiError } from "@/lib/client-api";
@@ -27,17 +26,25 @@ export function FavoriteButton({ carId, slug, initial }: { carId: number; slug: 
   }
 
   return (
-    <motion.button
-      whileTap={{ scale: 0.8 }}
+    <button
+      type="button"
       onClick={toggle}
       aria-label={on ? "Remove from favorites" : "Save to favorites"}
       aria-pressed={on}
-      className="glass grid h-9 w-9 place-items-center rounded-full"
+      className="grid size-7 place-items-center rounded-hairline border border-line-strong bg-paper text-ink transition-colors hover:border-ink active:translate-y-px"
       data-car={carId}
     >
-      <motion.svg key={String(on)} initial={{ scale: 0.6 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 500, damping: 15 }} width="18" height="18" viewBox="0 0 24 24" fill={on ? "var(--star)" : "none"} stroke={on ? "var(--star)" : "currentColor"} strokeWidth="2">
-        <path d="M12 21s-7-4.6-9.3-9.1C1 8.6 3 5 6.5 5c2 0 3.5 1.1 5.5 3 2-1.9 3.5-3 5.5-3C21 5 23 8.6 21.3 11.9 19 16.4 12 21 12 21z" />
-      </motion.svg>
-    </motion.button>
+      <svg
+        width="14"
+        height="14"
+        viewBox="0 0 16 16"
+        fill={on ? "currentColor" : "none"}
+        stroke="currentColor"
+        strokeWidth="1.2"
+        aria-hidden="true"
+      >
+        <path d="M8 13.6S1.6 9.9 1.6 5.7A3.3 3.3 0 0 1 8 4.1a3.3 3.3 0 0 1 6.4 1.6c0 4.2-6.4 7.9-6.4 7.9z" strokeLinejoin="round" />
+      </svg>
+    </button>
   );
 }

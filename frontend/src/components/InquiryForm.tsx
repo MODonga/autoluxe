@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { call, ClientApiError } from "@/lib/client-api";
+import { Button, Card, Field, Input, Textarea } from "@/components/ui";
 
 export function InquiryForm({ carId }: { carId?: number }) {
   const [f, setF] = useState({ name: "", email: "", message: "" });
@@ -15,17 +16,29 @@ export function InquiryForm({ carId }: { carId?: number }) {
       setState("ok"); setF({ name: "", email: "", message: "" });
     } catch (err) { setState("idle"); if (err instanceof ClientApiError && err.errors) setErrs(err.errors); }
   }
-  const field = (k: "name" | "email") => (
-    <div><label className="label capitalize" htmlFor={`iq-${k}`}>{k}</label><input id={`iq-${k}`} name={k} autoComplete={k === "email" ? "email" : k === "name" ? "name" : "off"} className="input" type={k === "email" ? "email" : "text"} required value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />{errs[k] && <p className="mt-1 text-xs text-danger">{errs[k][0]}</p>}</div>
+  if (state === "ok") return (
+    <Card className="px-5 pt-5 pb-6">
+      <p role="status" className="text-body-sm text-ink">Thanks! We will reply within one business day.</p>
+    </Card>
   );
-  if (state === "ok") return <div className="card p-6 text-emerald-700">Thanks! We will reply within one business day.</div>;
   return (
-    <form onSubmit={submit} className="card space-y-4 p-6">
-      <h2 className="font-display text-lg font-semibold">Ask a question</h2>
-      <div className="grid gap-4 sm:grid-cols-2">{field("name")}{field("email")}</div>
-      <div><label className="label" htmlFor="iq-msg">Message</label><textarea id="iq-msg" name="message" className="input min-h-28" required minLength={10} maxLength={2000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />{errs.message && <p className="mt-1 text-xs text-danger">{errs.message[0]}</p>}</div>
-      <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
-      <button className="btn btn-primary" disabled={state === "busy"}>{state === "busy" ? "Sending…" : "Send message"}</button>
-    </form>
+    <Card className="px-5 pt-5 pb-6">
+      <form onSubmit={submit} className="space-y-3.5">
+        <h2 className="font-serif text-display-5">Ask a question</h2>
+        <Field id="iq-name" label="Name" error={errs.name?.[0]} required>
+          <Input name="name" autoComplete="name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        </Field>
+        <Field id="iq-email" label="Email" error={errs.email?.[0]} required>
+          <Input name="email" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        </Field>
+        <Field id="iq-msg" label="Message" error={errs.message?.[0]} required>
+          <Textarea name="message" minLength={10} maxLength={2000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} />
+        </Field>
+        <input tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px]" value={hp} onChange={(e) => setHp(e.target.value)} name="website" />
+        <Button type="submit" variant="secondary" loading={state === "busy"}>
+          {state === "busy" ? "Sending…" : "Send message"}
+        </Button>
+      </form>
+    </Card>
   );
 }
