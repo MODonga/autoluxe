@@ -27,17 +27,22 @@ async function signIn(page, base, { email, password, next = '/', attempts = 3, u
     await page.type('#password', password);
     try {
       // A successful sign-in either navigates or stops on a screen the caller expected, such as
-      // the two-step challenge. Without `until`, only navigation counts.
-      const navigated = page
-        .waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 })
-        .then(() => true)
-        .catch(() => false);
-      const stopped = until
-        ? page.waitForFunction(until, { timeout: 20000 }).then(() => true).catch(() => false)
-        : Promise.resolve(false);
+      // the two-step challenge. Without `until`, only navigation counts. The first true answer
+      // wins; false only when every candidate has come back false.
+      const candidates = [
+        page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }).then(() => true).catch(() => false),
+      ];
+      if (until) {
+        candidates.push(page.waitForFunction(until, { timeout: 20000 }).then(() => true).catch(() => false));
+      }
+      const firstTrue = new Promise((resolve) => {
+        let remaining = candidates.length;
+        for (const c of candidates) {
+          c.then((v) => { if (v) resolve(true); else if (--remaining === 0) resolve(false); });
+        }
+      });
       await page.click('button.btn-primary');
-      const [ok] = await Promise.all([Promise.race([navigated, stopped]), new Promise((r) => setTimeout(r, 0))]);
-      if (ok) return true;
+      if (await firstTrue) return true;
       throw new Error('no navigation and no expected screen');
     } catch (e) {
       const text = await page
