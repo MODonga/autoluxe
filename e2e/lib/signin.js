@@ -4,9 +4,11 @@
 // moment is undone by the hydration render, the click then submits an empty form, the client-side
 // validation stops the submit and nothing navigates. So: wait for the form, type, click, and retry.
 // Every miss prints the page text, so a genuine login failure is still visible in the log.
+// `until` names a screen that counts as a successful stop, for suites where the password alone
+// is supposed to land on the two-step challenge rather than on the page behind it.
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function signIn(page, base, { email, password, next = '/', attempts = 3 } = {}) {
+async function signIn(page, base, { email, password, next = '/', attempts = 3, until = null } = {}) {
   const misses = [];
   for (let attempt = 1; attempt <= attempts; attempt++) {
     await page.goto(`${base}/login?next=${next}`, { waitUntil: 'networkidle0' });
@@ -24,11 +26,19 @@ async function signIn(page, base, { email, password, next = '/', attempts = 3 } 
     await page.type('#email', email);
     await page.type('#password', password);
     try {
-      await Promise.all([
-        page.waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 }),
-        page.click('button.btn-primary'),
-      ]);
-      return true;
+      // A successful sign-in either navigates or stops on a screen the caller expected, such as
+      // the two-step challenge. Without `until`, only navigation counts.
+      const navigated = page
+        .waitForNavigation({ waitUntil: 'networkidle0', timeout: 20000 })
+        .then(() => true)
+        .catch(() => false);
+      const stopped = until
+        ? page.waitForFunction(until, { timeout: 20000 }).then(() => true).catch(() => false)
+        : Promise.resolve(false);
+      await page.click('button.btn-primary');
+      const [ok] = await Promise.all([Promise.race([navigated, stopped]), new Promise((r) => setTimeout(r, 0))]);
+      if (ok) return true;
+      throw new Error('no navigation and no expected screen');
     } catch (e) {
       const text = await page
         .evaluate(() => document.body.innerText.replace(/\s+/g, ' ').slice(0, 200))

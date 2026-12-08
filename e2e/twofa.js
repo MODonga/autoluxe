@@ -53,8 +53,11 @@ function totp(secret, at = Date.now()) {
     if (!b) throw new Error('no button: ' + t);
     b.click();
   }, text);
+  // After enrolment the password alone is supposed to stop on the two-step screen, so that stop is
+  // an expected outcome, not a failed sign-in. Without this the helper retried it three times.
+  const atTwoStep = () => /Two-step verification/i.test(document.body.innerText);
   const signIn = async () => {
-    await signInAs(page, BASE, { email: 'admin@autoluxe.test', password: 'Admin#Pass2026', next: '/admin' });
+    await signInAs(page, BASE, { email: 'admin@autoluxe.test', password: 'Admin#Pass2026', next: '/admin', until: atTwoStep });
     await sleep(600);
   };
 
