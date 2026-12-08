@@ -24,6 +24,7 @@ class TestDriveController extends Controller
 
     public function store(TestDriveRequest $request): JsonResponse
     {
+        /** @var Car $car */
         $car = Car::published()->findOrFail($request->car_id);
         $at = Carbon::parse($request->scheduled_at)->second(0)->minute((int) (floor(Carbon::parse($request->scheduled_at)->minute / 30) * 30));
 

@@ -114,7 +114,8 @@ class OrderService
                 return $order;
             }
 
-            $this->transition($order, OrderStatus::Paid, auth()->id(), 'Deposit paid');
+            $actor = auth()->id();
+            $this->transition($order, OrderStatus::Paid, $actor === null ? null : (int) $actor, 'Deposit paid');
             $order->update(['paid_at' => now(), 'expires_at' => null]);
 
             return $order;

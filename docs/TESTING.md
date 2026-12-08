@@ -27,7 +27,7 @@ horizontal overflow at 320/390/768/1280, and a visible focus ring on the first c
 `scripts/check-classes.mjs` proves every Tailwind class used in `frontend/src` resolves in the built CSS.
 
 ## Static checks
-`composer analyse` in `backend/` runs PHPStan 2 with Larastan 3.16 at level 6 over `app/` and `routes/`.
+`composer analyse` in `backend/` runs PHPStan 2 with Larastan 3.16 at level 7 over `app/` and `routes/`.
 Result on this commit: **0 errors**, with no baseline file and no inline `@phpstan-ignore`.
 The code carries real type information instead of suppressions: `@property` docblocks on every model
 (so `status` is `OrderStatus`, `published_at` is a date, relations are typed), `BelongsTo<Car, $this>`-style

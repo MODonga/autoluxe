@@ -18,6 +18,10 @@ class Totp
     /** 160-bit secret, the size RFC 4226 recommends for HMAC-SHA1. */
     public function generateSecret(int $bytes = 20): string
     {
+        if ($bytes < 1) {
+            throw new InvalidArgumentException('Secret length must be at least one byte.');
+        }
+
         return $this->base32Encode(random_bytes($bytes));
     }
 
@@ -30,7 +34,7 @@ class Totp
 
         $out = '';
         foreach (str_split($bits, 5) as $chunk) {
-            $out .= self::ALPHABET[bindec(str_pad($chunk, 5, '0', STR_PAD_RIGHT))];
+            $out .= self::ALPHABET[(int) bindec(str_pad($chunk, 5, '0', STR_PAD_RIGHT))];
         }
 
         return $out;
@@ -55,7 +59,7 @@ class Totp
         $out = '';
         foreach (str_split($bits, 8) as $byte) {
             if (strlen($byte) === 8) {
-                $out .= chr(bindec($byte));
+                $out .= chr((int) bindec($byte));
             }
         }
 

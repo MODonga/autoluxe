@@ -170,7 +170,8 @@ class User extends Authenticatable
 
     public function recoveryCodesLeft(): int
     {
-        return count($this->two_factor_recovery_codes ?? []);
+        // encrypted:array returns an array at runtime; the cast keeps this honest either way.
+        return count((array) $this->two_factor_recovery_codes);
     }
 
     private function normaliseRecoveryCode(string $code): string

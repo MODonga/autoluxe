@@ -54,7 +54,7 @@ Scope: the API and the web app in this repository, as of Dec 5, 2026. Method: co
 | Low open | 0 (DEP-06 fixed by docs/audit/dependencies.md) |
 | Test that proves each fix | `tests/Feature/SecurityStandardTest.php` — one test per item that changed code |
 | Evidence | `docs/audit/2026-12-07/` (route inventory, probes before, probes after) |
-| Re-run after the fixes | 7 December 2026, same day: 66 PHPUnit tests / 616 assertions on SQLite and on MySQL 8.4.6, PHPStan level 6 clean, browser suites green. Final state on `f2b1078`: 70 tests / 638 assertions on SQLite and MySQL 8.4.6, PHPStan level 6 still clean |
+| Re-run after the fixes | 7 December 2026, same day: 66 PHPUnit tests / 616 assertions on SQLite and on MySQL 8.4.6, PHPStan level 7 clean, browser suites green. Final state on `f2b1078`: 70 tests / 638 assertions on SQLite and MySQL 8.4.6, PHPStan level 7 clean |
 
 Residuals, stated rather than hidden:
 

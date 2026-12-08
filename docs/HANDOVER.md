@@ -83,7 +83,7 @@ Every line below was run on this code, not assumed.
 | Backend test suite (`php artisan test`) | 70 tests, 638 assertions, all passing on SQLite |
 | Same suite on Oracle MySQL 8.4.6 | passing |
 | Concurrency: 12 parallel reservations of one car | 1 success, 11 rejections, exactly one order in the database |
-| Static analysis (`composer analyse`) | PHPStan 2 + Larastan, level 6, 0 errors, no baseline and no inline ignores |
+| Static analysis (`composer analyse`) | PHPStan 2 + Larastan, level 7, 0 errors, no baseline and no inline ignores |
 | Browser end-to-end (`./scripts_e2e.sh`) | full customer and admin journeys in Chrome, plus a console-error guard |
 | Admin two-factor (`e2e/twofa.sh`) | 15 checks: enrol, sign in with a code, refuse a wrong code, disable |
 | UI audit (`e2e/ui-audit.js`) | 16 routes, widths 320/390/768/1280, no overflow, focus ring, no console errors |

@@ -10,7 +10,8 @@ class CarRequest extends FormRequest
     /** @return array<string, mixed> */
     public function rules(): array
     {
-        $id = $this->route('car')?->id;
+        $bound = $this->route('car');
+        $id = $bound instanceof \App\Models\Car ? $bound->id : null;
         $req = $this->isMethod('post') ? 'required' : 'sometimes';
 
         return [
