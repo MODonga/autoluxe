@@ -48,6 +48,9 @@ const pairs = [
   ["ink-3", "band", 4.5, "disabled button text on its surface"],
   ["line-control", "bone", 3, "control boundary on bone (1.4.11)"],
   ["line-control", "paper", 3, "control boundary on a card (1.4.11)"],
+  ["line-on-dark", "ink", 3, "control boundary on the near-black band (1.4.11)"],
+  ["bone", "ink", 4.5, "filled badge text on its ink fill (badge-filled)"],
+  ["ink-3", "bone", 4.5, "muted badge text and edge on bone (badge-muted)"],
 ];
 
 let failed = 0;

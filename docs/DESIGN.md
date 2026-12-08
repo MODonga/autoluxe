@@ -36,6 +36,7 @@ Six values, nothing else. Every name below is a Tailwind colour: `bg-bone`, `tex
 | `line` | `ink @ 15%` | decorative dividers. |
 | `line-strong` | `ink @ 34%` | structural rules, card edges, section heads. |
 | `line-control` | `ink @ 55%` | the boundary of an input, chip or button. Do not weaken it. |
+| `line-on-dark` | `bone @ 55%` | the same boundary on the near-black band, where an ink edge disappears. |
 | `on-dark-muted` | `#C9C1B2` | secondary text inside the near-black band. |
 | `on-dark-label` | `#B9B0A0` | labels inside the near-black band. |
 
@@ -62,6 +63,9 @@ Measured contrast (`node scripts/contrast.mjs` runs this table):
 | ink-3 on band (disabled button) | 4.69:1 | 4.5 |
 | line-control on bone | 3.87:1 | 3 (1.4.11) |
 | line-control on paper | 3.96:1 | 3 (1.4.11) |
+| line-on-dark on ink | 5.44:1 | 3 (1.4.11) |
+| bone on ink (filled badge) | 15.62:1 | 4.5 |
+| ink-3 on bone (muted badge) | 5.41:1 | 4.5 |
 
 There is **no red**. The palette has no error hue, so an error is carried by structure: the ink rule,
 the label, the message and the icon, never by colour alone.
@@ -81,6 +85,7 @@ else, the default on `body`).
 | `text-price-1` | clamp(32 → 40px) | the price in a buy box |
 | `text-price-2` | clamp(22 → 28px) | a card price |
 | `text-price-3` | clamp(18 → 22px) | a compact price, a list row |
+| `text-price-4` | 13px | a ledger line: vehicle price, sales tax, documentation fee, amount financed |
 | `text-lede` | clamp(15 → 17px) | the paragraph under a page title |
 | `text-body` | 16px | body copy (the `body` default) |
 | `text-body-sm` | 14.5px | form values, dense body copy |
@@ -93,13 +98,34 @@ else, the default on `body`).
 Display sizes carry their own line-height and letter-spacing, so `text-display-3` is enough. Never
 set a font size in px, and never combine two sizes in one element.
 
-Money always uses `Price` (tabular figures, `-0.03em`). Whole dollars on cards and detail, cents in
-the order summary. Never format money by hand.
+Money always uses `Price` (tabular figures). `size` picks the step: `lg` the buy box, `md` a card,
+`sm` a compact row, `xs` a ledger line in the order summary or the finance calculator. Whole dollars
+on cards and detail, cents in the order summary. A column of prices has to line up on the digit, so
+never format money by hand and never put a price in a plain span.
 
 ## 4. Space, radius, borders, elevation, motion
 
-- `p-pad` / `px-pad` — the page gutter (`--spacing-pad`). `gap-gutter` — the grid gap.
-  `py-section` — the padding inside a band. `py-block` — rhythm between blocks in a page.
+Ten spacing tokens, and every gap on a page comes from one of them. Nothing in between is a design
+decision, so nothing in between is a choice you get to make.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `pad` | clamp(20 → 44px) | the page gutter (`px-pad`; `Container` already applies it) |
+| `gutter` | clamp(20 → 32px) | the gap between grid columns (`gap-gutter`) |
+| `section` | clamp(40 → 68px) | the padding inside a band (`py-section`; `Band` already applies it) |
+| `block` | clamp(22 → 34px) | rhythm between blocks inside a page (`py-block`) |
+| `roomy` | 30px | between blocks inside a panel or a column |
+| `panel` | 22px | panel and card padding at ≥760px |
+| `card` | 18px | card padding below 760px |
+| `inner` | 13px | between rows inside a card or panel |
+| `snug` | 9px | a label and its value; the space under a rule |
+| `tight` | 6px | between items that belong together: icon + text, badge + badge |
+
+The Tailwind numeric scale (`gap-2`, `py-4`, `mt-2.5`) is **not** a spacing decision. Below the page
+level it is the wrong answer by default: use the six steps above. Reach for a numeric utility only
+for a one-off optical nudge you cannot express with them, and never for structure or padding inside a
+card.
+
 - `max-w-page` — the page measure (1320px). `Container` gives you gutter + measure at once.
 - Radius: `rounded-control` (2px) on a button or a chip, `rounded-hairline` (1px) on a badge.
   Everything else is square. `rounded-lg`, `rounded-xl` and friends are aliased down to 2px on
@@ -115,7 +141,7 @@ Import everything from `@/components/ui`.
 
 | Name | Props that matter | Use it for |
 | --- | --- | --- |
-| `Button` | `variant`: `primary` \| `secondary` \| `quiet`; `size`: `md` \| `sm`; `block`; `loading`; native button props | every action. `primary` = the forest element. Renders `type="button"`; pass `type="submit"` in a form. |
+| `Button` | `variant`: `primary` \| `secondary` \| `dark` \| `quiet`; `size`: `md` \| `sm`; `block`; `loading`; native button props | every action. `primary` = the forest element. `dark` is the outline for a button that sits on `Band tone="dark"`, where `secondary`'s ink edge vanishes. Renders `type="button"`; pass `type="submit"` in a form. |
 | `ButtonLink` | same look, renders a `next/link` | navigation that must look like a button |
 | `Field` | `id`, `label`, `hint`, `error`, `required`, one child control | one labelled control. Wires `id`, `aria-invalid`, `aria-describedby` into the child for you. |
 | `Label` | `htmlFor` | labelling a group (a row of chips, a slider) that has no single input |
@@ -124,10 +150,10 @@ Import everything from `@/components/ui`.
 | `Textarea` | native textarea props | multi-line text |
 | `Card` | `flat` | a paper panel with a hairline edge |
 | `Band` | `tone`: `warm` \| `dark` \| `bone`; `innerClassName` | a full-width band, content already in the gutter |
-| `SectionHeading` | `title`, `eyebrow`, `aside`, `as` (default `h2`) | the heading furniture of a section |
-| `Price` | `cents`, `precision`: `whole` \| `cents`, `size`: `lg` \| `md` \| `sm` | any money on the page |
-| `Badge` | `variant`: `solid` (on a photo) \| `line` (a status chip) | condition, reservation, order status |
-| `Chevron` | `direction`: `right` \| `down` | the bordered arrow that closes a card or row. Decorative, inside the link. |
+| `SectionHeading` | `title`, `eyebrow`, `aside`, `as` (default `h2`), `size`: `page` \| `section` \| `column` | the heading furniture of a section. `page` is the display-3 page head, `section` steps down for a heading under it, `column` is a panel or column head. Do not reach for a plain `h2` with a size utility instead. |
+| `Price` | `cents`, `precision`: `whole` \| `cents`, `size`: `lg` \| `md` \| `sm` \| `xs` | any money on the page. `xs` is a ledger line, not a headline. |
+| `Badge` | `variant`: `solid` (on a photo) \| `outlined` (default status chip) \| `filled` (settled) \| `muted` (expired, cancelled); `line` is the old name for `outlined` | condition, reservation, order status. The chip sets its own on-fill colour, so never pass a colour to a badge: `filled` is bone on ink at 15.62:1, `muted` is ink-3 at 5.41:1 on bone. A state that is finished should not be the same outline as one still in flight. |
+| `Chevron` | `direction`: `right` \| `down`; `bare` | the arrow that closes a card or row. Bordered by default; `bare` for a pager's Next or a disclosure toggle, so you never strip the box with `border-0`. Decorative, inside the link. |
 | `EmptyState` | `title`, `copy`, `action` | nothing to show. Always says what to do next. |
 | `ErrorState` | `title`, `copy`, `action` | a failed load or a rejected form. `role="alert"`. |
 | `Container` | `className` | the page gutter and measure |
@@ -163,7 +189,9 @@ top of them.
 1. **One forest element per page.** That is one `Button variant="primary"`, or the pressed filter chip
    on a listing. Not both. The header and footer never use forest, so it is always the page's.
 2. **Photographs are full-bleed.** Edge to edge, no card around them, no radius, no border, no shadow,
-   no gradient overlay. A listing card's `16:10` crop is the only inset photo.
+   no gradient overlay. Two inset photos are allowed and only these two: a listing card's `16:10`
+   crop, and the car photo in an order summary at 96px, because the buyer is confirming which car
+   they bought. The order-summary photo is an exception, not a licence for thumbnails elsewhere.
 3. **No new colour.** If a state needs a colour that is not in section 2, it is a structure problem.
 4. **No new font size.** If a size is missing, use the nearest one in section 3.
 5. **No shadow, no gradient, no glass, no rounded-everything.** Elevation is a border. Glassmorphism,
@@ -178,6 +206,12 @@ top of them.
     `outline: none`.
 11. **Do not change behaviour.** Routes, API calls, form logic, validation and money rules are not
     design. Restyle them, do not rewrite them.
+12. **Never write a `var(--…)` by hand** in a class or an attribute. A mistyped var reference is not
+    an error the build catches: the declaration is dropped, the element inherits its parent's colour
+    and it looks like a design choice. `text-[color:var(--on-accent)]` painted a chip forest on
+    forest at 1.42:1 because the real name is `--color-on-accent`; `var(--star)` did the same to two
+    components. Use the utility (`text-on-accent`, `bg-forest`) or the primitive, and if a value has
+    no utility, that is a gap to report.
 
 ## 8. States
 
@@ -190,7 +224,7 @@ Every interactive thing has these, and each one is visible:
 | active | `translate-y-px` on buttons, built into `.btn` |
 | disabled | `.btn:disabled` gives `bg-band`, `text-ink-3`, a `line-control` edge. Never `opacity` on text: the contrast gate measures disabled text too. |
 | invalid | `<Field error="...">` sets `aria-invalid` and the 2px ink underline; the message sits in `.field-error` with a 2px ink rule |
-| loading | `Button loading` adds the spinner and `aria-busy`; blocks use `.skeleton`, never a spinner in the middle of a page |
+| loading | `Button loading` adds the spinner and `aria-busy`; blocks use `.skeleton`, never a spinner in the middle of a page. A loading *region* is marked `aria-busy` and gets a hairline, never a dimmed region: dimming drops `ink-3` text under the contrast floor, so an opacity dim is not available to you |
 | empty | `EmptyState` |
 | error | `ErrorState` (form-level) or `Field error` (field-level) |
 
@@ -209,7 +243,10 @@ cd frontend && npx tsc --noEmit && npm run lint && npm run build && node ../scri
 node ../scripts/contrast.mjs
 ```
 
-`check-classes.mjs` fails on a Tailwind class that resolves to nothing. The browser gate
+`check-classes.mjs` fails on a Tailwind class that resolves to nothing, and on any `var(--x)` whose
+`--x` is not declared in `globals.css` (a font variable counts if `next/font` declares it). That
+second half exists because three separate components shipped a mistyped var reference: nothing threw,
+the element inherited a plausible colour and the page looked right. The browser gate
 (`e2e/ui-quality.js`, run by CI) walks every page at 1280 and 390 with axe-core against WCAG 2.1 A/AA
 and fails on a contrast miss, a missing focus ring, a missing label, an image without dimensions or
 alt text, or an overflowing page. If the palette is the problem, the palette is what gets fixed.
