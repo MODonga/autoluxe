@@ -20,8 +20,8 @@ export function CarCard({ car, index = 0 }: { car: Car; index?: number }) {
         <div className="relative aspect-[16/10] overflow-hidden bg-surface2">
           <CarPhoto brand={car.brand} model={car.model} label={car.title} className="card-zoom h-full" />
           <div className="absolute left-3 top-3 flex gap-2">
-            <Badge>{car.condition}</Badge>
-            {car.status === "reserved" && <Badge>Reserved</Badge>}
+            <Badge variant="solid" className="border border-line-control">{car.condition}</Badge>
+            {car.status === "reserved" && <Badge variant="solid" className="border border-line-control">Reserved</Badge>}
           </div>
           <div className="absolute right-3 top-3"><FavoriteButton carId={car.id} slug={car.slug} initial={car.is_favorite} /></div>
         </div>
