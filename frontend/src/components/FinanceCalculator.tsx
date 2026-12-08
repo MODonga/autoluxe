@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { call } from "@/lib/client-api";
-import { money, money2 } from "@/lib/format";
+import { money } from "@/lib/format";
+import { Field, Input, Label, Price, Select } from "@/components/ui";
 
 export function FinanceCalculator({ slug, price }: { slug: string; price: number }) {
   const [down, setDown] = useState(Math.round(price / 100 / 5 / 500) * 500);
@@ -21,18 +22,37 @@ export function FinanceCalculator({ slug, price }: { slug: string; price: number
   }, [slug, down, months, apr]);
 
   return (
-    <div className="card p-6">
-      <h3 className="font-display text-lg font-semibold">Estimate your payment</h3>
-      <div className="mt-4 grid gap-4 sm:grid-cols-3">
-        <div><label className="label" htmlFor="fin-down">Down payment ($)</label><input id="fin-down" className="input" type="number" min={0} step={500} value={down} onChange={(e) => setDown(Number(e.target.value))} /></div>
-        <div><label className="label" htmlFor="fin-term">Term</label><select id="fin-term" className="input" value={months} onChange={(e) => setMonths(Number(e.target.value))}>{[24, 36, 48, 60, 72].map((m) => <option key={m} value={m}>{m} months</option>)}</select></div>
-        <div><label className="label" htmlFor="fin-apr">APR: {apr.toFixed(1)}%</label><input id="fin-apr" type="range" min={0} max={15} step={0.1} value={apr} onChange={(e) => setApr(Number(e.target.value))} className="w-full accent-[color:var(--color-star)]" /></div>
+    <div className="grid gap-gutter md:grid-cols-2 md:items-start">
+      <div className="flex flex-col gap-inner">
+        <Field id="fin-down" label="Down payment ($)">
+          <Input type="number" min={0} step={500} value={down} onChange={(e) => setDown(Number(e.target.value))} />
+        </Field>
+        <Field id="fin-term" label="Term">
+          <Select value={months} onChange={(e) => setMonths(Number(e.target.value))}>
+            {[24, 36, 48, 60, 72].map((m) => <option key={m} value={m}>{m} months</option>)}
+          </Select>
+        </Field>
+        <div>
+          <Label htmlFor="fin-apr">APR: {apr.toFixed(1)}%</Label>
+          <input id="fin-apr" type="range" min={0} max={15} step={0.1} value={apr} onChange={(e) => setApr(Number(e.target.value))} className="w-full" />
+        </div>
       </div>
-      <div className="mt-5 flex items-end justify-between rounded-xl bg-surface2 p-4">
-        <div><p className="text-xs text-muted">Estimated monthly</p><p className="font-display text-3xl font-bold price">{res ? money2(res.monthly_cents) : "…"}</p></div>
-        {res && <div className="text-right text-xs text-muted"><p>Financed: {money(res.principal_cents)}</p><p>Interest: {money(res.total_interest_cents)}</p></div>}
+
+      <div className="border-t border-line-strong">
+        <div className="flex items-baseline justify-between gap-inner border-b border-line py-snug">
+          <span className="text-caption text-ink-2">Monthly payment</span>
+          {res ? <Price cents={res.monthly_cents} size="md" /> : <span className="price text-price-2">…</span>}
+        </div>
+        <div className="flex items-baseline justify-between gap-inner border-b border-line py-snug">
+          <span className="text-caption text-ink-2">Amount financed</span>
+          <span className="num text-caption text-ink">{res ? money(res.principal_cents) : "…"}</span>
+        </div>
+        <div className="flex items-baseline justify-between gap-inner border-b border-line py-snug">
+          <span className="text-caption text-ink-2">Total interest</span>
+          <span className="num text-caption text-ink">{res ? money(res.total_interest_cents) : "…"}</span>
+        </div>
+        <p className="mt-inner text-small text-ink-2">Estimate includes sales tax and documentation fee. Final terms depend on lender approval.</p>
       </div>
-      <p className="mt-3 text-xs text-muted">Estimate includes sales tax and documentation fee. Final terms depend on lender approval.</p>
     </div>
   );
 }
