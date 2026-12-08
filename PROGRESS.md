@@ -140,3 +140,9 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
 - Listing card titles get a fixed two-line box so price rows line up across a row; the checkout submit
   is the page's primary action rather than a secondary outline.
 - `e2e/ui-quality.js` now walks 19 pages: 380 checks at 1280 and 390.
+- Verified on the identity branch: `ui-quality` 380 checks / 0 failed (19 pages, 1280 and 390);
+  `run`, `run2`, `ui-audit` and `twofa` all green, each on a freshly migrated and seeded database;
+  70 PHPUnit tests / 638 assertions; PHPStan level 7, 0 errors; tsc and eslint clean; `check-classes`
+  381 of 381; `scripts/contrast.mjs` 22 of 22 pairs clear their floor.
+- Still to do: re-shoot the screenshots in `docs/screens` in the new identity, and re-read
+  `HANDOVER.md` and `USER_GUIDE.md` for anything that still describes the old palette.
