@@ -29,7 +29,7 @@ const BASE = 'http://127.0.0.1:3000';
   await go('/checkout/' + slug);
   await page.type('#billing_address', '12 Market Street'); await page.type('#billing_city', 'Austin'); await page.type('#billing_postal', '73301');
   await shot('04-checkout');
-  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('button.btn-primary')]);
+  await Promise.all([page.waitForNavigation({ waitUntil: 'networkidle0' }), page.click('form button[type=submit]')]);
   log('order page', page.url());
   await new Promise(r => setTimeout(r, 800)); await shot('05-pay');
   // decline then success
