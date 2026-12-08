@@ -30,13 +30,13 @@ export default async function Checkout({ params }: { params: Promise<{ slug: str
 
   return (
     <Container className="py-block">
-      <div className="border-b border-line-strong pb-4">
+      <div className="border-b border-line-strong pb-inner">
         <h1 className="font-serif text-display-2">Checkout</h1>
       </div>
 
       <div className="flex flex-col-reverse gap-gutter pt-block lg:grid lg:grid-cols-3">
         <section className="lg:col-span-2">
-          <div className="flex items-baseline gap-3">
+          <div className="flex items-baseline gap-inner">
             <span className="num text-micro font-medium tracking-widest text-ink-3">01</span>
             <h2 className="font-serif text-display-4">Billing details</h2>
           </div>

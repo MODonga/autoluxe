@@ -29,7 +29,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
 
   return (
-    <form onSubmit={submit} className="flex max-w-xl flex-col gap-block">
+    <form onSubmit={submit} className="flex max-w-xl flex-col gap-roomy">
       <Field id="billing_name" label="Full name" error={errs.billing_name?.[0]} required>
         <Input name="billing_name" autoComplete="name" maxLength={255} value={f.billing_name} onChange={set("billing_name")} />
       </Field>
@@ -55,7 +55,7 @@ export function CheckoutForm({ carId, defaultName }: { carId: number; defaultNam
 
       {error && <ErrorState title={error} />}
 
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-snug">
         <Button type="submit" variant="secondary" block loading={busy}>
           {busy ? "Reserving…" : "Reserve and continue to payment"}
         </Button>

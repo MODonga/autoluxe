@@ -4,7 +4,7 @@ import { api, ApiError, currentUser } from "@/lib/session";
 import type { Order } from "@/lib/types";
 import { money2 } from "@/lib/format";
 import type { Quote } from "@/lib/quote";
-import { Container } from "@/components/ui";
+import { Container, SectionHeading } from "@/components/ui";
 import { OrderStatusBadge } from "@/components/OrderStatusBadge";
 import { OrderSummary } from "@/components/OrderSummary";
 import { PayPanel } from "@/components/PayPanel";
@@ -31,9 +31,9 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
 
   return (
     <Container className="py-block">
-      <div className="border-b border-line-strong pb-4">
+      <div className="border-b border-line-strong pb-inner">
         <p className="eyebrow">Order</p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-snug flex flex-wrap items-center gap-inner">
           <h1 className="num font-serif text-display-2">{o.number}</h1>
           <OrderStatusBadge status={o.status} />
         </div>
@@ -44,38 +44,38 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
           {o.status === "pending_payment" && <PayPanel number={o.number} deposit={o.deposit_cents} expiresAt={o.expires_at} />}
 
           {o.status === "paid" && (
-            <section className="border border-line-strong bg-paper p-block">
+            <section className="border border-line-strong bg-paper p-card md:p-panel">
               <h2 className="font-serif text-display-4">Deposit received</h2>
-              <p className="mt-3 max-w-prose text-body-sm text-ink-2">
+              <p className="mt-snug max-w-prose text-body-sm text-ink-2">
                 Your car is reserved. Our team will contact you to arrange delivery and the remaining balance of {money2(o.balance_cents)}.
               </p>
             </section>
           )}
 
           {closed && (
-            <section className="border border-line-strong bg-paper p-block">
+            <section className="border border-line-strong bg-paper p-card md:p-panel">
               <p className="max-w-prose text-body-sm text-ink-2">This reservation is closed and the car was released.</p>
             </section>
           )}
 
           {!!o.timeline?.length && (
-            <section className="border-t border-line-strong pt-4">
-              <h2 className="font-serif text-display-5">Timeline</h2>
-              <ol className="mt-3">
+            <section>
+              <SectionHeading title="Timeline" size="column" />
+              <ol className="mt-snug">
                 {o.timeline.map((t, i) => (
-                  <li key={i} className="border-t border-line py-3 first:border-t-0">
+                  <li key={i} className="border-t border-line py-snug first:border-t-0">
                     <p className="text-caption font-medium capitalize text-ink">{t.status.replace("_", " ")}</p>
-                    {t.note && <p className="mt-1 text-caption text-ink-2">{t.note}</p>}
-                    <time className="mt-1 block text-small text-ink-3" dateTime={t.at}>{new Date(t.at).toLocaleString("en-US")}</time>
+                    {t.note && <p className="mt-tight text-caption text-ink-2">{t.note}</p>}
+                    <time className="mt-tight block text-small text-ink-3" dateTime={t.at}>{new Date(t.at).toLocaleString("en-US")}</time>
                   </li>
                 ))}
               </ol>
             </section>
           )}
 
-          <section className="border-t border-line-strong pt-4">
-            <h2 className="font-serif text-display-5">Billing</h2>
-            <p className="mt-3 text-body-sm text-ink-2">
+          <section>
+            <SectionHeading title="Billing" size="column" />
+            <p className="mt-snug text-body-sm text-ink-2">
               {o.billing.name}
               <br />
               {o.billing.address}
@@ -85,11 +85,11 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
           </section>
 
           {!!o.payments?.length && (
-            <section className="border-t border-line-strong pt-4">
-              <h2 className="font-serif text-display-5">Payments</h2>
-              <ul className="mt-3">
+            <section>
+              <SectionHeading title="Payments" size="column" />
+              <ul className="mt-snug">
                 {o.payments.map((p) => (
-                  <li key={p.reference} className="flex items-baseline justify-between gap-4 border-t border-line py-3 first:border-t-0">
+                  <li key={p.reference} className="flex items-baseline justify-between gap-gutter border-t border-line py-snug first:border-t-0">
                     <span className="text-caption text-ink-2">{p.card ?? "card"} · {p.status}</span>
                     <span className="num text-caption text-ink">{money2(p.amount_cents)}</span>
                   </li>

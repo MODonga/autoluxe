@@ -36,16 +36,16 @@ export function PayPanel({ number, deposit, expiresAt }: { number: string; depos
   }
   const mm = left !== null ? `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "";
   // Under five minutes the hold is about to run out. The palette has no alarm
-  // colour, so the chip turns solid ink instead.
+  // colour, so the chip goes from outlined to filled instead.
   const urgent = left !== null && left < 300;
 
   return (
-    <form onSubmit={pay} className="flex max-w-xl flex-col gap-block">
-      <div className="flex flex-wrap items-center gap-3">
+    <form onSubmit={pay} className="flex max-w-xl flex-col gap-roomy">
+      <div className="flex flex-wrap items-center gap-inner">
         <span className="num text-micro font-medium tracking-widest text-ink-3">02</span>
         <h2 className="font-serif text-display-4">Pay deposit</h2>
         {left !== null && (
-          <Badge variant="line" className={urgent ? "ml-auto border-ink bg-ink text-bone" : "ml-auto"}>
+          <Badge variant={urgent ? "filled" : "outlined"} className="ml-auto">
             <span className={urgent ? "h-1.5 w-1.5 flex-none rounded-full bg-bone" : "h-1.5 w-1.5 flex-none rounded-full bg-ink-2"} aria-hidden="true" />
             Held for <span className="num">{mm}</span>
           </Badge>
@@ -53,20 +53,20 @@ export function PayPanel({ number, deposit, expiresAt }: { number: string; depos
       </div>
 
       <Field id="cn" label="Card number" required>
-        <Input id="cn" inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" value={card.card_number} onChange={(e) => setCard({ ...card, card_number: e.target.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim() })} />
+        <Input inputMode="numeric" autoComplete="cc-number" placeholder="4242 4242 4242 4242" value={card.card_number} onChange={(e) => setCard({ ...card, card_number: e.target.value.replace(/\D/g, "").slice(0, 19).replace(/(.{4})/g, "$1 ").trim() })} />
       </Field>
       <div className="grid gap-gutter sm:grid-cols-2">
         <Field id="ex" label="Expiry (MM/YY)" required>
-          <Input id="ex" autoComplete="cc-exp" placeholder="12/29" value={card.exp} onChange={(e) => setCard({ ...card, exp: e.target.value.replace(/[^\d/]/g, "").slice(0, 5) })} />
+          <Input autoComplete="cc-exp" placeholder="12/29" value={card.exp} onChange={(e) => setCard({ ...card, exp: e.target.value.replace(/[^\d/]/g, "").slice(0, 5) })} />
         </Field>
         <Field id="cv" label="CVC" required>
-          <Input id="cv" inputMode="numeric" autoComplete="cc-csc" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
+          <Input inputMode="numeric" autoComplete="cc-csc" value={card.cvc} onChange={(e) => setCard({ ...card, cvc: e.target.value.replace(/\D/g, "").slice(0, 4) })} />
         </Field>
       </div>
 
       {error && <ErrorState title={error} />}
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-inner">
         <Button type="submit" variant="primary" block loading={busy} disabled={left === 0}>
           {busy ? "Processing…" : `Pay ${money2(deposit)} deposit`}
         </Button>
