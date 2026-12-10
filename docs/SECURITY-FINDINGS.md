@@ -95,6 +95,24 @@ N/A with the reason recorded at the end.
 - Fix: `.github/workflows/security.yml` with five blocking jobs (dependencies, committed secrets, static analysis + tests, UI integrity, live headers), plus the two scripts it calls: `scripts/check-classes.mjs` (UI-04: 264 classes used, 264 resolved) and `e2e/ui-audit.js` (UI-01/03/05: 16 routes, four widths, focus ring).
 - Deviation: the standard's examples use Playwright; this repo already drives Chrome through `puppeteer-core`, so the same checks run through that harness instead of adding a second browser stack.
 
+## Post-audit findings
+
+Advisories that appeared after the 7 December audit, and what was done about them.
+
+### [MEDIUM] DEP-01 — two advisories against nesbot/carbon, published 10 December 2026
+- Where: `backend/composer.lock`, transitive through `laravel/framework`
+- Found by: the `composer audit` step of `.github/workflows/security.yml` failing on commit `a57c5e7`
+  (a README-only commit, so the failure was a newly published advisory, not a code change)
+- Advisories: PKSA-f7y1-63y2-26n7 / CVE-2026-141398 (`isoFormat()` and `translatedFormat()` take
+  quadratic time in the length of the format string) and PKSA-4m8w-st5d-6d84 / CVE-2026-140253
+  (`CarbonInterval::fromString()` takes quadratic time in the number of parts). Both medium, both CPU
+  exhaustion rather than data exposure.
+- Affected versions: `<=3.15.1`
+- Fix: `composer update nesbot/carbon --with-dependencies`, 3.15.1 to 3.15.2, which also moved
+  `symfony/clock` and `symfony/error-handler` one patch. `composer audit` now reports none.
+- Verified on the commit that carries the fix: 70 PHPUnit tests / 638 assertions, `run`, `run2`,
+  `twofa` and `ui-audit` all green, and the security workflow green on `d676dfe`.
+
 ## Not applicable, with the reason
 
 | Item | Why |
