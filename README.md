@@ -47,6 +47,18 @@ php artisan serve                   # http://127.0.0.1:8000
 cd ../frontend && npm install && cp .env.example .env.local && npm run dev   # http://localhost:3000
 ```
 
+### Option B on Windows
+
+`touch` and `cp` are not Windows commands. In cmd, replace them with `copy .env.example .env` and
+`type nul > database\database.sqlite`; in PowerShell, `Copy-Item` and `New-Item database\database.sqlite`.
+Also uncomment `extension=pdo_sqlite` and `extension=sqlite3` in `php.ini`, or migrate stops with
+"could not find driver". Nothing here compiles native code: the frontend lockfile has no node-gyp
+dependency and the one native package (lightningcss) ships prebuilt Windows binaries, so no Visual
+Studio C++ build tools are needed.
+
+Ports 8000 and 3000 must be free. If they are taken, run `php artisan serve --port=8001` and
+`npm run dev -- -p 3001`, and set `API_URL` in `frontend/.env.local` to the API port you chose.
+
 ### Demo accounts (created by the seeder)
 | Role | Email | Password |
 |---|---|---|
