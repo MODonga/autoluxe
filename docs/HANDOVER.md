@@ -8,7 +8,8 @@ Everything you need to take this project over and run it yourself.
   your GitHub account as a collaborator: ask the owner, and accept the invitation GitHub emails you.
   No credential of any kind is stored in this repository or in these documents.
 - **Archive:** `autoluxe.zip` — the same tree, with no `vendor/`, `node_modules/` or build output. Unzip it and follow *Run it* below.
-- **Nothing is hosted.** There is no server, no domain and no running database behind this. You run it on your own machine, or deploy it with `docs/DEPLOYMENT.md` when you want it public.
+- **Live instance:** <https://web-production-87a5644c.up.railway.app> (storefront, admin panel at `/admin`). It is a Railway deployment of this repository, and its frontend build matches `main`: a production build of this tree and the live site serve the same eight JavaScript chunk names, so they are the same frontend code. Treat it as a demo: sandbox payments, seeded catalogue.
+- **It also runs on your own machine**, from this repository or from the archive; see *Run it* below, and the Windows notes in `README.md` if you are on Windows.
 
 ## Requirements
 
@@ -86,10 +87,11 @@ Every line below was run on this code, not assumed.
 | Same suite on Oracle MySQL 8.4.6 | passing |
 | Concurrency: 12 parallel reservations of one car | 1 success, 11 rejections, exactly one order in the database |
 | Static analysis (`composer analyse`) | PHPStan 2 + Larastan, level 7, 0 errors, no baseline and no inline ignores |
-| Browser end-to-end (`./scripts_e2e.sh`) | full customer and admin journeys in Chrome, plus a console-error guard |
-| Admin two-factor (`e2e/twofa.sh`) | 15 checks: enrol, sign in with a code, refuse a wrong code, disable |
-| UI audit (`e2e/ui-audit.js`) | 16 routes, widths 320/390/768/1280, no overflow, focus ring, no console errors |
-| CSS integrity (`scripts/check-classes.mjs`) | 264 of 264 Tailwind classes resolve in the built stylesheet |
+| Browser end-to-end (`./e2e/all.sh run`, `./e2e/all.sh run2`) | full customer and admin journeys in Chrome, console-error guard, each on a freshly migrated and seeded database |
+| Admin two-factor (`./e2e/all.sh twofa`) | 15 checks: enrol, sign in with a code, refuse a wrong code, disable |
+| UI audit (`./e2e/all.sh ui-audit`) | 16 routes, widths 320/390/768/1280, no overflow, focus ring, no console errors |
+| UI quality gate (`./e2e/all.sh ui-quality`, also a CI gate) | 380 checks over 19 pages at 1280 and 390, 0 failed, with axe-core against WCAG 2.1 A and AA in the check set |
+| CSS integrity (`scripts/check-classes.mjs`) | 381 of 381 Tailwind classes resolve in the built stylesheet |
 | Security review against `docs/SECURITY-STANDARD.md` | 89 items: 56 pass, 14 failed and all 14 fixed, 19 not applicable; findings, fixes and the test that proves each one are in `docs/SECURITY-FINDINGS.md` |
 | Clean install from this archive | composer install, migrate and seed, full suite, static analysis, `npm ci`, lint, type-check and production build, then `admin:create` on the fresh install |
 
@@ -109,8 +111,9 @@ backend/
   database/seeders/            catalog seeder (160 cars, 20 per body type)
   routes/api.php               every endpoint
 frontend/
-  src/app/                     pages (App Router): home, cars, car detail, checkout, orders, favorites,
-                               test drives, contact, admin dashboard/inventory/orders/inquiries/security
+  src/app/                     pages (App Router): home, cars, car detail, compare, checkout, orders,
+                               favorites, test drives, contact, photo credits, admin dashboard/inventory/
+                               orders/inquiries/security
   src/lib/                     API client and the server-side proxy that keeps the token in an httpOnly cookie
   src/components/              UI components
 docs/                          all documentation, screenshots and audit evidence

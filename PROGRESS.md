@@ -150,3 +150,16 @@ Checks: lint, tsc, build clean; PHPUnit 29 pass (SQLite and MySQL 8.4.6); race o
   none of them described the old palette.
 - Merged to `main` as a fast-forward (5af4993 -> 666f23c), pushed, CI and security both green on
   GitHub for 666f23c, and the delivered archive re-cut from that commit.
+
+## Dec 12: the deadline, and the live instance
+- AutoLuxe is live on Railway at https://web-production-87a5644c.up.railway.app (storefront and admin
+  panel), deployed from this repository. Verified from here: `/`, `/cars`, `/compare`, `/login` and
+  `/photo-credits` all return 200, the page carries the identity, and a production build of this tree
+  serves the same eight JavaScript chunk names as the live site, so the deployed frontend is this code.
+- Docs brought in line with that: the README leads with the live URL, HANDOVER no longer says nothing
+  is hosted and its verified table now carries the ui-quality gate (380 checks) and 381 of 381 classes,
+  LIMITATIONS no longer calls the deployment items N/A, DEPLOYMENT names the live instance and the two
+  things that fail quietly on a deployment (the scheduler and `API_URL`/`FRONTEND_URL`), USER_GUIDE
+  covers the compare page, and TESTING says `main` rather than the branch.
+- Still not verified on the live instance, and said so in LIMITATIONS: a tested restore, a
+  least-privilege database user, a rollback drill, and whether `schedule:work` is running there.

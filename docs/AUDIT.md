@@ -68,7 +68,7 @@ Baseline: the checklist written from the Masar Backend curriculum (`PROJECT-CHEC
 | Git workflow | Partial | 40+ commits with descriptive messages, one branch, no pull requests (solo project, no reviewer). |
 | Docker / Docker Compose | Done | `docker-compose.yml` runs API, database and web. |
 | Environment configuration | Done | `backend/.env.example`, `frontend/.env.example`, `backend/.env.mysql.example`; nothing secret committed. |
-| CI/CD pipeline | Done | `ci.yml` runs install, tests, lint, type check and build. No deploy job (no hosting chosen). |
+| CI/CD pipeline | Done | `ci.yml` runs install, tests, lint, type check and build. No deploy job; the public instance is deployed outside CI. |
 | Backups and rollback | Done | Added to `docs/DEPLOYMENT.md` for this audit: mysqldump schedule, where to keep dumps, how to roll a release back. |
 | Deployment | N/A, ready to host later | Mohamed chose local-only for now (Dec 5). `docs/DEPLOYMENT.md` is the runbook: nginx config, HTTPS, env, queue and scheduler. |
 

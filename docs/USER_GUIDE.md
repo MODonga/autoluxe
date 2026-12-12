@@ -8,7 +8,8 @@ Sandbox test cards: `4242 4242 4242 4242` succeeds; declines use the decline car
 2. **Car detail**: gallery, specs, finance calculator, test-drive booking, inquiry form, favorite button. ![detail](screens/03-detail.png)
 3. **Reserve**: log in, press Reserve, review the price breakdown (7% tax, $495 doc fee, 10% deposit, min $500). ![checkout](screens/04-checkout.png)
 4. **Pay** within the 30-minute hold using the sandbox card form. ![pay](screens/05-pay.png) ![paid](screens/06-paid.png)
-5. **Orders, favorites, test drives** are in the account menu. ![orders](screens/07-orders.png)
+5. **Compare** up to three cars side by side from the header's Compare link, or from *Compare with another car* on any car page: price and twelve specification rows, with the lowest price marked. The URL carries the selection, so it can be shared.
+6. **Orders, favorites, test drives** are in the account menu. ![orders](screens/07-orders.png)
 
 ## Admin
 Log in as admin and open Admin: dashboard, inventory (add car, edit price in the row, remove), orders (mark delivered or refund), inquiries. ![admin](screens/08-admin.png) ![orders](screens/09-admin-orders.png) ![inventory](screens/10-admin-cars.png)

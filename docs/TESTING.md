@@ -29,7 +29,7 @@ horizontal overflow at 320/390/768/1280, and a visible focus ring on the first c
 `e2e/ui-quality.js` walks 19 pages at 1280 and 390 and reports the machine-checkable items of the UI
 checklist: 10 checks per page and width, 380 in total. It includes an axe-core run against WCAG 2.1 A
 and AA on every page and on the 404, so a contrast, label or landmark regression fails the run.
-Current result: 380 checks, 0 failed, on the identity branch (19 pages, 1280 and 390). It is a CI gate in the security workflow.
+Current result: 380 checks, 0 failed on `main` (19 pages, 1280 and 390). It is a CI gate in the security workflow.
 `scripts/check-classes.mjs` proves every Tailwind class used in `frontend/src` resolves in the built CSS,
 and that every `var(--x)` names a declared token.
 

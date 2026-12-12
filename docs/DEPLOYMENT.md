@@ -1,5 +1,14 @@
 # Deployment and operations
 
+## What is live now
+
+<https://web-production-87a5644c.up.railway.app> is a Railway deployment of `main`. Its frontend build matches the repository. Two things to check on any deployment of this app, because both fail quietly:
+
+- **The scheduler.** `orders:expire` runs from `php artisan schedule:work` (or cron). Without it a 30-minute hold never expires: the car stays reserved and the order page looks right while being wrong.
+- **`API_URL`** on the web service must point at the API, and `FRONTEND_URL` on the API must point back at the web origin, or sign-in and the proxy fail.
+
+## Steps
+
 1. Provision MySQL 8. Copy `backend/.env.mysql.example` to `.env`, run `php artisan key:generate`, fill DB credentials and `FRONTEND_URL`.
 2. `composer install --no-dev --optimize-autoloader && php artisan migrate --force && php artisan config:cache route:cache`.
 3. `php artisan db:seed --force` seeds the catalog only: the demo accounts exist only when `APP_ENV` is `local` or `testing` (AUTH-08), so a deployment starts with no privileged account. Create yours with `php artisan admin:create owner@yourdomain.com` (prompts for the password, promotes an existing account instead of duplicating it), then `php artisan admin:2fa owner@yourdomain.com` to enrol the authenticator app.

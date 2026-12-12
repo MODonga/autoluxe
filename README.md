@@ -2,6 +2,8 @@
 
 English-language storefront, all prices in USD. Customers browse, filter, save, compare finance, book test drives, reserve a car with a deposit and track the order. Admins manage inventory, orders and inquiries.
 
+**Live demo:** <https://web-production-87a5644c.up.railway.app> — the storefront, with the admin panel at `/admin`. It runs on sandbox payments and seeded demo data; see *Limitations* in `docs/LIMITATIONS.md`.
+
 ![Home](docs/screens/01-home.png)
 
 > **Demo values and sandbox mode.** The 7% sales tax, $495 documentation fee, 10% deposit (minimum $500) and 30-minute hold are demo values, configured in `backend/config/shop.php`. Payments are **sandbox only**: no real money moves, and the sandbox gateway must be replaced by a real provider before going live. Car images are representative photographs from Wikimedia Commons (not the exact car; credits on the /photo-credits page). Verified on SQLite, MariaDB 11.4 and Oracle MySQL 8.4.6.

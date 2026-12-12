@@ -92,7 +92,7 @@ N/A with the reason recorded at the end.
 
 ### [MEDIUM] Phase 14 — the standard's verification suite was not in CI
 - Where: `.github/workflows/` had only tests and a build
-- Fix: `.github/workflows/security.yml` with five blocking jobs (dependencies, committed secrets, static analysis + tests, UI integrity, live headers), plus the two scripts it calls: `scripts/check-classes.mjs` (UI-04: 264 classes used, 264 resolved) and `e2e/ui-audit.js` (UI-01/03/05: 16 routes, four widths, focus ring).
+- Fix: `.github/workflows/security.yml` with five blocking jobs (dependencies, committed secrets, static analysis + tests, UI integrity, live headers), plus the two scripts it calls: `scripts/check-classes.mjs` (UI-04: 381 classes used, 381 resolved at the final commit) and `e2e/ui-audit.js` (UI-01/03/05: 16 routes, four widths, focus ring).
 - Deviation: the standard's examples use Playwright; this repo already drives Chrome through `puppeteer-core`, so the same checks run through that harness instead of adding a second browser stack.
 
 ## Post-audit findings
