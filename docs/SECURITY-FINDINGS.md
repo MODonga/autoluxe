@@ -113,6 +113,25 @@ Advisories that appeared after the 7 December audit, and what was done about the
 - Verified on the commit that carries the fix: 70 PHPUnit tests / 638 assertions, `run`, `run2`,
   `twofa` and `ui-audit` all green, and the security workflow green on `d676dfe`.
 
+### [MEDIUM] DEP-02 — twelve advisories on 12 December 2026 against laravel/framework and guzzlehttp/guzzle
+- Where: `backend/composer.lock`, direct (`laravel/framework`) and transitive (`guzzlehttp/guzzle`)
+- Found by: the `composer audit` step of `.github/workflows/security.yml` failing on commit `65f5bf2`
+  (a documentation-only commit), so a new advisory batch rather than a code change
+- Versions we were on: `laravel/framework` 13.44.1, `guzzlehttp/guzzle` 8.6.0
+- Advisories: ten medium against `laravel/framework`, two low against `guzzlehttp/guzzle`. The ones that
+  matter for a public instance behind a proxy: IP spoofing (`>13.19.0,<13.45.0`), `TrustProxies`
+  accepting non-path `X-Forwarded-Prefix` values and injecting them into generated URLs, unescaped Vite
+  asset-tag attributes via the same header, an open-redirect bypass in `RedirectResponse::enforceSameOrigin()`,
+  operator injection in the two-argument `whereRelation()` / `wherePivot()`, memory exhaustion in
+  validation message formatting, and three `distinct`-rule validation bypasses. Guzzle: response header
+  lines misread as separate headers, and proxy credentials disclosed to tunneled origins.
+- Fix: `composer update laravel/framework guzzlehttp/guzzle --with-dependencies` →
+  `laravel/framework` 13.46.0 and `guzzlehttp/guzzle` 8.7.0. `composer audit` now reports none.
+- Verified on the commit that carries the fix: 70 PHPUnit tests / 638 assertions, PHPStan level 7 with
+  0 errors, and `run`, `run2`, `twofa` and `ui-audit` all green.
+- Open action outside the repository: the public instance was built before this fix and has to be
+  redeployed before it runs the patched framework.
+
 ## Not applicable, with the reason
 
 | Item | Why |
