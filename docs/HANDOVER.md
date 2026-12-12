@@ -8,7 +8,7 @@ Everything you need to take this project over and run it yourself.
   your GitHub account as a collaborator: ask the owner, and accept the invitation GitHub emails you.
   No credential of any kind is stored in this repository or in these documents.
 - **Archive:** `autoluxe.zip` — the same tree, with no `vendor/`, `node_modules/` or build output. Unzip it and follow *Run it* below.
-- **Live instance:** <https://web-production-87a5644c.up.railway.app> (storefront, admin panel at `/admin`). It is a Railway deployment of this repository, and its frontend build matches `main`: a production build of this tree and the live site serve the same eight JavaScript chunk names, so they are the same frontend code. Treat it as a demo: sandbox payments, seeded catalogue.
+- **Live instance:** <https://web-production-87a5644c.up.railway.app> (storefront, admin panel at `/admin`). It is a Railway deployment of this repository, redeployed on 12 December from `main` at `be10e8d`; that deploy installed `laravel/framework` v13.46.0 and `guzzlehttp/guzzle` 8.7.0, the versions that carry the 12 December security fixes. Its frontend build matches this tree: a production build of it and the live site serve the same eight JavaScript chunk names. Treat it as a demo: sandbox payments, seeded catalogue.
 - **It also runs on your own machine**, from this repository or from the archive; see *Run it* below, and the Windows notes in `README.md` if you are on Windows.
 
 ## Requirements
